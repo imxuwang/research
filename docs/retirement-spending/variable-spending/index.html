@@ -16,6 +16,17 @@
     })();
   </script>
   <style>
+    @property --fade-start {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+    @property --fade-end {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+
     :root {
       --bg: #f7f7f5;
       --bg-subtle: #fafaf8;
@@ -65,6 +76,7 @@
       --row-alt: rgba(24, 24, 27, 0.018);
       --row-hover: rgba(29, 78, 216, 0.045);
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+      --font-display: Charter, "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", "Noto Serif CJK SC", serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       color-scheme: light;
     }
@@ -170,8 +182,8 @@
       z-index: 30;
       flex-shrink: 0;
     }
-    .hdr-left { display: flex; align-items: center; min-width: 0; }
-    .hdr-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .hdr-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .hdr-crumbs { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
     .hdr-home-link {
       color: var(--muted);
       text-decoration: none;
@@ -210,6 +222,7 @@
     }
 
     /* APP-SHELL SPLIT LAYOUT */
+    .mobile-param-bar { display: none; }
     .layout {
       width: 100%;
       display: grid;
@@ -237,12 +250,31 @@
       body.app-shell .sidebar, body.app-shell .workspace { height: 100%; overflow-y: auto; }
     }
     @media (max-width: 1099px) {
+      .mobile-param-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px 14px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+      }
+      .mobile-param-title {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text-soft);
+      }
       .layout { grid-template-columns: 1fr; }
       .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+      body.app-shell .sidebar:not(.is-mobile-open) { display: none; }
       .workspace { padding: 14px 14px 28px; }
     }
     @media (max-width: 720px) {
-      header { padding: 8px 12px; gap: 6px 10px; }
+      header { padding: 8px 12px; gap: 8px 10px; }
+      .hdr-left { flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; }
+      .hdr-sep-last { display: none; }
+      .hdr-right { width: 100%; justify-content: flex-start; }
+      .chapter-jump { flex: 1 1 180px; max-width: 100%; }
     }
 
     /* SIDEBAR SECTIONS */
@@ -570,10 +602,10 @@
     .info-btn {
       width: 20px; height: 20px; border-radius: 50%;
       border: 1px solid var(--border-strong); background: transparent;
-      color: var(--muted); font-size: 11px; font-weight: 600;
+      color: var(--muted); font-size: 12px; font-weight: 600;
       font-family: var(--font); cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center;
-      padding: 0; flex-shrink: 0;
+      padding: 0; flex-shrink: 0; position: relative;
       transition: border-color 0.12s, color 0.12s, background 0.12s;
     }
     .info-btn:hover, .info-btn[aria-expanded="true"] {
@@ -622,7 +654,7 @@
     .preset-btn:hover { border-color: var(--border-strong); background: var(--panel-alt); color: var(--text); }
     .preset-btn.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--text); }
     .preset-btn .p-title { display: block; font-size: 12px; font-weight: 600; line-height: 1.25; }
-    .preset-btn .p-meta { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.2; }
+    .preset-btn .p-meta { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.25; }
 
     /* RESULTS SHELL, TABS & KPIs */
     .results-shell {
@@ -637,20 +669,61 @@
       .results-shell { --body-px: 14px; --body-py: 14px; }
     }
     .tabs-bar {
-      display: flex; gap: 8px; padding: 10px var(--body-px);
-      border-bottom: 1px solid var(--border);
+      position: relative;
+      display: flex; gap: 8px; padding: 0 var(--body-px);
       flex-wrap: wrap; align-items: center; justify-content: space-between;
     }
-    .tab-strip { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tabs-bar::before {
+      content: ""; position: absolute; inset: auto 0 0;
+      border-bottom: 1px solid var(--border); pointer-events: none;
+    }
+    .tab-strip {
+      display: flex; gap: 16px; flex-wrap: nowrap;
+      overflow-x: auto; scrollbar-width: none;
+      scroll-snap-type: inline proximity; scroll-padding-inline: 24px;
+      max-width: 100%; min-width: 0; position: relative; z-index: 1;
+      --fade-size: 20px;
+      mask:
+        linear-gradient(black, black) no-clip subtract,
+        linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+        linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+    }
+    .tab-strip::-webkit-scrollbar { display: none; }
+    @supports (animation-timeline: scroll()) {
+      .tab-strip {
+        animation: reveal-fade-start linear both, hide-fade-end linear both;
+        animation-timeline: scroll(self inline);
+        animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+      }
+    }
+    @keyframes reveal-fade-start {
+      to { --fade-start: var(--fade-size); }
+    }
+    @keyframes hide-fade-end {
+      from { --fade-end: var(--fade-size); }
+    }
+    .tab-strip.more-start { --fade-start: var(--fade-size); }
+    .tab-strip.more-end { --fade-end: var(--fade-size); }
+    @media (prefers-reduced-motion: no-preference) {
+      .tab-strip { transition: --fade-start 0.2s, --fade-end 0.2s; }
+    }
     .tab-btn {
-      background: transparent; border: 1px solid transparent; border-radius: 6px;
-      color: var(--muted); padding: 7px 11px;
+      position: relative; flex: none; scroll-snap-align: start;
+      background: transparent; border: none; border-radius: 0;
+      color: var(--muted); padding: 11px 0 11px;
       font-size: 12.5px; font-weight: 500; font-family: var(--font);
       cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
-      transition: color 0.12s, border-color 0.12s, background 0.12s;
+      transition: color 0.12s;
     }
-    .tab-btn:hover { color: var(--text); background: var(--panel-alt); }
-    .tab-btn.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--text); font-weight: 620; }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn[aria-selected="true"],
+    .tab-btn.active { color: var(--text); font-weight: 600; }
+    .tab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 2px solid var(--accent);
+    }
     .tabs-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 6px 0; margin-left: auto; }
     .results-body { padding: var(--body-py) var(--body-px) 20px; }
     .tab-pane > .panel-block {
@@ -730,36 +803,59 @@
     .table-container {
       max-height: 460px; overflow: auto;
     }
+    .table-container > table {
+      border-top: 1px solid var(--border);
+    }
     table {
-      width: 100%; border-collapse: collapse; font-size: 12px;
+      width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px;
       font-family: var(--mono); font-variant-numeric: tabular-nums;
     }
-    th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th, td { padding: 7px 9px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
     th:first-child, td:first-child { text-align: left; }
     th {
       position: sticky; top: 0; background: var(--thead-bg); color: var(--muted);
-      border-top: 1px solid var(--border);
       font-family: var(--font); font-size: 12px; font-weight: 600; z-index: 2;
     }
-    tbody tr:nth-child(even) td { background: var(--row-alt); }
-    tbody tr:hover td { background: var(--row-hover); }
+    .table-container:not(.no-sticky-col) th:first-child,
+    .table-container:not(.no-sticky-col) td:first-child {
+      position: sticky; inset-inline-start: 0; z-index: 1;
+      background: var(--panel); border-right: 1px solid var(--border);
+    }
+    .table-container:not(.no-sticky-col) thead th:first-child {
+      z-index: 3; background: var(--thead-bg);
+    }
+    tbody tr:nth-child(even) td { background: var(--bg-subtle); }
+    tbody tr:hover td { background: var(--panel-alt); }
     tr.highlight-row td { background: var(--accent-soft) !important; font-weight: 600; }
+    .text-left { text-align: left !important; white-space: normal; font-family: var(--font); }
+    .prose-table th, .prose-table td { text-align: left; white-space: normal; font-family: var(--font); }
     .year-pill {
       display: inline-block; padding: 1px 6px; border-radius: 4px;
-      background: var(--pill-bg); color: var(--pill-text); font-size: 11px; font-weight: 500;
+      background: var(--pill-bg); color: var(--pill-text); font-size: 12px; font-weight: 500;
     }
     .hm-cell { text-align: center !important; font-weight: 500; }
 
-    /* PROSE NOTES BLOCK */
+    /* PROSE NOTES BLOCK & TOAST */
     .method-note {
       font-size: 12.5px; color: var(--text-soft); line-height: 1.55; max-width: 74ch; text-wrap: pretty;
     }
     .method-note strong { color: var(--text); }
+    .site-toast {
+      position: fixed; right: 18px; bottom: 18px; z-index: 80;
+      background: var(--text); color: var(--panel);
+      padding: 8px 13px; border-radius: 6px;
+      font-size: 12.5px; font-weight: 500; box-shadow: var(--tip-shadow);
+      opacity: 0; transform: translateY(6px); pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    .site-toast.is-shown { opacity: 1; transform: translateY(0); }
 
     @media (pointer: coarse) {
       .hdr-home-link { min-height: 40px; }
       .btn { min-height: 40px; padding: 8px 12px; font-size: 13px; }
-      .tab-btn { min-height: 44px; padding: 12px 2px 10px; font-size: 13px; }
+      .tab-btn { min-height: 44px; padding: 11px 4px 11px; font-size: 13px; }
+      .info-btn { position: relative; width: 32px; height: 32px; font-size: 13px; }
+      .info-btn::after { content: ""; position: absolute; inset: -6px; }
       .scale-btn, .seg-ctl button, .chips .chip { min-height: 38px; padding: 7px 10px; font-size: 12.5px; }
       input[type="number"], input[type="text"], select { font-size: 16px; min-height: 40px; }
     }
@@ -767,13 +863,14 @@
       * { transition: none !important; animation: none !important; }
     }
 
-#paneMatrix table { font-size: 11.5px; } #paneMatrix th, #paneMatrix td { padding: 6px 6px; }
+#paneMatrix table { font-size: 12px; } #paneMatrix th, #paneMatrix td { padding: 7px 8px; } tr.highlight-row td { background: var(--accent-soft); font-weight: 600; }
   </style>
 </head>
 <body class="app-shell">
   <header>
     <div class="hdr-left">
-      <div class="hdr-title-row"><a href="../../" class="hdr-home-link"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg><span data-i18n="nav_home">Home</span></a><span class="hdr-sep" aria-hidden="true">/</span><a href="../" class="hdr-home-link" data-i18n="nav_suite">Retirement Spending</a><span class="hdr-sep" aria-hidden="true">/</span><h1 data-i18n="app_title">Variable Spending & PAY Rule™</h1></div>
+      <nav class="hdr-crumbs" aria-label="Breadcrumb" data-i18n-aria-label="aria_breadcrumb"><a href="../../" class="hdr-home-link"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg><span data-i18n="nav_home">Home</span></a><span class="hdr-sep" aria-hidden="true">/</span><a href="../" class="hdr-home-link" data-i18n="nav_suite">Retirement Spending</a><span class="hdr-sep hdr-sep-last" aria-hidden="true">/</span></nav>
+      <h1 data-i18n="app_title">Variable Spending & PAY Rule™</h1>
     </div>
     <div class="hdr-right">
       <select id="chapterJump" class="chapter-jump" data-is-hub="0" aria-label="Jump to chapter lab" data-i18n-aria-label="aria_jump">
@@ -896,33 +993,30 @@
             <option value="10" data-i18n="st_10">10. Modified IRS RMD</option>
           </select>
         </div>
-        <div class="control-group row-2">
-          <div>
-            <label for="gkGuardPct"><span data-i18n="lbl_gk">G-K Guardrail (±%)</span></label>
-            <input type="number" id="gkGuardPct" value="20" min="10" max="40" step="5" />
-          </div>
-          <div>
-            <label for="hybridAlphaPct"><span data-i18n="lbl_hyb">Hybrid Fixed Wt (%)</span></label>
-            <input type="number" id="hybridAlphaPct" value="50" min="10" max="90" step="10" />
-          </div>
+        <div class="control-group" id="grpGkGuard">
+          <label for="gkGuardPct"><span data-i18n="lbl_gk">G-K Guardrail (±%)</span></label>
+          <input type="number" id="gkGuardPct" value="20" min="10" max="40" step="5" />
         </div>
-        <div class="control-group row-2">
-          <div>
-            <label for="zoltHor"><span data-i18n="lbl_zolt_h">Zolt Glidepath (yrs)</span></label>
-            <input type="number" id="zoltHor" value="45" min="30" max="60" step="5" />
-          </div>
-          <div>
-            <label for="rmdMode"><span data-i18n="lbl_rmd_tbl">IRS RMD Table</span></label>
-            <select id="rmdMode">
-              <option value="pre2022" selected data-i18n="rmd_book">Pre-2022 Book (31.0 @ 65)</option>
-              <option value="2022plus" data-i18n="rmd_new">2022+ Updated (33.4 @ 65)</option>
-            </select>
-          </div>
+        <div class="control-group" id="grpHybridAlpha" style="display:none;">
+          <label for="hybridAlphaPct"><span data-i18n="lbl_hyb">Hybrid Fixed Wt (%)</span></label>
+          <input type="number" id="hybridAlphaPct" value="50" min="10" max="90" step="10" />
         </div>
-        <div class="control-group switch-row">
+        <div class="control-group" id="grpZoltHor" style="display:none;">
+          <label for="zoltHor"><span data-i18n="lbl_zolt_h">Zolt Glidepath (yrs)</span></label>
+          <input type="number" id="zoltHor" value="45" min="30" max="60" step="5" />
+        </div>
+        <div class="control-group" id="grpRmdMode" style="display:none;">
+          <label for="rmdMode"><span data-i18n="lbl_rmd_tbl">IRS RMD Table</span></label>
+          <select id="rmdMode">
+            <option value="pre2022" selected data-i18n="rmd_book">Pre-2022 Book (31.0 @ 65)</option>
+            <option value="2022plus" data-i18n="rmd_new">2022+ Updated (33.4 @ 65)</option>
+          </select>
+        </div>
+        <div class="control-group switch-row" id="grpVgNom" style="display:none;">
           <label for="vgNominalSwitch" data-i18n="lbl_vg_nom">Vanguard rule on nominal prior spend</label>
           <input type="checkbox" id="vgNominalSwitch" class="switch" checked />
         </div>
+        <p class="method-note" id="tuningNoneNote" style="display:none;margin:4px 0 0;" data-i18n="note_no_tuning">No additional rule-specific parameters for this strategy.</p>
       </div>
     </aside>
 
@@ -940,7 +1034,7 @@
           <div id="paneMatrix" class="tab-pane">
             <div class="kpis kpis-4 kpis-flush-top">
               <div class="kpi"><div class="kpi-label" data-i18n="k_w0">Focus Initial WR / Yr-1</div><div class="kpi-val" id="kW0">—</div><div class="kpi-sub" id="kW0Sub">—</div></div>
-              <div class="kpi"><div class="kpi-label" data-i18n="k_med30">Median Yr-30 Real Spend</div><div class="kpi-val pos" id="kMed30">—</div><div class="kpi-sub" id="kMed30Sub">—</div></div>
+              <div class="kpi"><div class="kpi-label" data-i18n="k_med30">Median Yr-30 Real Spend</div><div class="kpi-val" id="kMed30">—</div><div class="kpi-sub" id="kMed30Sub">—</div></div>
               <div class="kpi"><div class="kpi-label" data-i18n="k_wlth">Real Legacy (50th / 10th)</div><div class="kpi-val" id="kWlth">—</div><div class="kpi-sub" id="kWlthSub">—</div></div>
               <div class="kpi"><div class="kpi-label" data-i18n="k_dsv">Downside Spend Volatility</div><div class="kpi-val neg" id="kDsv">—</div><div class="kpi-sub" id="kDsvSub">—</div></div>
             </div>
@@ -950,18 +1044,18 @@
                 <strong data-i18n="ttl_scatter">Spending-Volatility Frontier: Median Yr-30 Real Spending vs. Median DSV (%)</strong>
                 <div class="legend-items">
                   <div class="legend-item"><span class="swatch" style="background:var(--port);"></span><span data-i18n="leg_focus">Selected Focus Strategy</span></div>
-                  <div class="legend-item"><span class="swatch" style="background:var(--muted);"></span><span data-i18n="leg_others">Other Strategies (1–10)</span></div>
+                  <div class="legend-item"><span class="swatch" style="background:var(--accent);"></span><span data-i18n="leg_others">Other Strategies (1–10)</span></div>
                 </div>
               </div>
-              <div class="chart-wrap"><canvas id="scatterCanvas" height="250"></canvas><div class="tooltip" id="scatterTip"></div></div>
+              <div class="chart-wrap"><canvas id="scatterCanvas" height="250" role="img" aria-label="Scatter plot comparing 10 spending rules on median spend vs downside volatility" data-i18n-aria-label="aria_scatter"></canvas><div class="tooltip" id="scatterTip"></div></div>
             </div>
 
             <div class="panel-block">
               <div class="card-title">
-                <h3 class="sec-title" data-i18n="ttl_table">Ex. 6.16–6.24: Full 10-Strategy Distribution &amp; DSV Comparison (click row to inspect)</h3>
+                <h2 class="sec-title" data-i18n="ttl_table">Ex. 6.16–6.24: Full 10-Strategy Distribution &amp; DSV Comparison (click row to inspect)</h2>
                 <span class="subhead" id="matrixSub">—</span>
               </div>
-              <div class="table-container" style="max-height:none;"><table><thead id="matrixHead"></thead><tbody id="matrixBody"></tbody></table></div>
+              <div class="table-container" tabindex="0" role="region" data-i18n-aria-label="aria_table_region" style="max-height:none;"><table><thead id="matrixHead"></thead><tbody id="matrixBody"></tbody></table></div>
             </div>
           </div>
 
@@ -975,7 +1069,7 @@
                     <div class="legend-item"><span class="swatch" style="background:var(--muted);"></span><span data-i18n="leg_base_med">Constant-Real Base</span></div>
                   </div>
                 </div>
-                <div class="chart-wrap"><canvas id="spendFanCanvas" height="270"></canvas><div class="tooltip" id="spendFanTip"></div></div>
+                <div class="chart-wrap"><canvas id="spendFanCanvas" height="270" role="img" aria-label="Real spending 10th, 50th, and 90th percentile fan" data-i18n-aria-label="aria_spend_fan"></canvas><div class="tooltip" id="spendFanTip"></div></div>
               </div>
               <div class="grid-cell">
                 <div class="legend">
@@ -985,23 +1079,23 @@
                     <div class="legend-item"><span class="swatch" style="background:var(--mc-outer-band);height:8px;"></span><span>10–90%</span></div>
                   </div>
                 </div>
-                <div class="chart-wrap"><canvas id="wealthFanCanvas" height="270"></canvas><div class="tooltip" id="wealthFanTip"></div></div>
+                <div class="chart-wrap"><canvas id="wealthFanCanvas" height="270" role="img" aria-label="Real portfolio wealth 10th, 50th, and 90th percentile fan" data-i18n-aria-label="aria_wealth_fan"></canvas><div class="tooltip" id="wealthFanTip"></div></div>
               </div>
             </div>
 
             <div class="panel-block">
               <div class="card-title">
-                <h3 class="sec-title" data-i18n="ttl_zolt">Ex. 6.13: Zolt Nominal Target Glide Path Calibration</h3>
+                <h2 class="sec-title" data-i18n="ttl_zolt">Ex. 6.13: Zolt Nominal Target Glide Path Calibration</h2>
                 <span class="subhead" id="zoltSub">—</span>
               </div>
-              <div class="chart-wrap"><canvas id="zoltCanvas" height="225"></canvas><div class="tooltip" id="zoltTip"></div></div>
+              <div class="chart-wrap"><canvas id="zoltCanvas" height="225" role="img" aria-label="Zolt nominal target wealth glidepath" data-i18n-aria-label="aria_zolt"></canvas><div class="tooltip" id="zoltTip"></div></div>
             </div>
           </div>
 
           <div id="paneHist" class="tab-pane" style="display:none;">
             <div class="panel-block">
               <div class="card-title">
-                <h3 class="sec-title" data-i18n="ttl_hist_ctrl">Cohort Stress Test (Actual Inflation &amp; Sequence Returns)</h3>
+                <h2 class="sec-title" data-i18n="ttl_hist_ctrl">Cohort Stress Test (Actual Inflation &amp; Sequence Returns)</h2>
                 <select id="cohortYearSel" style="width:auto;min-width:210px;">
                   <option value="1966" selected data-i18n="coh_1966">1966 · Stagflation (Worst 30Y US)</option>
                   <option value="1929" data-i18n="coh_1929">1929 · Great Depression &amp; Deflation</option>
@@ -1013,12 +1107,26 @@
               </div>
               <div class="split-grid" style="border-top:1px solid var(--border);margin-top:8px;">
                 <div class="grid-cell">
-                  <div class="legend"><strong data-i18n="ttl_hs">Real Annual Spending ($) Across 5 Archetypes</strong></div>
-                  <div class="chart-wrap"><canvas id="histSpendCanvas" height="255"></canvas><div class="tooltip" id="histSpendTip"></div></div>
+                  <div class="legend">
+                    <strong data-i18n="ttl_hs">Real Annual Spending ($) Across 5 Archetypes</strong>
+                    <div class="legend-items">
+                      <div class="legend-item"><span class="swatch" style="background:var(--port);"></span><span>8. G-K</span></div>
+                      <div class="legend-item"><span class="swatch" style="background:var(--muted);"></span><span>1. Const</span></div>
+                      <div class="legend-item"><span class="swatch" style="background:var(--danger);"></span><span>10. RMD</span></div>
+                    </div>
+                  </div>
+                  <div class="chart-wrap"><canvas id="histSpendCanvas" height="255" role="img" aria-label="Historical cohort real spending comparison across spending rules" data-i18n-aria-label="aria_hist_spend"></canvas><div class="tooltip" id="histSpendTip"></div></div>
                 </div>
                 <div class="grid-cell">
-                  <div class="legend"><strong data-i18n="ttl_hw">Remaining Real Portfolio Wealth ($)</strong></div>
-                  <div class="chart-wrap"><canvas id="histWealthCanvas" height="255"></canvas><div class="tooltip" id="histWealthTip"></div></div>
+                  <div class="legend">
+                    <strong data-i18n="ttl_hw">Remaining Real Portfolio Wealth ($)</strong>
+                    <div class="legend-items">
+                      <div class="legend-item"><span class="swatch" style="background:var(--port);"></span><span>8. G-K</span></div>
+                      <div class="legend-item"><span class="swatch" style="background:var(--muted);"></span><span>1. Const</span></div>
+                      <div class="legend-item"><span class="swatch" style="background:var(--danger);"></span><span>10. RMD</span></div>
+                    </div>
+                  </div>
+                  <div class="chart-wrap"><canvas id="histWealthCanvas" height="255" role="img" aria-label="Historical cohort remaining real portfolio wealth across spending rules" data-i18n-aria-label="aria_hist_wealth"></canvas><div class="tooltip" id="histWealthTip"></div></div>
                 </div>
               </div>
             </div>
@@ -1032,6 +1140,7 @@
   </main>
 
   <div id="infoPopover" class="info-popover" popover="auto" role="note"></div>
+  <div id="siteToast" class="site-toast" role="status" aria-live="polite"></div>
   <script>
 
     const LANG_STORAGE_KEY = "site_lang_v1";
@@ -1048,16 +1157,23 @@
       btn_export_csv: { "en-UK": "Export CSV", "zh-CN": "导出 CSV" },
       btn_reset: { "en-UK": "Reset", "zh-CN": "重置" },
       aria_lang: { "en-UK": "Language", "zh-CN": "语言切换" },
+      aria_breadcrumb: { "en-UK": "Breadcrumb", "zh-CN": "页面导航" },
       aria_jump: { "en-UK": "Jump to chapter lab", "zh-CN": "跳转至章节实验室" },
       aria_sidebar: { "en-UK": "Simulation parameters", "zh-CN": "模拟参数设置" },
       aria_workspace: { "en-UK": "Simulation outputs", "zh-CN": "模拟结果输出" },
+      aria_table_region: { "en-UK": "Data table", "zh-CN": "数据明细表" },
+      btn_params_show: { "en-UK": "Parameters", "zh-CN": "调整参数" },
+      btn_params_hide: { "en-UK": "Hide parameters", "zh-CN": "收起参数" },
+      lbl_params_bar: { "en-UK": "Simulation Parameters", "zh-CN": "模拟参数" },
+      toast_csv: { "en-UK": "CSV exported", "zh-CN": "已导出 CSV" },
+      toast_reset: { "en-UK": "Parameters reset", "zh-CN": "参数已重置" },
       lbl_presets: { "en-UK": "Book exhibit presets", "zh-CN": "全书图表预设" },
       yr_prefix: { "en-UK": "Yr ", "zh-CN": "第" },
       yr_suffix: { "en-UK": "", "zh-CN": "年" },
       age_lbl: { "en-UK": "Age {a}", "zh-CN": "{a} 岁" }
     };
 
-    const PAGE_I18N = {"page_title":{"en-UK":"Variable Spending & PAY Rule™ Lab · Ch. 6","zh-CN":"动态支出法则与 PAY Rule™ 实验室 · 第6章"},"app_title":{"en-UK":"Ch. 6 · Variable Spending Rules & PAY Rule™","zh-CN":"第6章 · 动态支出策略矩阵与 PAY Rule™"},"sec_presets":{"en-UK":"Book Exhibit Presets","zh-CN":"全书图表预设"},"pre_f4_t":{"en-UK":"Ex. 6.16–6.21 · Fixed 4%","zh-CN":"图 6.16–6.21 · 固定 4%"},"pre_f4_m":{"en-UK":"50/50 · 4.0% Initial WR","zh-CN":"50/50 · 初始提取率 4.0%"},"pre_c_t":{"en-UK":"Ex. 6.22 · Cons. PAY","zh-CN":"表 6.22 · 保守 PAY"},"pre_c_m":{"en-UK":"25/75 · 5% < $20k Yr 30","zh-CN":"25/75 · 5% 低于 $20k"},"pre_m_t":{"en-UK":"Ex. 6.23 · Mod. PAY","zh-CN":"表 6.23 · 稳健 PAY"},"pre_m_m":{"en-UK":"50/50 · 10% < $15k Yr 30","zh-CN":"50/50 · 10% 低于 $15k"},"pre_a_t":{"en-UK":"Ex. 6.24 · Aggr. PAY","zh-CN":"表 6.24 · 进取 PAY"},"pre_a_m":{"en-UK":"75/25 · 20% < $10k Yr 30","zh-CN":"75/25 · 20% 低于 $10k"},"sec_engine":{"en-UK":"Return Engine & Portfolio","zh-CN":"收益引擎与组合权重"},"lbl_engine":{"en-UK":"Market Return Regime","zh-CN":"市场收益情境"},"eng_ch3a":{"en-UK":"Ch. 3A Low-Yield AR(1) Monte Carlo","zh-CN":"第3A章 低利率 AR(1) 蒙特卡洛"},"eng_shiller":{"en-UK":"Shiller 1871–2025 Rolling Cohorts","zh-CN":"Shiller 1871–2025 历史滚动"},"eng_nyu":{"en-UK":"NYU 1928–2025 Rolling Cohorts","zh-CN":"NYU 1928–2025 历史滚动"},"lbl_mc_paths":{"en-UK":"Monte Carlo sample paths","zh-CN":"蒙特卡洛模拟路径数"},"lbl_eq_wt":{"en-UK":"Portfolio Allocation (Stocks / Bonds)","zh-CN":"股债配置权重"},"lbl_v0":{"en-UK":"Initial Portfolio ($)","zh-CN":"期初本金 ($)"},"lbl_horizon":{"en-UK":"Horizon (yrs)","zh-CN":"退休期限 (年)"},"sec_calib":{"en-UK":"Initial Withdrawal Calibration","zh-CN":"初始提取率校准模式"},"info_pay":{"en-UK":"<strong>Pfau's PAY Rule™ (Probability / Amount / Year):</strong> Calibrates the highest initial withdrawal rate w0 such that no more than <strong>X%</strong> of paths finish Year Z below <strong>$Y</strong> in real remaining wealth.","zh-CN":"<strong>Pfau PAY Rule™（概率/金额/年份规则）：</strong>反解最大初始提取率 w0，使第 Z 年实际剩余资产低于目标下限 <strong>$Y</strong> 的情景概率不超过 <strong>X%</strong>。"},"mode_fixed":{"en-UK":"Fixed Initial WR","zh-CN":"固定初始提取率"},"mode_pay":{"en-UK":"PAY Rule™ Target","zh-CN":"PAY Rule™ 反解"},"lbl_w0":{"en-UK":"Initial Withdrawal Rate (%)","zh-CN":"初始提取率 (%)"},"lbl_pay_x":{"en-UK":"Max Shortfall Prob X (%)","zh-CN":"最大失血概率 X (%)"},"lbl_pay_y":{"en-UK":"Min Real Legacy Y ($)","zh-CN":"实际遗留资产下限 Y ($)"},"sec_rules":{"en-UK":"Focus Strategy & Rule Tuning","zh-CN":"重点策略与规则微调"},"lbl_focus":{"en-UK":"Focus Strategy (1–10)","zh-CN":"当前重点策略 (1–10)"},"st_1":{"en-UK":"1. Constant Real (Bengen)","zh-CN":"1. 固定实际支出 (Bengen)"},"st_2":{"en-UK":"2. Fixed Percentage","zh-CN":"2. 固定比例百分比"},"st_3":{"en-UK":"3. Endowment Hybrid (50/50)","zh-CN":"3. 捐赠基金混合规则"},"st_4":{"en-UK":"4. Endowment 3-Yr Moving Avg","zh-CN":"4. 3年名义余额均线"},"st_5":{"en-UK":"5. Bengen Floor/Ceiling (-15%/+20%)","zh-CN":"5. Bengen 硬性上下限 (-15%/+20%)"},"st_6":{"en-UK":"6. Vanguard Floor/Ceiling (-2.5%/+5%)","zh-CN":"6. Vanguard 比率上下限 (-2.5%/+5%)"},"st_7":{"en-UK":"7. Kitces Ratcheting (+10% >150%)","zh-CN":"7. Kitces 棘轮上调 (+10%)"},"st_8":{"en-UK":"8. Guyton-Klinger Guardrails","zh-CN":"8. Guyton-Klinger 动态护栏"},"st_9":{"en-UK":"9. Zolt Target Glide Path","zh-CN":"9. Zolt 目标下滑轨迹"},"st_10":{"en-UK":"10. Modified IRS RMD","zh-CN":"10. 修正 IRS RMD 法则"},"lbl_gk":{"en-UK":"G-K Guardrail (±%)","zh-CN":"G-K 护栏阈值 (±%)"},"lbl_hyb":{"en-UK":"Hybrid Fixed Wt (%)","zh-CN":"混合规则固定权重 (%)"},"lbl_zolt_h":{"en-UK":"Zolt Glidepath (yrs)","zh-CN":"Zolt 轨迹年限 (年)"},"lbl_rmd_tbl":{"en-UK":"IRS RMD Table","zh-CN":"IRS 寿命除数表"},"rmd_book":{"en-UK":"Pre-2022 Book (31.0 @ 65)","zh-CN":"原书表 Pre-2022 (65岁 31.0)"},"rmd_new":{"en-UK":"2022+ Updated (33.4 @ 65)","zh-CN":"2022新版 (65岁 33.4)"},"lbl_vg_nom":{"en-UK":"Vanguard rule on nominal prior spend","zh-CN":"Vanguard 按原书名义上期支出基准"},"tab_matrix":{"en-UK":"10-Strategy Matrix & PAY Rule™","zh-CN":"十策略全景矩阵与 PAY Rule™"},"tab_focus":{"en-UK":"Strategy Fan & Zolt Glidepath","zh-CN":"单策略扇形分布与 Zolt 轨迹"},"tab_hist":{"en-UK":"Historical Cohort Arena","zh-CN":"历史危机队列实战"},"k_w0":{"en-UK":"Focus Initial WR / Yr-1","zh-CN":"初始提取率 / 首年额度"},"k_med30":{"en-UK":"Median Yr-30 Real Spend","zh-CN":"期末实际支出中位数"},"k_wlth":{"en-UK":"Real Legacy (50th / 10th)","zh-CN":"期末实际资产 (中位 / 10分位)"},"k_dsv":{"en-UK":"Downside Spend Volatility","zh-CN":"下行支出波动 DSV (50th/10th)"},"ttl_scatter":{"en-UK":"Spending-Volatility Frontier: Median End Real Spending vs. Median DSV (%)","zh-CN":"支出与稳定度权衡前沿：期末实际支出中位数 vs 下行波动 DSV (%)"},"leg_focus":{"en-UK":"Selected Focus Strategy","zh-CN":"当前重点策略"},"leg_others":{"en-UK":"Other Strategies (1–10)","zh-CN":"其余策略 (1–10)"},"ttl_table":{"en-UK":"Ex. 6.16–6.24: Full 10-Strategy Distribution & DSV Comparison (click row to inspect)","zh-CN":"图 6.16–6.24：十大策略全分布与 DSV 对比表（点击行切换重点策略）"},"ttl_fan_wealth":{"en-UK":"Real Portfolio Wealth Percentiles (10th / 50th / 90th)","zh-CN":"实际组合余额分位数 (10th / 50th / 90th)"},"leg_sel_med":{"en-UK":"Selected Median","zh-CN":"所选策略中位数"},"leg_base_med":{"en-UK":"Constant-Real Base","zh-CN":"固定实际基准线"},"leg_sel_wlth":{"en-UK":"Selected Median","zh-CN":"所选策略中位数"},"ttl_zolt":{"en-UK":"Ex. 6.13: Zolt Nominal Target Glide Path Calibration","zh-CN":"图 6.13：Zolt 名义目标余额下滑轨迹校准"},"ttl_hist_ctrl":{"en-UK":"Cohort Stress Test (Actual Inflation & Sequence Returns)","zh-CN":"历史队列压力测试（真实通胀与收益顺序）"},"coh_1966":{"en-UK":"1966 · Stagflation (Worst 30Y US)","zh-CN":"1966 · 滞胀危机 (美国最差30年)"},"coh_1929":{"en-UK":"1929 · Great Depression & Deflation","zh-CN":"1929 · 大萧条与通缩"},"coh_1946":{"en-UK":"1946 · Post-WWII Inflation","zh-CN":"1946 · 战后高通胀冲击"},"coh_1973":{"en-UK":"1973 · Oil Shock","zh-CN":"1973 · 石油危机"},"coh_1982":{"en-UK":"1982 · Secular Bull Market","zh-CN":"1982 · 长牛起点"},"coh_1996":{"en-UK":"1996 · Tech Bubble & GFC 30Y","zh-CN":"1996 · 科网泡沫与次贷完整30年"},"ttl_hs":{"en-UK":"Real Annual Spending ($) Across Archetypes","zh-CN":"不同法则各年实际支出轨迹 ($)"},"ttl_hw":{"en-UK":"Remaining Real Portfolio Wealth ($)","zh-CN":"剩余实际投资组合资产 ($)"}};
+    const PAGE_I18N = {"page_title":{"en-UK":"Variable Spending & PAY Rule™ Lab","zh-CN":"动态支出法则与 PAY Rule™ 实验室"},"app_title":{"en-UK":"Variable Spending Rules & PAY Rule™","zh-CN":"动态支出策略矩阵与 PAY Rule™"},"note_no_tuning":{"en-UK":"No rule-specific tuning knobs for this strategy.","zh-CN":"当前所选规则无额外专属调参项。"},"aria_scatter":{"en-UK":"Scatter plot of median spending vs downside volatility","zh-CN":"十种规则期末支出中位数与下行波动散点图"},"aria_spend_fan":{"en-UK":"Real spending 10th to 90th percentile fan chart","zh-CN":"实际支出 10–90 分位扇形图"},"aria_wealth_fan":{"en-UK":"Real portfolio wealth 10th to 90th percentile fan chart","zh-CN":"实际组合资产 10–90 分位扇形图"},"aria_zolt":{"en-UK":"Zolt nominal target glide path chart","zh-CN":"Zolt 名义目标余额下滑轨迹图"},"aria_hist_spend":{"en-UK":"Historical cohort real spending comparison chart","zh-CN":"历史危机队列实际支出对比图"},"aria_hist_wealth":{"en-UK":"Historical cohort remaining real wealth chart","zh-CN":"历史危机队列剩余实际资产对比图"},"sec_presets":{"en-UK":"Book Exhibit Presets","zh-CN":"全书图表预设"},"pre_f4_t":{"en-UK":"Ex. 6.16–6.21 · Fixed 4%","zh-CN":"图 6.16–6.21 · 固定 4%"},"pre_f4_m":{"en-UK":"50/50 · 4.0% Initial WR","zh-CN":"50/50 · 初始提取率 4.0%"},"pre_c_t":{"en-UK":"Ex. 6.22 · Cons. PAY","zh-CN":"表 6.22 · 保守 PAY"},"pre_c_m":{"en-UK":"25/75 · 5% < $20k Yr 30","zh-CN":"25/75 · 5% 低于 $20k"},"pre_m_t":{"en-UK":"Ex. 6.23 · Mod. PAY","zh-CN":"表 6.23 · 稳健 PAY"},"pre_m_m":{"en-UK":"50/50 · 10% < $15k Yr 30","zh-CN":"50/50 · 10% 低于 $15k"},"pre_a_t":{"en-UK":"Ex. 6.24 · Aggr. PAY","zh-CN":"表 6.24 · 进取 PAY"},"pre_a_m":{"en-UK":"75/25 · 20% < $10k Yr 30","zh-CN":"75/25 · 20% 低于 $10k"},"sec_engine":{"en-UK":"Return Engine & Portfolio","zh-CN":"收益引擎与组合权重"},"lbl_engine":{"en-UK":"Market Return Regime","zh-CN":"市场收益情境"},"eng_ch3a":{"en-UK":"Ch. 3A Low-Yield AR(1) Monte Carlo","zh-CN":"第3A章 低利率 AR(1) 蒙特卡洛"},"eng_shiller":{"en-UK":"Shiller 1871–2025 Rolling Cohorts","zh-CN":"Shiller 1871–2025 历史滚动"},"eng_nyu":{"en-UK":"NYU 1928–2025 Rolling Cohorts","zh-CN":"NYU 1928–2025 历史滚动"},"lbl_mc_paths":{"en-UK":"Monte Carlo sample paths","zh-CN":"蒙特卡洛模拟路径数"},"lbl_eq_wt":{"en-UK":"Portfolio Allocation (Stocks / Bonds)","zh-CN":"股债配置权重"},"lbl_v0":{"en-UK":"Initial Portfolio ($)","zh-CN":"期初本金 ($)"},"lbl_horizon":{"en-UK":"Horizon (yrs)","zh-CN":"退休期限 (年)"},"sec_calib":{"en-UK":"Initial Withdrawal Calibration","zh-CN":"初始提取率校准模式"},"info_pay":{"en-UK":"<strong>Pfau's PAY Rule™ (Probability / Amount / Year):</strong> Calibrates the highest initial withdrawal rate w0 such that no more than <strong>X%</strong> of paths finish Year Z below <strong>$Y</strong> in real remaining wealth.","zh-CN":"<strong>Pfau PAY Rule™（概率/金额/年份规则）：</strong>反解最大初始提取率 w0，使第 Z 年实际剩余资产低于目标下限 <strong>$Y</strong> 的情景概率不超过 <strong>X%</strong>。"},"mode_fixed":{"en-UK":"Fixed Initial WR","zh-CN":"固定初始提取率"},"mode_pay":{"en-UK":"PAY Rule™ Target","zh-CN":"PAY Rule™ 反解"},"lbl_w0":{"en-UK":"Initial Withdrawal Rate (%)","zh-CN":"初始提取率 (%)"},"lbl_pay_x":{"en-UK":"Max Shortfall Prob X (%)","zh-CN":"最大失血概率 X (%)"},"lbl_pay_y":{"en-UK":"Min Real Legacy Y ($)","zh-CN":"实际遗留资产下限 Y ($)"},"sec_rules":{"en-UK":"Focus Strategy & Rule Tuning","zh-CN":"重点策略与规则微调"},"lbl_focus":{"en-UK":"Focus Strategy (1–10)","zh-CN":"当前重点策略 (1–10)"},"st_1":{"en-UK":"1. Constant Real (Bengen)","zh-CN":"1. 固定实际支出 (Bengen)"},"st_2":{"en-UK":"2. Fixed Percentage","zh-CN":"2. 固定比例百分比"},"st_3":{"en-UK":"3. Endowment Hybrid (50/50)","zh-CN":"3. 捐赠基金混合规则"},"st_4":{"en-UK":"4. Endowment 3-Yr Moving Avg","zh-CN":"4. 3年名义余额均线"},"st_5":{"en-UK":"5. Bengen Floor/Ceiling (-15%/+20%)","zh-CN":"5. Bengen 硬性上下限 (-15%/+20%)"},"st_6":{"en-UK":"6. Vanguard Floor/Ceiling (-2.5%/+5%)","zh-CN":"6. Vanguard 比率上下限 (-2.5%/+5%)"},"st_7":{"en-UK":"7. Kitces Ratcheting (+10% >150%)","zh-CN":"7. Kitces 棘轮上调 (+10%)"},"st_8":{"en-UK":"8. Guyton-Klinger Guardrails","zh-CN":"8. Guyton-Klinger 动态护栏"},"st_9":{"en-UK":"9. Zolt Target Glide Path","zh-CN":"9. Zolt 目标下滑轨迹"},"st_10":{"en-UK":"10. Modified IRS RMD","zh-CN":"10. 修正 IRS RMD 法则"},"lbl_gk":{"en-UK":"G-K Guardrail (±%)","zh-CN":"G-K 护栏阈值 (±%)"},"lbl_hyb":{"en-UK":"Hybrid Fixed Wt (%)","zh-CN":"混合规则固定权重 (%)"},"lbl_zolt_h":{"en-UK":"Zolt Glidepath (yrs)","zh-CN":"Zolt 轨迹年限 (年)"},"lbl_rmd_tbl":{"en-UK":"IRS RMD Table","zh-CN":"IRS 寿命除数表"},"rmd_book":{"en-UK":"Pre-2022 Book (31.0 @ 65)","zh-CN":"原书表 Pre-2022 (65岁 31.0)"},"rmd_new":{"en-UK":"2022+ Updated (33.4 @ 65)","zh-CN":"2022新版 (65岁 33.4)"},"lbl_vg_nom":{"en-UK":"Vanguard rule on nominal prior spend","zh-CN":"Vanguard 按原书名义上期支出基准"},"tab_matrix":{"en-UK":"10-Strategy Matrix & PAY Rule™","zh-CN":"十策略全景矩阵与 PAY Rule™"},"tab_focus":{"en-UK":"Strategy Fan & Zolt Glidepath","zh-CN":"单策略扇形分布与 Zolt 轨迹"},"tab_hist":{"en-UK":"Historical Cohort Arena","zh-CN":"历史危机队列实战"},"k_w0":{"en-UK":"Focus Initial WR / Yr-1","zh-CN":"初始提取率 / 首年额度"},"k_med30":{"en-UK":"Median Yr-30 Real Spend","zh-CN":"期末实际支出中位数"},"k_wlth":{"en-UK":"Real Legacy (50th / 10th)","zh-CN":"期末实际资产 (中位 / 10分位)"},"k_dsv":{"en-UK":"Downside Spend Volatility","zh-CN":"下行支出波动 DSV (50th/10th)"},"ttl_scatter":{"en-UK":"Spending-Volatility Frontier: Median End Real Spending vs. Median DSV (%)","zh-CN":"支出与稳定度权衡前沿：期末实际支出中位数 vs 下行波动 DSV (%)"},"leg_focus":{"en-UK":"Selected Focus Strategy","zh-CN":"当前重点策略"},"leg_others":{"en-UK":"Other Strategies (1–10)","zh-CN":"其余策略 (1–10)"},"ttl_table":{"en-UK":"Ex. 6.16–6.24: Full 10-Strategy Distribution & DSV Comparison (click row to inspect)","zh-CN":"图 6.16–6.24：十大策略全分布与 DSV 对比表（点击行切换重点策略）"},"ttl_fan_wealth":{"en-UK":"Real Portfolio Wealth Percentiles (10th / 50th / 90th)","zh-CN":"实际组合余额分位数 (10th / 50th / 90th)"},"leg_sel_med":{"en-UK":"Selected Median","zh-CN":"所选策略中位数"},"leg_base_med":{"en-UK":"Constant-Real Base","zh-CN":"固定实际基准线"},"leg_sel_wlth":{"en-UK":"Selected Median","zh-CN":"所选策略中位数"},"ttl_zolt":{"en-UK":"Ex. 6.13: Zolt Nominal Target Glide Path Calibration","zh-CN":"图 6.13：Zolt 名义目标余额下滑轨迹校准"},"ttl_hist_ctrl":{"en-UK":"Cohort Stress Test (Actual Inflation & Sequence Returns)","zh-CN":"历史队列压力测试（真实通胀与收益顺序）"},"coh_1966":{"en-UK":"1966 · Stagflation (Worst 30Y US)","zh-CN":"1966 · 滞胀危机 (美国最差30年)"},"coh_1929":{"en-UK":"1929 · Great Depression & Deflation","zh-CN":"1929 · 大萧条与通缩"},"coh_1946":{"en-UK":"1946 · Post-WWII Inflation","zh-CN":"1946 · 战后高通胀冲击"},"coh_1973":{"en-UK":"1973 · Oil Shock","zh-CN":"1973 · 石油危机"},"coh_1982":{"en-UK":"1982 · Secular Bull Market","zh-CN":"1982 · 长牛起点"},"coh_1996":{"en-UK":"1996 · Tech Bubble & GFC 30Y","zh-CN":"1996 · 科网泡沫与次贷完整30年"},"ttl_hs":{"en-UK":"Real Annual Spending ($) Across Archetypes","zh-CN":"不同法则各年实际支出轨迹 ($)"},"ttl_hw":{"en-UK":"Remaining Real Portfolio Wealth ($)","zh-CN":"剩余实际投资组合资产 ($)"}};
 
     function detectInitialLang() {
       try {
@@ -1144,6 +1260,12 @@
           const txt = currentLang === "zh-CN" ? opt.dataset.zh : opt.dataset.en;
           if (txt) opt.textContent = txt;
         });
+      }
+      const mobBtn = document.getElementById("btnMobileParamsToggle");
+      const sb = document.querySelector(".sidebar");
+      if (mobBtn && sb) {
+        const isOpen = sb.classList.contains("is-mobile-open");
+        mobBtn.textContent = isOpen ? t("btn_params_hide") : t("btn_params_show");
       }
       syncThemeBtn();
     }
@@ -1283,6 +1405,81 @@
       });
     }
 
+    let _toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("siteToast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("is-shown");
+      if (_toastTimer) clearTimeout(_toastTimer);
+      _toastTimer = setTimeout(() => { el.classList.remove("is-shown"); }, 2200);
+    }
+
+    function drawSafeXLabels(ctx, pts, y, minGapPx = 44) {
+      if (!pts || !pts.length) return;
+      const n = pts.length;
+      const last = pts[n - 1];
+      ctx.fillStyle = getThemeColors().muted;
+      ctx.font = CANVAS_FONT;
+      ctx.textAlign = "center";
+      let lastDrawnX = -Infinity;
+      for (let i = 0; i < n; i++) {
+        const pt = pts[i];
+        const isFirst = i === 0;
+        const isLast = i === n - 1;
+        if (isFirst) {
+          ctx.fillText(String(pt.label), pt.x, y);
+          lastDrawnX = pt.x;
+        } else if (isLast) {
+          if (pt.x - lastDrawnX >= Math.min(minGapPx, 28)) {
+            ctx.fillText(String(pt.label), pt.x, y);
+          }
+        } else if (pt.x - lastDrawnX >= minGapPx && last.x - pt.x >= minGapPx) {
+          ctx.fillText(String(pt.label), pt.x, y);
+          lastDrawnX = pt.x;
+        }
+      }
+    }
+
+    function initLabPersistence(storageKey, fieldIds) {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (saved && typeof saved === "object") {
+            fieldIds.forEach(id => {
+              const el = document.getElementById(id);
+              if (!el || saved[id] === undefined || saved[id] === null) return;
+              if (el.type === "checkbox") el.checked = Boolean(saved[id]);
+              else el.value = String(saved[id]);
+            });
+          }
+        }
+      } catch (_) {}
+      const persist = () => {
+        try {
+          const out = {};
+          fieldIds.forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            out[id] = el.type === "checkbox" ? Boolean(el.checked) : el.value;
+          });
+          localStorage.setItem(storageKey, JSON.stringify(out));
+        } catch (_) {}
+      };
+      fieldIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener("change", persist);
+        el.addEventListener("input", persist);
+      });
+      return persist;
+    }
+
+    function clearLabPersistence(storageKey) {
+      try { localStorage.removeItem(storageKey); } catch (_) {}
+    }
+
     function downloadCsv(filename, headers, rows) {
       const esc = v => {
         const s = v === null || v === undefined ? "" : String(v);
@@ -1295,9 +1492,106 @@
       const a = document.createElement("a");
       a.href = url; a.download = filename; a.click();
       URL.revokeObjectURL(url);
+      showToast(t("toast_csv"));
+    }
+
+    function initAccessibleTabs() {
+      document.querySelectorAll(".tab-strip").forEach(strip => {
+        if (!strip.getAttribute("role")) strip.setAttribute("role", "tablist");
+        const tabs = Array.from(strip.querySelectorAll(".tab-btn"));
+        const shell = strip.closest(".results-shell");
+        const panes = shell ? Array.from(shell.querySelectorAll(".results-body > .tab-pane")) : [];
+        const sync = () => {
+          tabs.forEach((b, idx) => {
+            if (!b.id) b.id = "tabBtn_" + idx;
+            b.setAttribute("role", "tab");
+            const active = b.classList.contains("active") || b.getAttribute("aria-selected") === "true";
+            b.setAttribute("aria-selected", active ? "true" : "false");
+            b.setAttribute("tabindex", active ? "0" : "-1");
+            if (panes[idx]) {
+              panes[idx].setAttribute("role", "tabpanel");
+              panes[idx].setAttribute("aria-labelledby", b.id);
+            }
+          });
+        };
+        sync();
+        tabs.forEach((btn, idx) => {
+          btn.addEventListener("click", () => {
+            queueMicrotask(() => {
+              sync();
+              if (typeof btn.scrollIntoView === "function") {
+                btn.scrollIntoView({ block: "nearest", inline: "nearest" });
+              }
+            });
+          });
+          btn.addEventListener("keydown", e => {
+            let next = null;
+            if (e.key === "ArrowRight") next = (idx + 1) % tabs.length;
+            else if (e.key === "ArrowLeft") next = (idx - 1 + tabs.length) % tabs.length;
+            else if (e.key === "Home") next = 0;
+            else if (e.key === "End") next = tabs.length - 1;
+            if (next !== null) {
+              e.preventDefault();
+              tabs[next].focus();
+              tabs[next].click();
+            }
+          });
+        });
+        if (!(typeof CSS !== "undefined" && CSS.supports && CSS.supports("animation-timeline", "scroll()")) && typeof IntersectionObserver !== "undefined" && tabs.length >= 2) {
+          const first = tabs[0], last = tabs[tabs.length - 1];
+          const obs = new IntersectionObserver(entries => {
+            entries.forEach(en => {
+              if (en.target === first) strip.classList.toggle("more-start", en.intersectionRatio < 1);
+              if (en.target === last) strip.classList.toggle("more-end", en.intersectionRatio < 1);
+            });
+          }, { root: strip, threshold: 1, rootMargin: "1px" });
+          obs.observe(first);
+          obs.observe(last);
+        }
+      });
+    }
+
+    function initMobileSidebar() {
+      if (!document.body.classList.contains("app-shell")) return;
+      const layout = document.querySelector("main.layout");
+      const sb = layout ? layout.querySelector(".sidebar") : null;
+      if (!layout || !sb || document.getElementById("mobileParamBar")) return;
+      if (!sb.id) sb.id = "labSidebar";
+      const bar = document.createElement("div");
+      bar.className = "mobile-param-bar";
+      bar.id = "mobileParamBar";
+      const lbl = document.createElement("span");
+      lbl.className = "mobile-param-title";
+      lbl.setAttribute("data-i18n", "lbl_params_bar");
+      lbl.textContent = t("lbl_params_bar");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn";
+      btn.id = "btnMobileParamsToggle";
+      btn.setAttribute("aria-expanded", "false");
+      btn.setAttribute("aria-controls", sb.id);
+      btn.textContent = t("btn_params_show");
+      btn.addEventListener("click", () => {
+        const nextOpen = !sb.classList.contains("is-mobile-open");
+        sb.classList.toggle("is-mobile-open", nextOpen);
+        btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+        btn.textContent = nextOpen ? t("btn_params_hide") : t("btn_params_show");
+      });
+      bar.appendChild(lbl);
+      bar.appendChild(btn);
+      layout.parentNode.insertBefore(bar, layout);
     }
 
     function initSharedControls() {
+      initAccessibleTabs();
+      initMobileSidebar();
+      document.querySelectorAll(".table-container").forEach(tc => {
+        if (!tc.hasAttribute("tabindex")) tc.setAttribute("tabindex", "0");
+        if (!tc.getAttribute("role")) tc.setAttribute("role", "region");
+        if (!tc.getAttribute("aria-label") && !tc.getAttribute("aria-labelledby")) {
+          tc.setAttribute("aria-label", t("aria_table_region"));
+        }
+      });
       const langSwitch = document.getElementById("langSwitch");
       if (langSwitch) {
         langSwitch.querySelectorAll("button[data-lang]").forEach(btn => {
@@ -2019,6 +2313,13 @@
       document.getElementById("mcPathsGroup").style.display = cfg.engine === "ch3a" ? "" : "none";
       document.getElementById("fixedWrBox").style.display = state.calibMode === "fixed" ? "" : "none";
       document.getElementById("payBox").style.display = state.calibMode === "pay" ? "" : "none";
+      document.getElementById("grpGkGuard").style.display = cfg.focusId === 8 ? "" : "none";
+      document.getElementById("grpHybridAlpha").style.display = cfg.focusId === 3 ? "" : "none";
+      document.getElementById("grpZoltHor").style.display = (cfg.focusId === 9 || state.tab === "focus") ? "" : "none";
+      document.getElementById("grpRmdMode").style.display = cfg.focusId === 10 ? "" : "none";
+      document.getElementById("grpVgNom").style.display = cfg.focusId === 6 ? "" : "none";
+      const hasTuning = [3, 6, 8, 9, 10].includes(cfg.focusId) || state.tab === "focus";
+      document.getElementById("tuningNoneNote").style.display = hasTuning ? "none" : "block";
 
       const paths = buildReturnPaths(cfg.engine, cfg.H, state.mcPaths);
       const calPaths = paths.length > 800 ? paths.slice(0, 600) : paths;
@@ -2042,7 +2343,9 @@
       const base1 = results[0];
       document.getElementById("kW0").textContent = `${(focus.w0 * 100).toFixed(2)}% / ${fmtExactMoney(focus.s1)}`;
       document.getElementById("kW0Sub").textContent = isZh ? focus.meta.zh : focus.meta.en;
-      document.getElementById("kMed30").textContent = fmtExactMoney(focus.t30.p50);
+      const medEl = document.getElementById("kMed30");
+      medEl.textContent = fmtExactMoney(focus.t30.p50);
+      medEl.className = "kpi-val " + (focus.chgBase50 >= 0 ? "pos" : "neg");
       document.getElementById("kMed30Sub").textContent = (isZh ? "对比策略1: " : "vs Base 1: ") + fmtPct(focus.chgBase50, 1, true);
       document.getElementById("kWlth").textContent = `${fmtCompactMoney(focus.tw.p50)} / ${fmtCompactMoney(focus.tw.p10)}`;
       document.getElementById("kWlthSub").textContent = `Yr ${cfg.H} · ${paths.length} ${isZh ? "条路径" : "paths"}`;
@@ -2055,8 +2358,8 @@
 
       const fm = v => fmtCompactMoney(v);
       document.getElementById("matrixHead").innerHTML = isZh
-        ? `<tr><th>策略法则</th><th>初始w0</th><th>第10年支出 (90/50/10)</th><th>第20年支出 (90/50/10)</th><th>第${cfg.H}年支出 (90/50/10)</th><th>期末资产 (90/50/10)</th><th>对比基准1</th><th>DSV (50/10)</th></tr>`
-        : `<tr><th>Strategy Rule</th><th>w0 (%)</th><th>Yr 10 Spend (90/50/10)</th><th>Yr 20 Spend (90/50/10)</th><th>Yr ${cfg.H} Spend (90/50/10)</th><th>Yr ${cfg.H} Wealth (90/50/10)</th><th>vs Base 1</th><th>DSV (50/10)</th></tr>`;
+        ? `<tr><th>策略规则</th><th>初始w₀</th><th>第10年 (90/50/10)</th><th>第20年 (90/50/10)</th><th>第${cfg.H}年 (90/50/10)</th><th>期末资产 (90/50/10)</th><th>比基准1</th><th>DSV 50/10</th></tr>`
+        : `<tr><th>Strategy</th><th>w₀ (%)</th><th>Yr 10 (90/50/10)</th><th>Yr 20 (90/50/10)</th><th>Yr ${cfg.H} (90/50/10)</th><th>Wealth (90/50/10)</th><th>vs #1</th><th>DSV 50/10</th></tr>`;
 
       const expRows = [];
       document.getElementById("matrixBody").innerHTML = results.map(r => {
@@ -2069,7 +2372,7 @@
           Math.round(r.tw.p90), Math.round(r.tw.p50), Math.round(r.tw.p10),
           r.chgBase50.toFixed(1), r.dsvMed.toFixed(2), r.dsv10.toFixed(2)
         ]);
-        return `<tr data-sid="${r.meta.id}" style="cursor:pointer;"${hl}>` +
+        return `<tr data-sid="${r.meta.id}" tabindex="0" role="button" style="cursor:pointer;"${hl}>` +
           `<td>${nm}</td>` +
           `<td>${(r.w0 * 100).toFixed(2)}%</td>` +
           `<td>${fm(r.t10.p90)}/<strong>${fm(r.t10.p50)}</strong>/${fm(r.t10.p10)}</td>` +
@@ -2083,9 +2386,16 @@
       state.lastExport = expRows;
 
       document.querySelectorAll("#matrixBody tr").forEach(tr => {
-        tr.addEventListener("click", () => {
+        const pick = () => {
           document.getElementById("focusStrat").value = tr.dataset.sid;
           updateAll();
+        };
+        tr.addEventListener("click", pick);
+        tr.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            pick();
+          }
         });
       });
 
@@ -2117,7 +2427,7 @@
         const y = mapY(v);
         ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
         ctx.fillStyle = C.muted; ctx.textAlign = "right";
-        ctx.fillText("-" + v.toFixed(1) + "%", pad.l - 6, y + 4);
+        ctx.fillText(v.toFixed(1) + "%", pad.l - 6, y + 4);
       });
       computeNiceLinearTicks(minX, maxX, 5).forEach(v => {
         const x = mapX(v);
@@ -2132,6 +2442,8 @@
       ctx.restore();
 
       const pts = [];
+      const placedBoxes = [];
+      const overlaps = (b) => placedBoxes.some(o => !(b.x2 < o.x1 || b.x1 > o.x2 || b.y2 < o.y1 || b.y1 > o.y2));
       for (const r of results) {
         const px = mapX(r.t30.p50), py = mapY(Math.abs(r.dsvMed));
         const isF = r.meta.id === cfg.focusId;
@@ -2141,10 +2453,24 @@
         ctx.fillStyle = isF ? C.port : C.accent;
         ctx.fill();
         ctx.strokeStyle = C.panel; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+      for (const p of pts) {
+        const { px, py, r } = p;
+        const isF = r.meta.id === cfg.focusId;
         ctx.fillStyle = isF ? C.text : C.textSoft;
-        ctx.font = CANVAS_LABEL_FONT; ctx.textAlign = "left";
-        const lblY = Math.abs(r.dsvMed) < 0.3 ? py - 7 : py + 4;
-        ctx.fillText(String(r.meta.id), px + 9, lblY);
+        ctx.font = CANVAS_LABEL_FONT;
+        const lbl = String(r.meta.id);
+        const tw = ctx.measureText(lbl).width;
+        const candidates = [[10, 4], [-10 - tw, 4], [10, -10], [-10 - tw, -10], [10, 15], [-tw / 2, -11]];
+        let chosen = candidates[0];
+        for (const [dx, dy] of candidates) {
+          const lx = Math.max(pad.l + 2, Math.min(w - pad.r - tw - 2, px + dx));
+          const ly = Math.max(pad.t + 11, Math.min(pad.t + ch - 2, py + dy));
+          const box = { x1: lx - 2, y1: ly - 11, x2: lx + tw + 2, y2: ly + 2 };
+          if (!overlaps(box)) { chosen = [lx - px, ly - py]; placedBoxes.push(box); break; }
+        }
+        ctx.textAlign = "left";
+        ctx.fillText(lbl, px + chosen[0], py + chosen[1]);
       }
       state.scatterPts = pts;
     }
@@ -2345,6 +2671,22 @@
       placeTooltip(tip, canvas, e.clientX, e.clientY);
     });
 
+    const attachHistHover = (canvasId, tipId, key) => {
+      attachCanvasHover(document.getElementById(canvasId), document.getElementById(tipId), (e, canvas, tip) => {
+        if (!e || !state.histData) return;
+        const { startYr, sims } = state.histData;
+        const len = sims[0].res[key].length;
+        const padL = 56, padR = 16, cw = canvas.getBoundingClientRect().width - padL - padR;
+        const idx = Math.max(0, Math.min(len - 1, Math.round(((e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw)) * (len - 1))));
+        const isZh = currentLang === "zh-CN";
+        tip.innerHTML = `<strong>${startYr + idx} (Yr ${idx + 1})</strong>` +
+          sims.map(s => `<div class="tip-row"><span>${isZh ? s.meta.zh : s.meta.en}</span><span>${fmtExactMoney(s.res[key][idx])}</span></div>`).join("");
+        placeTooltip(tip, canvas, e.clientX, e.clientY);
+      });
+    };
+    attachHistHover("histSpendCanvas", "histSpendTip", "spendReal");
+    attachHistHover("histWealthCanvas", "histWealthTip", "wealthReal");
+
     function setSegVal(ctlId, val) {
       document.querySelectorAll(`#${ctlId} button`).forEach(b => b.classList.toggle("active", b.dataset.val === String(val)));
     }
@@ -2395,7 +2737,18 @@
       state.calibMode = b.dataset.val; setSegVal("calibModeCtl", state.calibMode); updateAll();
     }));
     document.querySelectorAll(".preset-btn").forEach(b => b.addEventListener("click", () => applyPreset(b.dataset.preset)));
-    document.getElementById("btnReset").addEventListener("click", () => applyPreset("fixed4"));
+    document.getElementById("btnReset").addEventListener("click", () => {
+      clearLabPersistence("pfau_ch6_v1");
+      document.getElementById("focusStrat").value = "8";
+      document.getElementById("gkGuardPct").value = "20";
+      document.getElementById("hybridAlphaPct").value = "50";
+      document.getElementById("zoltHor").value = "45";
+      document.getElementById("rmdMode").value = "pre2022";
+      document.getElementById("vgNominalSwitch").checked = true;
+      document.getElementById("cohortYearSel").value = "1966";
+      applyPreset("fixed4");
+      showToast(t("toast_reset"));
+    });
     document.getElementById("btnExportCsv").addEventListener("click", () => {
       downloadCsv("pfau_ch6_variable_spending.csv", [
         "Strategy", "w0_pct", "Yr10_90", "Yr10_50", "Yr10_10", "Yr20_90", "Yr20_50", "Yr20_10",
@@ -2410,6 +2763,7 @@
     window.addEventListener("resize", () => requestAnimationFrame(updateAll));
 
     initSharedControls();
+    initLabPersistence("pfau_ch6_v1", ["engineMode", "eqSlider", "initPortfolio", "horizonYrs", "initWrPct", "payXpct", "payYamt", "focusStrat", "gkGuardPct", "hybridAlphaPct", "zoltHor", "rmdMode", "vgNominalSwitch", "cohortYearSel"]);
     applyStaticI18n();
     updateAll();
 

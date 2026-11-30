@@ -25,6 +25,7 @@
   <style>
     :root {
       --bg: #f7f7f5;
+      --bg-subtle: #fafaf8;
       --card: #ffffff;
       --panel-alt: #f3f3ef;
       --seg-bg: #efefeb;
@@ -32,17 +33,21 @@
       --seg-shadow: 0 1px 2px rgba(24, 24, 27, 0.08);
       --border: rgba(24, 24, 27, 0.10);
       --border-strong: rgba(24, 24, 27, 0.18);
-      --border-hover: rgba(24, 24, 27, 0.32);
+      --border-hover: rgba(24, 24, 27, 0.34);
       --text: #18181b;
       --text-soft: #3f3f46;
-      --muted: #575760;
+      --muted: #52525b;
       --accent: #1d4ed8;
-      --accent-soft: rgba(29, 78, 216, 0.12);
+      --accent-soft: rgba(29, 78, 216, 0.10);
+      --accent-border: rgba(29, 78, 216, 0.24);
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+      --font-display: Charter, "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", "Noto Serif CJK SC", serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       color-scheme: light;
     }
     html[data-theme="dark"] {
       --bg: #0c0d0f;
+      --bg-subtle: #111316;
       --card: #15171b;
       --panel-alt: #1d2026;
       --seg-bg: #111316;
@@ -50,12 +55,13 @@
       --seg-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
       --border: rgba(244, 244, 245, 0.10);
       --border-strong: rgba(244, 244, 245, 0.19);
-      --border-hover: rgba(244, 244, 245, 0.30);
+      --border-hover: rgba(244, 244, 245, 0.32);
       --text: #f4f4f5;
       --text-soft: #d4d4d8;
       --muted: #a1a1aa;
       --accent: #60a5fa;
-      --accent-soft: rgba(96, 165, 250, 0.20);
+      --accent-soft: rgba(96, 165, 250, 0.18);
+      --accent-border: rgba(96, 165, 250, 0.30);
       color-scheme: dark;
     }
     * { box-sizing: border-box; }
@@ -74,17 +80,23 @@
       outline-offset: 2px;
     }
     main {
-      max-width: 660px;
+      max-width: 780px;
       margin: 0 auto;
-      padding: 64px 24px;
+      padding: 56px 24px 72px;
     }
     .top-bar {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 16px;
-      margin-bottom: 28px;
+      gap: 16px 20px;
+      padding-bottom: 24px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .top-intro {
+      min-width: 0;
+      flex: 1 1 320px;
     }
     .top-controls {
       display: inline-flex;
@@ -93,17 +105,27 @@
       flex-shrink: 0;
     }
     h1 {
-      margin: 0 0 4px;
-      font-size: 22px;
+      margin: 0 0 6px;
+      font-family: var(--font-display);
+      font-size: 30px;
       font-weight: 650;
+      line-height: 1.2;
       letter-spacing: -0.02em;
       text-wrap: balance;
     }
     .subtitle {
       margin: 0;
-      color: var(--muted);
-      font-size: 14px;
+      color: var(--text-soft);
+      font-size: 14.5px;
+      max-width: 62ch;
       text-wrap: pretty;
+    }
+    .site-meta {
+      margin: 10px 0 0;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.01em;
     }
     .lang-switch {
       display: inline-flex;
@@ -146,49 +168,110 @@
       font-family: var(--font);
       cursor: pointer;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       transition: border-color 0.12s, background 0.12s, color 0.12s;
     }
     .theme-btn:hover { background: var(--panel-alt); color: var(--text); }
     .list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 14px;
     }
     a.item {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 16px 18px;
+      flex-direction: column;
+      gap: 12px;
+      padding: 20px 22px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 8px;
       text-decoration: none;
       color: inherit;
-      transition: border-color 0.14s;
+      transition: border-color 0.14s, background 0.14s;
     }
     a.item:hover {
       border-color: var(--border-hover);
+      background: var(--bg-subtle);
+    }
+    .item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+    }
+    .item-kind {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+    }
+    .item-scope {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
     }
     .item-title {
-      font-size: 15.5px;
-      font-weight: 600;
-      margin: 0 0 3px;
+      font-size: 17px;
+      font-weight: 620;
+      letter-spacing: -0.015em;
+      margin: 0 0 5px;
       text-wrap: balance;
     }
     .item-desc {
       margin: 0;
       font-size: 13.5px;
+      color: var(--text-soft);
+      line-height: 1.55;
+      max-width: 68ch;
+      text-wrap: pretty;
+    }
+    .item-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 11px;
+      border-top: 1px solid var(--border);
+    }
+    .item-caps {
+      font-size: 12px;
       color: var(--muted);
+      line-height: 1.45;
       text-wrap: pretty;
     }
     .arrow {
       color: var(--muted);
-      font-size: 16px;
       flex-shrink: 0;
-      transition: color 0.14s;
+      display: inline-flex;
+      align-items: center;
+      transition: color 0.14s, transform 0.14s;
     }
-    a.item:hover .arrow { color: var(--text); }
+    a.item:hover .arrow {
+      color: var(--accent);
+      transform: translateX(3px);
+    }
+    .colophon {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.55;
+      text-wrap: pretty;
+    }
+    @media (max-width: 640px) {
+      main { padding: 32px 16px 48px; }
+      h1 { font-size: 26px; }
+      a.item { padding: 17px 16px; }
+    }
     @media (pointer: coarse) {
       .lang-btn { min-height: 38px; padding: 8px 12px; font-size: 13px; }
       .theme-btn { min-height: 44px; padding: 8px 14px; font-size: 13px; }
@@ -196,41 +279,67 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .lang-btn, .theme-btn, a.item, .arrow { transition: none; }
+      a.item:hover .arrow { transform: none; }
     }
   </style>
 </head>
 <body>
   <main>
-    <div class="top-bar">
-      <div>
+    <header class="top-bar">
+      <div class="top-intro">
         <h1 data-i18n="site_title">Research</h1>
-        <p class="subtitle" data-i18n="site_subtitle">Interactive tools, simulations, and notes.</p>
+        <p class="subtitle" data-i18n="site_subtitle">Transparent, offline-capable quantitative tools for retirement portfolio planning.</p>
+        <p class="site-meta" data-i18n="site_meta">1871–2025 Historical Data · 100% Client-Side · EN / 中文</p>
       </div>
       <div class="top-controls">
         <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria-label="aria_language">
           <button type="button" class="lang-btn active" data-lang="en-UK" aria-pressed="true">EN</button>
           <button type="button" class="lang-btn" data-lang="zh-CN" aria-pressed="false">中文</button>
         </div>
-        <button type="button" class="theme-btn" id="btnThemeToggle" data-i18n-title="theme_toggle_title" title="Toggle Dark / Light Theme">&#9790; Dark</button>
+        <button type="button" class="theme-btn" id="btnThemeToggle" aria-pressed="false" data-i18n-title="theme_toggle_title" title="Toggle Dark / Light Theme">
+          <svg class="icon-moon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M13.5 9.8A5.8 5.8 0 016.2 2.5a5.8 5.8 0 107.3 7.3z"/></svg>
+          <svg class="icon-sun" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="display:none;" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg>
+          <span class="theme-lbl" data-i18n="theme_dark_mode">Dark</span>
+        </button>
       </div>
-    </div>
+    </header>
 
     <div class="list">
       <a class="item" href="./retirement-simulation/">
+        <div class="item-head">
+          <span class="item-kind" data-i18n="ret_sim_kind">Interactive Simulator</span>
+          <span class="item-scope" data-i18n="ret_sim_scope">1928–2025 · 5 views</span>
+        </div>
         <div>
           <h2 class="item-title" data-i18n="ret_sim_title">Retirement Simulation</h2>
-          <p class="item-desc" data-i18n="ret_sim_desc">Sequential &amp; 10,000-run Monte Carlo portfolio simulation using historical equity, bond, and US CPI data (1928–2025).</p>
+          <p class="item-desc" data-i18n="ret_sim_desc">Stress-test your own portfolio, multi-category expenses (Housing, ACA/KFF Health Insurance, General), and bad-year spending rules across historical sequences and paired 10,000-run Monte Carlo sweeps.</p>
         </div>
-        <span class="arrow" aria-hidden="true">&rarr;</span>
+        <div class="item-foot">
+          <span class="item-caps" data-i18n="ret_sim_caps">Sequential · 10k Monte Carlo · Rolling Cohorts · Paired Compare · Historical CPI Data</span>
+          <span class="arrow" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+          </span>
+        </div>
       </a>
       <a class="item" href="./retirement-spending/">
+        <div class="item-head">
+          <span class="item-kind" data-i18n="pfau_suite_kind">Research Monograph Suite</span>
+          <span class="item-scope" data-i18n="pfau_suite_scope">Ch. 1–9 · 8 labs + primer</span>
+        </div>
         <div>
           <h2 class="item-title" data-i18n="pfau_suite_title">How Much Can I Spend in Retirement? · Chapters 1–9 Suite</h2>
-          <p class="item-desc" data-i18n="pfau_suite_desc">Nine self-contained interactive labs replicating Wade D. Pfau's quantitative models: longevity math, sequence risk, Shiller/DMS safe withdrawal rates, spending smiles, 10 variable spending rules (PAY Rule™), STRIPS/TIPS ladders, CARE diagnostic, and Advisor Gamma.</p>
+          <p class="item-desc" data-i18n="pfau_suite_desc">Explore the quantitative frameworks from Wade D. Pfau's retirement spending book across eight focused chapter labs and an interactive Chapter 1 liquidity primer.</p>
         </div>
-        <span class="arrow" aria-hidden="true">&rarr;</span>
+        <div class="item-foot">
+          <span class="item-caps" data-i18n="pfau_suite_caps">Longevity · Sequence Risk · 1871–2025 SWR · Spending Smiles · 10 Variable Rules · Bond Ladders · Funded Ratio</span>
+          <span class="arrow" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+          </span>
+        </div>
       </a>
     </div>
+
+    <footer class="colophon" data-i18n="site_colophon">All simulations run locally in your browser with zero accounts, tracking, or server requests. For analytical and educational study only; not financial advice.</footer>
   </main>
 
   <script>
@@ -245,24 +354,56 @@
         "zh-CN": "研究与工具"
       },
       site_subtitle: {
-        "en-UK": "Interactive tools, simulations, and notes.",
-        "zh-CN": "交互式工具、模拟分析与笔记。"
+        "en-UK": "Transparent, offline-capable quantitative tools for retirement portfolio planning.",
+        "zh-CN": "透明、可离线运行的退休投资组合与支出量化研究工具。"
+      },
+      site_meta: {
+        "en-UK": "1871–2025 Historical Data · 100% Client-Side · EN / 中文",
+        "zh-CN": "1871–2025 历史数据 · 纯浏览器本地运算 · EN / 中文"
+      },
+      ret_sim_kind: {
+        "en-UK": "Interactive Simulator",
+        "zh-CN": "个人规划模拟器"
+      },
+      ret_sim_scope: {
+        "en-UK": "1928–2025 · 5 views",
+        "zh-CN": "1928–2025 · 5 个视图"
       },
       ret_sim_title: {
         "en-UK": "Retirement Simulation",
         "zh-CN": "退休资产模拟"
       },
       ret_sim_desc: {
-        "en-UK": "Sequential & 10,000-run Monte Carlo portfolio simulation using historical equity, bond, and US CPI data (1928–2025).",
-        "zh-CN": "基于 1928–2025 年历史股票、债券及美国 CPI 数据的顺序回测与 10,000 次随机蒙特卡洛模拟。"
+        "en-UK": "Stress-test your own portfolio, multi-category expenses (Housing, ACA/KFF Health Insurance, General), and bad-year spending rules across historical sequences and paired 10,000-run Monte Carlo sweeps.",
+        "zh-CN": "针对个人资产配置、分项支出（住房、ACA/KFF 医保、日常消费）及逆境缩减规则，开展历史顺序回测、滚动队列检验与万次配对蒙特卡洛参数对比。"
+      },
+      ret_sim_caps: {
+        "en-UK": "Sequential · 10k Monte Carlo · Rolling Cohorts · Paired Compare · Historical CPI Data",
+        "zh-CN": "顺序回测 · 万次蒙特卡洛 · 滚动历史队列 · 配对参数对比 · 历史 CPI 数据"
+      },
+      pfau_suite_kind: {
+        "en-UK": "Research Monograph Suite",
+        "zh-CN": "专著量化研究套件"
+      },
+      pfau_suite_scope: {
+        "en-UK": "Ch. 1–9 · 8 labs + primer",
+        "zh-CN": "第1–9章 · 8个实验室 + 导览计算器"
       },
       pfau_suite_title: {
         "en-UK": "How Much Can I Spend in Retirement? · Chapters 1–9 Suite",
         "zh-CN": "退休可支出额度全景量化套件 · 第1–9章"
       },
       pfau_suite_desc: {
-        "en-UK": "Nine self-contained interactive labs replicating Wade D. Pfau's quantitative models: longevity math, sequence risk, Shiller/DMS safe withdrawal rates, spending smiles, 10 variable spending rules (PAY Rule™), STRIPS/TIPS ladders, CARE diagnostic, and Advisor Gamma.",
-        "zh-CN": "九大独立离线交互实验室，完整复现 Wade D. Pfau 原书量化模型：长寿概率与固定收益极限、收益顺序风险、1871–2025 历史安全提取率与国际基准、估值回归与消费微笑、十大动态支出法则与 PAY Rule™、STRIPS/TIPS 债券阶梯与蓄水池、CARE 诊断及顾问 Gamma 增值。"
+        "en-UK": "Explore the quantitative frameworks from Wade D. Pfau's retirement spending book across eight focused chapter labs and an interactive Chapter 1 liquidity primer.",
+        "zh-CN": "通过八个章节独立交互实验室与第 1 章流动性导览计算器，系统验证 Wade D. Pfau 退休支出专著的核心数学模型。"
+      },
+      pfau_suite_caps: {
+        "en-UK": "Longevity · Sequence Risk · 1871–2025 SWR · Spending Smiles · 10 Variable Rules · Bond Ladders · Funded Ratio",
+        "zh-CN": "长寿风险 · 顺序风险 · 1871–2025 提取率 · 消费微笑 · 十大动态规则 · 债券阶梯 · 资金充足率"
+      },
+      site_colophon: {
+        "en-UK": "All simulations run locally in your browser with zero accounts, tracking, or server requests. For analytical and educational study only; not financial advice.",
+        "zh-CN": "所有测算均在浏览器本地完成，无账号体系、无追踪统计、无外部网络请求。仅作研究与量化分析参考，不构成任何投资建议。"
       },
       aria_language: {
         "en-UK": "Language",
@@ -273,12 +414,12 @@
         "zh-CN": "切换深色 / 浅色主题"
       },
       theme_dark_mode: {
-        "en-UK": "☾ Dark",
-        "zh-CN": "☾ 深色"
+        "en-UK": "Dark",
+        "zh-CN": "深色"
       },
       theme_light_mode: {
-        "en-UK": "☀ Light",
-        "zh-CN": "☀ 浅色"
+        "en-UK": "Light",
+        "zh-CN": "浅色"
       }
     };
 
@@ -308,7 +449,12 @@
       const btn = document.getElementById("btnThemeToggle");
       if (!btn) return;
       const isDark = document.documentElement.dataset.theme === "dark";
-      btn.textContent = isDark ? t("theme_light_mode") : t("theme_dark_mode");
+      const lbl = btn.querySelector(".theme-lbl");
+      const sun = btn.querySelector(".icon-sun");
+      const moon = btn.querySelector(".icon-moon");
+      if (lbl) lbl.textContent = isDark ? t("theme_light_mode") : t("theme_dark_mode");
+      if (sun) sun.style.display = isDark ? "inline" : "none";
+      if (moon) moon.style.display = isDark ? "none" : "inline";
       btn.setAttribute("title", t("theme_toggle_title"));
       btn.setAttribute("aria-pressed", isDark ? "true" : "false");
     }

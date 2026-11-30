@@ -118,33 +118,30 @@ def build_ch6():
             <option value="10" data-i18n="st_10">10. Modified IRS RMD</option>
           </select>
         </div>
-        <div class="control-group row-2">
-          <div>
-            <label for="gkGuardPct"><span data-i18n="lbl_gk">G-K Guardrail (±%)</span></label>
-            <input type="number" id="gkGuardPct" value="20" min="10" max="40" step="5" />
-          </div>
-          <div>
-            <label for="hybridAlphaPct"><span data-i18n="lbl_hyb">Hybrid Fixed Wt (%)</span></label>
-            <input type="number" id="hybridAlphaPct" value="50" min="10" max="90" step="10" />
-          </div>
+        <div class="control-group" id="grpGkGuard">
+          <label for="gkGuardPct"><span data-i18n="lbl_gk">G-K Guardrail (±%)</span></label>
+          <input type="number" id="gkGuardPct" value="20" min="10" max="40" step="5" />
         </div>
-        <div class="control-group row-2">
-          <div>
-            <label for="zoltHor"><span data-i18n="lbl_zolt_h">Zolt Glidepath (yrs)</span></label>
-            <input type="number" id="zoltHor" value="45" min="30" max="60" step="5" />
-          </div>
-          <div>
-            <label for="rmdMode"><span data-i18n="lbl_rmd_tbl">IRS RMD Table</span></label>
-            <select id="rmdMode">
-              <option value="pre2022" selected data-i18n="rmd_book">Pre-2022 Book (31.0 @ 65)</option>
-              <option value="2022plus" data-i18n="rmd_new">2022+ Updated (33.4 @ 65)</option>
-            </select>
-          </div>
+        <div class="control-group" id="grpHybridAlpha" style="display:none;">
+          <label for="hybridAlphaPct"><span data-i18n="lbl_hyb">Hybrid Fixed Wt (%)</span></label>
+          <input type="number" id="hybridAlphaPct" value="50" min="10" max="90" step="10" />
         </div>
-        <div class="control-group switch-row">
+        <div class="control-group" id="grpZoltHor" style="display:none;">
+          <label for="zoltHor"><span data-i18n="lbl_zolt_h">Zolt Glidepath (yrs)</span></label>
+          <input type="number" id="zoltHor" value="45" min="30" max="60" step="5" />
+        </div>
+        <div class="control-group" id="grpRmdMode" style="display:none;">
+          <label for="rmdMode"><span data-i18n="lbl_rmd_tbl">IRS RMD Table</span></label>
+          <select id="rmdMode">
+            <option value="pre2022" selected data-i18n="rmd_book">Pre-2022 Book (31.0 @ 65)</option>
+            <option value="2022plus" data-i18n="rmd_new">2022+ Updated (33.4 @ 65)</option>
+          </select>
+        </div>
+        <div class="control-group switch-row" id="grpVgNom" style="display:none;">
           <label for="vgNominalSwitch" data-i18n="lbl_vg_nom">Vanguard rule on nominal prior spend</label>
           <input type="checkbox" id="vgNominalSwitch" class="switch" checked />
         </div>
+        <p class="method-note" id="tuningNoneNote" style="display:none;margin:4px 0 0;" data-i18n="note_no_tuning">No additional rule-specific parameters for this strategy.</p>
       </div>
     </aside>
 
@@ -162,7 +159,7 @@ def build_ch6():
           <div id="paneMatrix" class="tab-pane">
             <div class="kpis kpis-4 kpis-flush-top">
               <div class="kpi"><div class="kpi-label" data-i18n="k_w0">Focus Initial WR / Yr-1</div><div class="kpi-val" id="kW0">—</div><div class="kpi-sub" id="kW0Sub">—</div></div>
-              <div class="kpi"><div class="kpi-label" data-i18n="k_med30">Median Yr-30 Real Spend</div><div class="kpi-val pos" id="kMed30">—</div><div class="kpi-sub" id="kMed30Sub">—</div></div>
+              <div class="kpi"><div class="kpi-label" data-i18n="k_med30">Median Yr-30 Real Spend</div><div class="kpi-val" id="kMed30">—</div><div class="kpi-sub" id="kMed30Sub">—</div></div>
               <div class="kpi"><div class="kpi-label" data-i18n="k_wlth">Real Legacy (50th / 10th)</div><div class="kpi-val" id="kWlth">—</div><div class="kpi-sub" id="kWlthSub">—</div></div>
               <div class="kpi"><div class="kpi-label" data-i18n="k_dsv">Downside Spend Volatility</div><div class="kpi-val neg" id="kDsv">—</div><div class="kpi-sub" id="kDsvSub">—</div></div>
             </div>
@@ -172,18 +169,18 @@ def build_ch6():
                 <strong data-i18n="ttl_scatter">Spending-Volatility Frontier: Median Yr-30 Real Spending vs. Median DSV (%)</strong>
                 <div class="legend-items">
                   <div class="legend-item"><span class="swatch" style="background:var(--port);"></span><span data-i18n="leg_focus">Selected Focus Strategy</span></div>
-                  <div class="legend-item"><span class="swatch" style="background:var(--muted);"></span><span data-i18n="leg_others">Other Strategies (1–10)</span></div>
+                  <div class="legend-item"><span class="swatch" style="background:var(--accent);"></span><span data-i18n="leg_others">Other Strategies (1–10)</span></div>
                 </div>
               </div>
-              <div class="chart-wrap"><canvas id="scatterCanvas" height="250"></canvas><div class="tooltip" id="scatterTip"></div></div>
+              <div class="chart-wrap"><canvas id="scatterCanvas" height="250" role="img" aria-label="Scatter plot comparing 10 spending rules on median spend vs downside volatility" data-i18n-aria-label="aria_scatter"></canvas><div class="tooltip" id="scatterTip"></div></div>
             </div>
 
             <div class="panel-block">
               <div class="card-title">
-                <h3 class="sec-title" data-i18n="ttl_table">Ex. 6.16–6.24: Full 10-Strategy Distribution &amp; DSV Comparison (click row to inspect)</h3>
+                <h2 class="sec-title" data-i18n="ttl_table">Ex. 6.16–6.24: Full 10-Strategy Distribution &amp; DSV Comparison (click row to inspect)</h2>
                 <span class="subhead" id="matrixSub">—</span>
               </div>
-              <div class="table-container" style="max-height:none;"><table><thead id="matrixHead"></thead><tbody id="matrixBody"></tbody></table></div>
+              <div class="table-container" tabindex="0" role="region" data-i18n-aria-label="aria_table_region" style="max-height:none;"><table><thead id="matrixHead"></thead><tbody id="matrixBody"></tbody></table></div>
             </div>
           </div>
 
@@ -197,7 +194,7 @@ def build_ch6():
                     <div class="legend-item"><span class="swatch" style="background:var(--muted);"></span><span data-i18n="leg_base_med">Constant-Real Base</span></div>
                   </div>
                 </div>
-                <div class="chart-wrap"><canvas id="spendFanCanvas" height="270"></canvas><div class="tooltip" id="spendFanTip"></div></div>
+                <div class="chart-wrap"><canvas id="spendFanCanvas" height="270" role="img" aria-label="Real spending 10th, 50th, and 90th percentile fan" data-i18n-aria-label="aria_spend_fan"></canvas><div class="tooltip" id="spendFanTip"></div></div>
               </div>
               <div class="grid-cell">
                 <div class="legend">
@@ -207,23 +204,23 @@ def build_ch6():
                     <div class="legend-item"><span class="swatch" style="background:var(--mc-outer-band);height:8px;"></span><span>10–90%</span></div>
                   </div>
                 </div>
-                <div class="chart-wrap"><canvas id="wealthFanCanvas" height="270"></canvas><div class="tooltip" id="wealthFanTip"></div></div>
+                <div class="chart-wrap"><canvas id="wealthFanCanvas" height="270" role="img" aria-label="Real portfolio wealth 10th, 50th, and 90th percentile fan" data-i18n-aria-label="aria_wealth_fan"></canvas><div class="tooltip" id="wealthFanTip"></div></div>
               </div>
             </div>
 
             <div class="panel-block">
               <div class="card-title">
-                <h3 class="sec-title" data-i18n="ttl_zolt">Ex. 6.13: Zolt Nominal Target Glide Path Calibration</h3>
+                <h2 class="sec-title" data-i18n="ttl_zolt">Ex. 6.13: Zolt Nominal Target Glide Path Calibration</h2>
                 <span class="subhead" id="zoltSub">—</span>
               </div>
-              <div class="chart-wrap"><canvas id="zoltCanvas" height="225"></canvas><div class="tooltip" id="zoltTip"></div></div>
+              <div class="chart-wrap"><canvas id="zoltCanvas" height="225" role="img" aria-label="Zolt nominal target wealth glidepath" data-i18n-aria-label="aria_zolt"></canvas><div class="tooltip" id="zoltTip"></div></div>
             </div>
           </div>
 
           <div id="paneHist" class="tab-pane" style="display:none;">
             <div class="panel-block">
               <div class="card-title">
-                <h3 class="sec-title" data-i18n="ttl_hist_ctrl">Cohort Stress Test (Actual Inflation &amp; Sequence Returns)</h3>
+                <h2 class="sec-title" data-i18n="ttl_hist_ctrl">Cohort Stress Test (Actual Inflation &amp; Sequence Returns)</h2>
                 <select id="cohortYearSel" style="width:auto;min-width:210px;">
                   <option value="1966" selected data-i18n="coh_1966">1966 · Stagflation (Worst 30Y US)</option>
                   <option value="1929" data-i18n="coh_1929">1929 · Great Depression &amp; Deflation</option>
@@ -235,12 +232,26 @@ def build_ch6():
               </div>
               <div class="split-grid" style="border-top:1px solid var(--border);margin-top:8px;">
                 <div class="grid-cell">
-                  <div class="legend"><strong data-i18n="ttl_hs">Real Annual Spending ($) Across 5 Archetypes</strong></div>
-                  <div class="chart-wrap"><canvas id="histSpendCanvas" height="255"></canvas><div class="tooltip" id="histSpendTip"></div></div>
+                  <div class="legend">
+                    <strong data-i18n="ttl_hs">Real Annual Spending ($) Across 5 Archetypes</strong>
+                    <div class="legend-items">
+                      <div class="legend-item"><span class="swatch" style="background:var(--port);"></span><span>8. G-K</span></div>
+                      <div class="legend-item"><span class="swatch" style="background:var(--muted);"></span><span>1. Const</span></div>
+                      <div class="legend-item"><span class="swatch" style="background:var(--danger);"></span><span>10. RMD</span></div>
+                    </div>
+                  </div>
+                  <div class="chart-wrap"><canvas id="histSpendCanvas" height="255" role="img" aria-label="Historical cohort real spending comparison across spending rules" data-i18n-aria-label="aria_hist_spend"></canvas><div class="tooltip" id="histSpendTip"></div></div>
                 </div>
                 <div class="grid-cell">
-                  <div class="legend"><strong data-i18n="ttl_hw">Remaining Real Portfolio Wealth ($)</strong></div>
-                  <div class="chart-wrap"><canvas id="histWealthCanvas" height="255"></canvas><div class="tooltip" id="histWealthTip"></div></div>
+                  <div class="legend">
+                    <strong data-i18n="ttl_hw">Remaining Real Portfolio Wealth ($)</strong>
+                    <div class="legend-items">
+                      <div class="legend-item"><span class="swatch" style="background:var(--port);"></span><span>8. G-K</span></div>
+                      <div class="legend-item"><span class="swatch" style="background:var(--muted);"></span><span>1. Const</span></div>
+                      <div class="legend-item"><span class="swatch" style="background:var(--danger);"></span><span>10. RMD</span></div>
+                    </div>
+                  </div>
+                  <div class="chart-wrap"><canvas id="histWealthCanvas" height="255" role="img" aria-label="Historical cohort remaining real portfolio wealth across spending rules" data-i18n-aria-label="aria_hist_wealth"></canvas><div class="tooltip" id="histWealthTip"></div></div>
                 </div>
               </div>
             </div>
@@ -255,8 +266,15 @@ def build_ch6():
 """
 
     page_i18n = {
-        "page_title": {"en-UK": "Variable Spending & PAY Rule™ Lab · Ch. 6", "zh-CN": "动态支出法则与 PAY Rule™ 实验室 · 第6章"},
-        "app_title": {"en-UK": "Ch. 6 · Variable Spending Rules & PAY Rule™", "zh-CN": "第6章 · 动态支出策略矩阵与 PAY Rule™"},
+        "page_title": {"en-UK": "Variable Spending & PAY Rule™ Lab", "zh-CN": "动态支出法则与 PAY Rule™ 实验室"},
+        "app_title": {"en-UK": "Variable Spending Rules & PAY Rule™", "zh-CN": "动态支出策略矩阵与 PAY Rule™"},
+        "note_no_tuning": {"en-UK": "No rule-specific tuning knobs for this strategy.", "zh-CN": "当前所选规则无额外专属调参项。"},
+        "aria_scatter": {"en-UK": "Scatter plot of median spending vs downside volatility", "zh-CN": "十种规则期末支出中位数与下行波动散点图"},
+        "aria_spend_fan": {"en-UK": "Real spending 10th to 90th percentile fan chart", "zh-CN": "实际支出 10–90 分位扇形图"},
+        "aria_wealth_fan": {"en-UK": "Real portfolio wealth 10th to 90th percentile fan chart", "zh-CN": "实际组合资产 10–90 分位扇形图"},
+        "aria_zolt": {"en-UK": "Zolt nominal target glide path chart", "zh-CN": "Zolt 名义目标余额下滑轨迹图"},
+        "aria_hist_spend": {"en-UK": "Historical cohort real spending comparison chart", "zh-CN": "历史危机队列实际支出对比图"},
+        "aria_hist_wealth": {"en-UK": "Historical cohort remaining real wealth chart", "zh-CN": "历史危机队列剩余实际资产对比图"},
         "sec_presets": {"en-UK": "Book Exhibit Presets", "zh-CN": "全书图表预设"},
         "pre_f4_t": {"en-UK": "Ex. 6.16–6.21 · Fixed 4%", "zh-CN": "图 6.16–6.21 · 固定 4%"},
         "pre_f4_m": {"en-UK": "50/50 · 4.0% Initial WR", "zh-CN": "50/50 · 初始提取率 4.0%"},
@@ -482,6 +500,13 @@ def build_ch6():
       document.getElementById("mcPathsGroup").style.display = cfg.engine === "ch3a" ? "" : "none";
       document.getElementById("fixedWrBox").style.display = state.calibMode === "fixed" ? "" : "none";
       document.getElementById("payBox").style.display = state.calibMode === "pay" ? "" : "none";
+      document.getElementById("grpGkGuard").style.display = cfg.focusId === 8 ? "" : "none";
+      document.getElementById("grpHybridAlpha").style.display = cfg.focusId === 3 ? "" : "none";
+      document.getElementById("grpZoltHor").style.display = (cfg.focusId === 9 || state.tab === "focus") ? "" : "none";
+      document.getElementById("grpRmdMode").style.display = cfg.focusId === 10 ? "" : "none";
+      document.getElementById("grpVgNom").style.display = cfg.focusId === 6 ? "" : "none";
+      const hasTuning = [3, 6, 8, 9, 10].includes(cfg.focusId) || state.tab === "focus";
+      document.getElementById("tuningNoneNote").style.display = hasTuning ? "none" : "block";
 
       const paths = buildReturnPaths(cfg.engine, cfg.H, state.mcPaths);
       const calPaths = paths.length > 800 ? paths.slice(0, 600) : paths;
@@ -505,7 +530,9 @@ def build_ch6():
       const base1 = results[0];
       document.getElementById("kW0").textContent = `${(focus.w0 * 100).toFixed(2)}% / ${fmtExactMoney(focus.s1)}`;
       document.getElementById("kW0Sub").textContent = isZh ? focus.meta.zh : focus.meta.en;
-      document.getElementById("kMed30").textContent = fmtExactMoney(focus.t30.p50);
+      const medEl = document.getElementById("kMed30");
+      medEl.textContent = fmtExactMoney(focus.t30.p50);
+      medEl.className = "kpi-val " + (focus.chgBase50 >= 0 ? "pos" : "neg");
       document.getElementById("kMed30Sub").textContent = (isZh ? "对比策略1: " : "vs Base 1: ") + fmtPct(focus.chgBase50, 1, true);
       document.getElementById("kWlth").textContent = `${fmtCompactMoney(focus.tw.p50)} / ${fmtCompactMoney(focus.tw.p10)}`;
       document.getElementById("kWlthSub").textContent = `Yr ${cfg.H} · ${paths.length} ${isZh ? "条路径" : "paths"}`;
@@ -518,8 +545,8 @@ def build_ch6():
 
       const fm = v => fmtCompactMoney(v);
       document.getElementById("matrixHead").innerHTML = isZh
-        ? `<tr><th>策略法则</th><th>初始w0</th><th>第10年支出 (90/50/10)</th><th>第20年支出 (90/50/10)</th><th>第${cfg.H}年支出 (90/50/10)</th><th>期末资产 (90/50/10)</th><th>对比基准1</th><th>DSV (50/10)</th></tr>`
-        : `<tr><th>Strategy Rule</th><th>w0 (%)</th><th>Yr 10 Spend (90/50/10)</th><th>Yr 20 Spend (90/50/10)</th><th>Yr ${cfg.H} Spend (90/50/10)</th><th>Yr ${cfg.H} Wealth (90/50/10)</th><th>vs Base 1</th><th>DSV (50/10)</th></tr>`;
+        ? `<tr><th>策略规则</th><th>初始w₀</th><th>第10年 (90/50/10)</th><th>第20年 (90/50/10)</th><th>第${cfg.H}年 (90/50/10)</th><th>期末资产 (90/50/10)</th><th>比基准1</th><th>DSV 50/10</th></tr>`
+        : `<tr><th>Strategy</th><th>w₀ (%)</th><th>Yr 10 (90/50/10)</th><th>Yr 20 (90/50/10)</th><th>Yr ${cfg.H} (90/50/10)</th><th>Wealth (90/50/10)</th><th>vs #1</th><th>DSV 50/10</th></tr>`;
 
       const expRows = [];
       document.getElementById("matrixBody").innerHTML = results.map(r => {
@@ -532,7 +559,7 @@ def build_ch6():
           Math.round(r.tw.p90), Math.round(r.tw.p50), Math.round(r.tw.p10),
           r.chgBase50.toFixed(1), r.dsvMed.toFixed(2), r.dsv10.toFixed(2)
         ]);
-        return `<tr data-sid="${r.meta.id}" style="cursor:pointer;"${hl}>` +
+        return `<tr data-sid="${r.meta.id}" tabindex="0" role="button" style="cursor:pointer;"${hl}>` +
           `<td>${nm}</td>` +
           `<td>${(r.w0 * 100).toFixed(2)}%</td>` +
           `<td>${fm(r.t10.p90)}/<strong>${fm(r.t10.p50)}</strong>/${fm(r.t10.p10)}</td>` +
@@ -546,9 +573,16 @@ def build_ch6():
       state.lastExport = expRows;
 
       document.querySelectorAll("#matrixBody tr").forEach(tr => {
-        tr.addEventListener("click", () => {
+        const pick = () => {
           document.getElementById("focusStrat").value = tr.dataset.sid;
           updateAll();
+        };
+        tr.addEventListener("click", pick);
+        tr.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            pick();
+          }
         });
       });
 
@@ -580,7 +614,7 @@ def build_ch6():
         const y = mapY(v);
         ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
         ctx.fillStyle = C.muted; ctx.textAlign = "right";
-        ctx.fillText("-" + v.toFixed(1) + "%", pad.l - 6, y + 4);
+        ctx.fillText(v.toFixed(1) + "%", pad.l - 6, y + 4);
       });
       computeNiceLinearTicks(minX, maxX, 5).forEach(v => {
         const x = mapX(v);
@@ -595,6 +629,8 @@ def build_ch6():
       ctx.restore();
 
       const pts = [];
+      const placedBoxes = [];
+      const overlaps = (b) => placedBoxes.some(o => !(b.x2 < o.x1 || b.x1 > o.x2 || b.y2 < o.y1 || b.y1 > o.y2));
       for (const r of results) {
         const px = mapX(r.t30.p50), py = mapY(Math.abs(r.dsvMed));
         const isF = r.meta.id === cfg.focusId;
@@ -604,10 +640,24 @@ def build_ch6():
         ctx.fillStyle = isF ? C.port : C.accent;
         ctx.fill();
         ctx.strokeStyle = C.panel; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+      for (const p of pts) {
+        const { px, py, r } = p;
+        const isF = r.meta.id === cfg.focusId;
         ctx.fillStyle = isF ? C.text : C.textSoft;
-        ctx.font = CANVAS_LABEL_FONT; ctx.textAlign = "left";
-        const lblY = Math.abs(r.dsvMed) < 0.3 ? py - 7 : py + 4;
-        ctx.fillText(String(r.meta.id), px + 9, lblY);
+        ctx.font = CANVAS_LABEL_FONT;
+        const lbl = String(r.meta.id);
+        const tw = ctx.measureText(lbl).width;
+        const candidates = [[10, 4], [-10 - tw, 4], [10, -10], [-10 - tw, -10], [10, 15], [-tw / 2, -11]];
+        let chosen = candidates[0];
+        for (const [dx, dy] of candidates) {
+          const lx = Math.max(pad.l + 2, Math.min(w - pad.r - tw - 2, px + dx));
+          const ly = Math.max(pad.t + 11, Math.min(pad.t + ch - 2, py + dy));
+          const box = { x1: lx - 2, y1: ly - 11, x2: lx + tw + 2, y2: ly + 2 };
+          if (!overlaps(box)) { chosen = [lx - px, ly - py]; placedBoxes.push(box); break; }
+        }
+        ctx.textAlign = "left";
+        ctx.fillText(lbl, px + chosen[0], py + chosen[1]);
       }
       state.scatterPts = pts;
     }
@@ -808,6 +858,22 @@ def build_ch6():
       placeTooltip(tip, canvas, e.clientX, e.clientY);
     });
 
+    const attachHistHover = (canvasId, tipId, key) => {
+      attachCanvasHover(document.getElementById(canvasId), document.getElementById(tipId), (e, canvas, tip) => {
+        if (!e || !state.histData) return;
+        const { startYr, sims } = state.histData;
+        const len = sims[0].res[key].length;
+        const padL = 56, padR = 16, cw = canvas.getBoundingClientRect().width - padL - padR;
+        const idx = Math.max(0, Math.min(len - 1, Math.round(((e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw)) * (len - 1))));
+        const isZh = currentLang === "zh-CN";
+        tip.innerHTML = `<strong>${startYr + idx} (Yr ${idx + 1})</strong>` +
+          sims.map(s => `<div class="tip-row"><span>${isZh ? s.meta.zh : s.meta.en}</span><span>${fmtExactMoney(s.res[key][idx])}</span></div>`).join("");
+        placeTooltip(tip, canvas, e.clientX, e.clientY);
+      });
+    };
+    attachHistHover("histSpendCanvas", "histSpendTip", "spendReal");
+    attachHistHover("histWealthCanvas", "histWealthTip", "wealthReal");
+
     function setSegVal(ctlId, val) {
       document.querySelectorAll(`#${ctlId} button`).forEach(b => b.classList.toggle("active", b.dataset.val === String(val)));
     }
@@ -858,7 +924,18 @@ def build_ch6():
       state.calibMode = b.dataset.val; setSegVal("calibModeCtl", state.calibMode); updateAll();
     }));
     document.querySelectorAll(".preset-btn").forEach(b => b.addEventListener("click", () => applyPreset(b.dataset.preset)));
-    document.getElementById("btnReset").addEventListener("click", () => applyPreset("fixed4"));
+    document.getElementById("btnReset").addEventListener("click", () => {
+      clearLabPersistence("pfau_ch6_v1");
+      document.getElementById("focusStrat").value = "8";
+      document.getElementById("gkGuardPct").value = "20";
+      document.getElementById("hybridAlphaPct").value = "50";
+      document.getElementById("zoltHor").value = "45";
+      document.getElementById("rmdMode").value = "pre2022";
+      document.getElementById("vgNominalSwitch").checked = true;
+      document.getElementById("cohortYearSel").value = "1966";
+      applyPreset("fixed4");
+      showToast(t("toast_reset"));
+    });
     document.getElementById("btnExportCsv").addEventListener("click", () => {
       downloadCsv("pfau_ch6_variable_spending.csv", [
         "Strategy", "w0_pct", "Yr10_90", "Yr10_50", "Yr10_10", "Yr20_90", "Yr20_50", "Yr20_10",
@@ -873,6 +950,7 @@ def build_ch6():
     window.addEventListener("resize", () => requestAnimationFrame(updateAll));
 
     initSharedControls();
+    initLabPersistence("pfau_ch6_v1", ["engineMode", "eqSlider", "initPortfolio", "horizonYrs", "initWrPct", "payXpct", "payYamt", "focusStrat", "gkGuardPct", "hybridAlphaPct", "zoltHor", "rmdMode", "vgNominalSwitch", "cohortYearSel"]);
     applyStaticI18n();
     updateAll();
 """
@@ -880,7 +958,7 @@ def build_ch6():
     render_page(
         slug="variable-spending",
         title_en="Variable Spending & PAY Rule™ Lab",
-        extra_css="#paneMatrix table { font-size: 11.5px; } #paneMatrix th, #paneMatrix td { padding: 6px 6px; }",
+        extra_css="#paneMatrix table { font-size: 12px; } #paneMatrix th, #paneMatrix td { padding: 7px 8px; } tr.highlight-row td { background: var(--accent-soft); font-weight: 600; }",
         body_html=body_html,
         embedded_data_js=embedded,
         page_i18n=page_i18n,

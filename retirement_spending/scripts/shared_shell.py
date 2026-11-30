@@ -49,6 +49,17 @@ def dump_json_inline(obj) -> str:
 
 
 SHARED_CSS = """
+    @property --fade-start {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+    @property --fade-end {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+
     :root {
       --bg: #f7f7f5;
       --bg-subtle: #fafaf8;
@@ -98,6 +109,7 @@ SHARED_CSS = """
       --row-alt: rgba(24, 24, 27, 0.018);
       --row-hover: rgba(29, 78, 216, 0.045);
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+      --font-display: Charter, "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", "Noto Serif CJK SC", serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       color-scheme: light;
     }
@@ -203,8 +215,8 @@ SHARED_CSS = """
       z-index: 30;
       flex-shrink: 0;
     }
-    .hdr-left { display: flex; align-items: center; min-width: 0; }
-    .hdr-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .hdr-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .hdr-crumbs { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
     .hdr-home-link {
       color: var(--muted);
       text-decoration: none;
@@ -243,6 +255,7 @@ SHARED_CSS = """
     }
 
     /* APP-SHELL SPLIT LAYOUT */
+    .mobile-param-bar { display: none; }
     .layout {
       width: 100%;
       display: grid;
@@ -270,12 +283,31 @@ SHARED_CSS = """
       body.app-shell .sidebar, body.app-shell .workspace { height: 100%; overflow-y: auto; }
     }
     @media (max-width: 1099px) {
+      .mobile-param-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px 14px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+      }
+      .mobile-param-title {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text-soft);
+      }
       .layout { grid-template-columns: 1fr; }
       .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+      body.app-shell .sidebar:not(.is-mobile-open) { display: none; }
       .workspace { padding: 14px 14px 28px; }
     }
     @media (max-width: 720px) {
-      header { padding: 8px 12px; gap: 6px 10px; }
+      header { padding: 8px 12px; gap: 8px 10px; }
+      .hdr-left { flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; }
+      .hdr-sep-last { display: none; }
+      .hdr-right { width: 100%; justify-content: flex-start; }
+      .chapter-jump { flex: 1 1 180px; max-width: 100%; }
     }
 
     /* SIDEBAR SECTIONS */
@@ -603,10 +635,10 @@ SHARED_CSS = """
     .info-btn {
       width: 20px; height: 20px; border-radius: 50%;
       border: 1px solid var(--border-strong); background: transparent;
-      color: var(--muted); font-size: 11px; font-weight: 600;
+      color: var(--muted); font-size: 12px; font-weight: 600;
       font-family: var(--font); cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center;
-      padding: 0; flex-shrink: 0;
+      padding: 0; flex-shrink: 0; position: relative;
       transition: border-color 0.12s, color 0.12s, background 0.12s;
     }
     .info-btn:hover, .info-btn[aria-expanded="true"] {
@@ -655,7 +687,7 @@ SHARED_CSS = """
     .preset-btn:hover { border-color: var(--border-strong); background: var(--panel-alt); color: var(--text); }
     .preset-btn.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--text); }
     .preset-btn .p-title { display: block; font-size: 12px; font-weight: 600; line-height: 1.25; }
-    .preset-btn .p-meta { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.2; }
+    .preset-btn .p-meta { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.25; }
 
     /* RESULTS SHELL, TABS & KPIs */
     .results-shell {
@@ -670,20 +702,61 @@ SHARED_CSS = """
       .results-shell { --body-px: 14px; --body-py: 14px; }
     }
     .tabs-bar {
-      display: flex; gap: 8px; padding: 10px var(--body-px);
-      border-bottom: 1px solid var(--border);
+      position: relative;
+      display: flex; gap: 8px; padding: 0 var(--body-px);
       flex-wrap: wrap; align-items: center; justify-content: space-between;
     }
-    .tab-strip { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tabs-bar::before {
+      content: ""; position: absolute; inset: auto 0 0;
+      border-bottom: 1px solid var(--border); pointer-events: none;
+    }
+    .tab-strip {
+      display: flex; gap: 16px; flex-wrap: nowrap;
+      overflow-x: auto; scrollbar-width: none;
+      scroll-snap-type: inline proximity; scroll-padding-inline: 24px;
+      max-width: 100%; min-width: 0; position: relative; z-index: 1;
+      --fade-size: 20px;
+      mask:
+        linear-gradient(black, black) no-clip subtract,
+        linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+        linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+    }
+    .tab-strip::-webkit-scrollbar { display: none; }
+    @supports (animation-timeline: scroll()) {
+      .tab-strip {
+        animation: reveal-fade-start linear both, hide-fade-end linear both;
+        animation-timeline: scroll(self inline);
+        animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+      }
+    }
+    @keyframes reveal-fade-start {
+      to { --fade-start: var(--fade-size); }
+    }
+    @keyframes hide-fade-end {
+      from { --fade-end: var(--fade-size); }
+    }
+    .tab-strip.more-start { --fade-start: var(--fade-size); }
+    .tab-strip.more-end { --fade-end: var(--fade-size); }
+    @media (prefers-reduced-motion: no-preference) {
+      .tab-strip { transition: --fade-start 0.2s, --fade-end 0.2s; }
+    }
     .tab-btn {
-      background: transparent; border: 1px solid transparent; border-radius: 6px;
-      color: var(--muted); padding: 7px 11px;
+      position: relative; flex: none; scroll-snap-align: start;
+      background: transparent; border: none; border-radius: 0;
+      color: var(--muted); padding: 11px 0 11px;
       font-size: 12.5px; font-weight: 500; font-family: var(--font);
       cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
-      transition: color 0.12s, border-color 0.12s, background 0.12s;
+      transition: color 0.12s;
     }
-    .tab-btn:hover { color: var(--text); background: var(--panel-alt); }
-    .tab-btn.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--text); font-weight: 620; }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn[aria-selected="true"],
+    .tab-btn.active { color: var(--text); font-weight: 600; }
+    .tab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 2px solid var(--accent);
+    }
     .tabs-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 6px 0; margin-left: auto; }
     .results-body { padding: var(--body-py) var(--body-px) 20px; }
     .tab-pane > .panel-block {
@@ -763,36 +836,59 @@ SHARED_CSS = """
     .table-container {
       max-height: 460px; overflow: auto;
     }
+    .table-container > table {
+      border-top: 1px solid var(--border);
+    }
     table {
-      width: 100%; border-collapse: collapse; font-size: 12px;
+      width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px;
       font-family: var(--mono); font-variant-numeric: tabular-nums;
     }
-    th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th, td { padding: 7px 9px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
     th:first-child, td:first-child { text-align: left; }
     th {
       position: sticky; top: 0; background: var(--thead-bg); color: var(--muted);
-      border-top: 1px solid var(--border);
       font-family: var(--font); font-size: 12px; font-weight: 600; z-index: 2;
     }
-    tbody tr:nth-child(even) td { background: var(--row-alt); }
-    tbody tr:hover td { background: var(--row-hover); }
+    .table-container:not(.no-sticky-col) th:first-child,
+    .table-container:not(.no-sticky-col) td:first-child {
+      position: sticky; inset-inline-start: 0; z-index: 1;
+      background: var(--panel); border-right: 1px solid var(--border);
+    }
+    .table-container:not(.no-sticky-col) thead th:first-child {
+      z-index: 3; background: var(--thead-bg);
+    }
+    tbody tr:nth-child(even) td { background: var(--bg-subtle); }
+    tbody tr:hover td { background: var(--panel-alt); }
     tr.highlight-row td { background: var(--accent-soft) !important; font-weight: 600; }
+    .text-left { text-align: left !important; white-space: normal; font-family: var(--font); }
+    .prose-table th, .prose-table td { text-align: left; white-space: normal; font-family: var(--font); }
     .year-pill {
       display: inline-block; padding: 1px 6px; border-radius: 4px;
-      background: var(--pill-bg); color: var(--pill-text); font-size: 11px; font-weight: 500;
+      background: var(--pill-bg); color: var(--pill-text); font-size: 12px; font-weight: 500;
     }
     .hm-cell { text-align: center !important; font-weight: 500; }
 
-    /* PROSE NOTES BLOCK */
+    /* PROSE NOTES BLOCK & TOAST */
     .method-note {
       font-size: 12.5px; color: var(--text-soft); line-height: 1.55; max-width: 74ch; text-wrap: pretty;
     }
     .method-note strong { color: var(--text); }
+    .site-toast {
+      position: fixed; right: 18px; bottom: 18px; z-index: 80;
+      background: var(--text); color: var(--panel);
+      padding: 8px 13px; border-radius: 6px;
+      font-size: 12.5px; font-weight: 500; box-shadow: var(--tip-shadow);
+      opacity: 0; transform: translateY(6px); pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    .site-toast.is-shown { opacity: 1; transform: translateY(0); }
 
     @media (pointer: coarse) {
       .hdr-home-link { min-height: 40px; }
       .btn { min-height: 40px; padding: 8px 12px; font-size: 13px; }
-      .tab-btn { min-height: 44px; padding: 12px 2px 10px; font-size: 13px; }
+      .tab-btn { min-height: 44px; padding: 11px 4px 11px; font-size: 13px; }
+      .info-btn { position: relative; width: 32px; height: 32px; font-size: 13px; }
+      .info-btn::after { content: ""; position: absolute; inset: -6px; }
       .scale-btn, .seg-ctl button, .chips .chip { min-height: 38px; padding: 7px 10px; font-size: 12.5px; }
       input[type="number"], input[type="text"], select { font-size: 16px; min-height: 40px; }
     }
@@ -816,9 +912,16 @@ SHARED_JS_HEAD = """
       btn_export_csv: { "en-UK": "Export CSV", "zh-CN": "导出 CSV" },
       btn_reset: { "en-UK": "Reset", "zh-CN": "重置" },
       aria_lang: { "en-UK": "Language", "zh-CN": "语言切换" },
+      aria_breadcrumb: { "en-UK": "Breadcrumb", "zh-CN": "页面导航" },
       aria_jump: { "en-UK": "Jump to chapter lab", "zh-CN": "跳转至章节实验室" },
       aria_sidebar: { "en-UK": "Simulation parameters", "zh-CN": "模拟参数设置" },
       aria_workspace: { "en-UK": "Simulation outputs", "zh-CN": "模拟结果输出" },
+      aria_table_region: { "en-UK": "Data table", "zh-CN": "数据明细表" },
+      btn_params_show: { "en-UK": "Parameters", "zh-CN": "调整参数" },
+      btn_params_hide: { "en-UK": "Hide parameters", "zh-CN": "收起参数" },
+      lbl_params_bar: { "en-UK": "Simulation Parameters", "zh-CN": "模拟参数" },
+      toast_csv: { "en-UK": "CSV exported", "zh-CN": "已导出 CSV" },
+      toast_reset: { "en-UK": "Parameters reset", "zh-CN": "参数已重置" },
       lbl_presets: { "en-UK": "Book exhibit presets", "zh-CN": "全书图表预设" },
       yr_prefix: { "en-UK": "Yr ", "zh-CN": "第" },
       yr_suffix: { "en-UK": "", "zh-CN": "年" },
@@ -912,6 +1015,12 @@ SHARED_JS_UTILS = """
           const txt = currentLang === "zh-CN" ? opt.dataset.zh : opt.dataset.en;
           if (txt) opt.textContent = txt;
         });
+      }
+      const mobBtn = document.getElementById("btnMobileParamsToggle");
+      const sb = document.querySelector(".sidebar");
+      if (mobBtn && sb) {
+        const isOpen = sb.classList.contains("is-mobile-open");
+        mobBtn.textContent = isOpen ? t("btn_params_hide") : t("btn_params_show");
       }
       syncThemeBtn();
     }
@@ -1051,6 +1160,81 @@ SHARED_JS_UTILS = """
       });
     }
 
+    let _toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("siteToast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("is-shown");
+      if (_toastTimer) clearTimeout(_toastTimer);
+      _toastTimer = setTimeout(() => { el.classList.remove("is-shown"); }, 2200);
+    }
+
+    function drawSafeXLabels(ctx, pts, y, minGapPx = 44) {
+      if (!pts || !pts.length) return;
+      const n = pts.length;
+      const last = pts[n - 1];
+      ctx.fillStyle = getThemeColors().muted;
+      ctx.font = CANVAS_FONT;
+      ctx.textAlign = "center";
+      let lastDrawnX = -Infinity;
+      for (let i = 0; i < n; i++) {
+        const pt = pts[i];
+        const isFirst = i === 0;
+        const isLast = i === n - 1;
+        if (isFirst) {
+          ctx.fillText(String(pt.label), pt.x, y);
+          lastDrawnX = pt.x;
+        } else if (isLast) {
+          if (pt.x - lastDrawnX >= Math.min(minGapPx, 28)) {
+            ctx.fillText(String(pt.label), pt.x, y);
+          }
+        } else if (pt.x - lastDrawnX >= minGapPx && last.x - pt.x >= minGapPx) {
+          ctx.fillText(String(pt.label), pt.x, y);
+          lastDrawnX = pt.x;
+        }
+      }
+    }
+
+    function initLabPersistence(storageKey, fieldIds) {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (saved && typeof saved === "object") {
+            fieldIds.forEach(id => {
+              const el = document.getElementById(id);
+              if (!el || saved[id] === undefined || saved[id] === null) return;
+              if (el.type === "checkbox") el.checked = Boolean(saved[id]);
+              else el.value = String(saved[id]);
+            });
+          }
+        }
+      } catch (_) {}
+      const persist = () => {
+        try {
+          const out = {};
+          fieldIds.forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            out[id] = el.type === "checkbox" ? Boolean(el.checked) : el.value;
+          });
+          localStorage.setItem(storageKey, JSON.stringify(out));
+        } catch (_) {}
+      };
+      fieldIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener("change", persist);
+        el.addEventListener("input", persist);
+      });
+      return persist;
+    }
+
+    function clearLabPersistence(storageKey) {
+      try { localStorage.removeItem(storageKey); } catch (_) {}
+    }
+
     function downloadCsv(filename, headers, rows) {
       const esc = v => {
         const s = v === null || v === undefined ? "" : String(v);
@@ -1063,9 +1247,106 @@ SHARED_JS_UTILS = """
       const a = document.createElement("a");
       a.href = url; a.download = filename; a.click();
       URL.revokeObjectURL(url);
+      showToast(t("toast_csv"));
+    }
+
+    function initAccessibleTabs() {
+      document.querySelectorAll(".tab-strip").forEach(strip => {
+        if (!strip.getAttribute("role")) strip.setAttribute("role", "tablist");
+        const tabs = Array.from(strip.querySelectorAll(".tab-btn"));
+        const shell = strip.closest(".results-shell");
+        const panes = shell ? Array.from(shell.querySelectorAll(".results-body > .tab-pane")) : [];
+        const sync = () => {
+          tabs.forEach((b, idx) => {
+            if (!b.id) b.id = "tabBtn_" + idx;
+            b.setAttribute("role", "tab");
+            const active = b.classList.contains("active") || b.getAttribute("aria-selected") === "true";
+            b.setAttribute("aria-selected", active ? "true" : "false");
+            b.setAttribute("tabindex", active ? "0" : "-1");
+            if (panes[idx]) {
+              panes[idx].setAttribute("role", "tabpanel");
+              panes[idx].setAttribute("aria-labelledby", b.id);
+            }
+          });
+        };
+        sync();
+        tabs.forEach((btn, idx) => {
+          btn.addEventListener("click", () => {
+            queueMicrotask(() => {
+              sync();
+              if (typeof btn.scrollIntoView === "function") {
+                btn.scrollIntoView({ block: "nearest", inline: "nearest" });
+              }
+            });
+          });
+          btn.addEventListener("keydown", e => {
+            let next = null;
+            if (e.key === "ArrowRight") next = (idx + 1) % tabs.length;
+            else if (e.key === "ArrowLeft") next = (idx - 1 + tabs.length) % tabs.length;
+            else if (e.key === "Home") next = 0;
+            else if (e.key === "End") next = tabs.length - 1;
+            if (next !== null) {
+              e.preventDefault();
+              tabs[next].focus();
+              tabs[next].click();
+            }
+          });
+        });
+        if (!(typeof CSS !== "undefined" && CSS.supports && CSS.supports("animation-timeline", "scroll()")) && typeof IntersectionObserver !== "undefined" && tabs.length >= 2) {
+          const first = tabs[0], last = tabs[tabs.length - 1];
+          const obs = new IntersectionObserver(entries => {
+            entries.forEach(en => {
+              if (en.target === first) strip.classList.toggle("more-start", en.intersectionRatio < 1);
+              if (en.target === last) strip.classList.toggle("more-end", en.intersectionRatio < 1);
+            });
+          }, { root: strip, threshold: 1, rootMargin: "1px" });
+          obs.observe(first);
+          obs.observe(last);
+        }
+      });
+    }
+
+    function initMobileSidebar() {
+      if (!document.body.classList.contains("app-shell")) return;
+      const layout = document.querySelector("main.layout");
+      const sb = layout ? layout.querySelector(".sidebar") : null;
+      if (!layout || !sb || document.getElementById("mobileParamBar")) return;
+      if (!sb.id) sb.id = "labSidebar";
+      const bar = document.createElement("div");
+      bar.className = "mobile-param-bar";
+      bar.id = "mobileParamBar";
+      const lbl = document.createElement("span");
+      lbl.className = "mobile-param-title";
+      lbl.setAttribute("data-i18n", "lbl_params_bar");
+      lbl.textContent = t("lbl_params_bar");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn";
+      btn.id = "btnMobileParamsToggle";
+      btn.setAttribute("aria-expanded", "false");
+      btn.setAttribute("aria-controls", sb.id);
+      btn.textContent = t("btn_params_show");
+      btn.addEventListener("click", () => {
+        const nextOpen = !sb.classList.contains("is-mobile-open");
+        sb.classList.toggle("is-mobile-open", nextOpen);
+        btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+        btn.textContent = nextOpen ? t("btn_params_hide") : t("btn_params_show");
+      });
+      bar.appendChild(lbl);
+      bar.appendChild(btn);
+      layout.parentNode.insertBefore(bar, layout);
     }
 
     function initSharedControls() {
+      initAccessibleTabs();
+      initMobileSidebar();
+      document.querySelectorAll(".table-container").forEach(tc => {
+        if (!tc.hasAttribute("tabindex")) tc.setAttribute("tabindex", "0");
+        if (!tc.getAttribute("role")) tc.setAttribute("role", "region");
+        if (!tc.getAttribute("aria-label") && !tc.getAttribute("aria-labelledby")) {
+          tc.setAttribute("aria-label", t("aria_table_region"));
+        }
+      });
       const langSwitch = document.getElementById("langSwitch");
       if (langSwitch) {
         langSwitch.querySelectorAll("button[data-lang]").forEach(btn => {
@@ -1143,19 +1424,18 @@ def build_header_html(slug: str, show_csv: bool = True) -> str:
         sel = " selected" if s == slug else ""
         options_html.append(f'<option value="{s}" data-en="{nav_en}" data-zh="{nav_zh}"{sel}>{nav_en}</option>')
 
-    breadcrumb = (
+    crumbs = (
         f'<a href="{home_href}" class="hdr-home-link">'
         f'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>'
         f'<span data-i18n="nav_home">Home</span></a>'
-        f'<span class="hdr-sep" aria-hidden="true">/</span>'
     )
     if is_hub:
-        breadcrumb += f'<h1 data-i18n="app_title">{current[1]}</h1>'
+        crumbs += '<span class="hdr-sep hdr-sep-last" aria-hidden="true">/</span>'
     else:
-        breadcrumb += (
-            f'<a href="{suite_href}" class="hdr-home-link" data-i18n="nav_suite">Retirement Spending</a>'
+        crumbs += (
             f'<span class="hdr-sep" aria-hidden="true">/</span>'
-            f'<h1 data-i18n="app_title">{current[1]}</h1>'
+            f'<a href="{suite_href}" class="hdr-home-link" data-i18n="nav_suite">Retirement Spending</a>'
+            f'<span class="hdr-sep hdr-sep-last" aria-hidden="true">/</span>'
         )
 
     csv_btn = (
@@ -1165,7 +1445,8 @@ def build_header_html(slug: str, show_csv: bool = True) -> str:
 
     return f"""  <header>
     <div class="hdr-left">
-      <div class="hdr-title-row">{breadcrumb}</div>
+      <nav class="hdr-crumbs" aria-label="Breadcrumb" data-i18n-aria-label="aria_breadcrumb">{crumbs}</nav>
+      <h1 data-i18n="app_title">{current[1]}</h1>
     </div>
     <div class="hdr-right">
       <select id="chapterJump" class="chapter-jump" data-is-hub="{1 if is_hub else 0}" aria-label="Jump to chapter lab" data-i18n-aria-label="aria_jump">
@@ -1226,6 +1507,7 @@ def render_page(
 {header}
 {body_html}
   <div id="infoPopover" class="info-popover" popover="auto" role="note"></div>
+  <div id="siteToast" class="site-toast" role="status" aria-live="polite"></div>
   <script>
 {SHARED_JS_HEAD}
     const PAGE_I18N = {i18n_json};

@@ -18,8 +18,8 @@ def build_ch8_9():
         </div>
         <div class="preset-grid">
           <button type="button" class="preset-btn active" data-preset="balanced">
-            <span class="p-title" data-i18n="pre_bal_t">Funded Couple (FR ~112%)</span>
-            <span class="p-meta" data-i18n="pre_bal_m">$1.2M Port + SS67 @ $85k</span>
+            <span class="p-title" data-i18n="pre_bal_t">Funded Couple (FR ~110%)</span>
+            <span class="p-meta" data-i18n="pre_bal_m">$1.5M Port + SS67 @ $85k</span>
           </button>
           <button type="button" class="preset-btn" data-preset="safety">
             <span class="p-title" data-i18n="pre_saf_t">Safety-First (CARE)</span>
@@ -37,7 +37,10 @@ def build_ch8_9():
       </div>
 
       <div class="side-section">
-        <div class="sec-head-static"><h2 class="sec-title" data-i18n="sec_assets">Household Assets &amp; Discount Curve</h2></div>
+        <div class="sec-head-static">
+          <h2 class="sec-title" data-i18n="sec_assets">Household Assets &amp; Discount Curve</h2>
+          <button type="button" class="info-btn" data-info-key="info_ch8_fr" aria-expanded="false" aria-label="Funded ratio and true liquidity note" data-i18n-aria-label="aria_info_fr">?</button>
+        </div>
         <div class="control-group">
           <label for="tipsCurveSel"><span data-i18n="lbl_disc">TIPS Real Discount Curve</span></label>
           <select id="tipsCurveSel"></select>
@@ -59,7 +62,7 @@ def build_ch8_9():
         <div class="control-group row-2">
           <div>
             <label for="finPort"><span data-i18n="lbl_port">Portfolio ($)</span></label>
-            <div class="currency-field"><span class="currency-prefix">$</span><input type="text" id="finPort" value="1,200,000" inputmode="numeric" /></div>
+            <div class="currency-field"><span class="currency-prefix">$</span><input type="text" id="finPort" value="1,500,000" inputmode="numeric" /></div>
           </div>
           <div>
             <label for="cashRes"><span data-i18n="lbl_res">Emergency Reserves ($)</span></label>
@@ -123,13 +126,31 @@ def build_ch8_9():
             </div>
 
             <div class="panel-block">
-              <div class="legend"><strong data-i18n="ttl_bs">Economic Retirement Balance Sheet: Present Value of Assets vs. Liabilities (TIPS-Discounted)</strong></div>
-              <div class="chart-wrap"><canvas id="bsCanvas" height="235"></canvas><div class="tooltip" id="bsTip"></div></div>
+              <div class="legend" style="flex-direction:column;align-items:flex-start;gap:6px;">
+                <strong data-i18n="ttl_bs">Economic Retirement Balance Sheet: Present Value of Assets vs. Liabilities (TIPS-Discounted)</strong>
+                <div style="display:flex;flex-direction:column;gap:4px;width:100%;">
+                  <div class="legend-items">
+                    <span class="legend-item" style="font-weight:600;color:var(--text);" data-i18n="leg_side_a">Assets:</span>
+                    <div class="legend-item"><span class="swatch" style="background:var(--equity);height:8px;"></span><span data-i18n="leg_a_port">Portfolio</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--accent);height:8px;"></span><span data-i18n="leg_a_res">Reserves</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--success);height:8px;"></span><span data-i18n="leg_a_ss">Social Security</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--port);height:8px;"></span><span data-i18n="leg_a_spia">SPIA</span></div>
+                  </div>
+                  <div class="legend-items">
+                    <span class="legend-item" style="font-weight:600;color:var(--text);" data-i18n="leg_side_l">Liabilities:</span>
+                    <div class="legend-item"><span class="swatch" style="background:var(--danger);height:8px;"></span><span data-i18n="leg_l_ess">Essential Floor</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--inflation);height:8px;"></span><span data-i18n="leg_l_disc">Discretionary</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--expense);height:8px;"></span><span data-i18n="leg_l_ltc">LTC Reserve</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--muted);height:8px;"></span><span data-i18n="leg_l_leg">Legacy Goal</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="chart-wrap"><canvas id="bsCanvas" height="235" role="img" aria-label="Economic retirement balance sheet stacked bar chart" data-i18n-aria-label="aria_bs_chart"></canvas><div class="tooltip" id="bsTip"></div></div>
             </div>
 
             <div class="panel-block">
-              <div class="card-title"><h3 class="sec-title" data-i18n="ttl_bs_tbl">Household Economic Balance Sheet Line Items</h3></div>
-              <div class="table-container" style="max-height:none;"><table><thead id="bsHead"></thead><tbody id="bsBody"></tbody></table></div>
+              <div class="card-title"><h2 class="sec-title" data-i18n="ttl_bs_tbl">Household Economic Balance Sheet Line Items</h2></div>
+              <div class="table-container" tabindex="0" role="region" data-i18n-aria-label="aria_table_region" style="max-height:none;"><table><thead id="bsHead"></thead><tbody id="bsBody"></tbody></table></div>
             </div>
           </div>
 
@@ -137,18 +158,18 @@ def build_ch8_9():
             <div class="kpis kpis-4 kpis-flush-top">
               <div class="kpi"><div class="kpi-label" data-i18n="kc_cap">Risk Capacity Score</div><div class="kpi-val" id="kcCap">—</div><div class="kpi-sub" id="kcCapSub">—</div></div>
               <div class="kpi"><div class="kpi-label" data-i18n="kc_com">Emotional Comfort Score</div><div class="kpi-val" id="kcCom">—</div><div class="kpi-sub" id="kcComSub">—</div></div>
-              <div class="kpi"><div class="kpi-label" data-i18n="kc_style">Recommended Income School</div><div class="kpi-val pos" id="kcStyle">—</div><div class="kpi-sub" id="kcStyleSub">—</div></div>
-              <div class="kpi"><div class="kpi-label" data-i18n="kc_band">Suggested Planning Age &amp; Equity</div><div class="kpi-val" id="kcBand">—</div><div class="kpi-sub" id="kcBandSub">—</div></div>
+              <div class="kpi"><div class="kpi-label" data-i18n="kc_style">Aligned Income Framework</div><div class="kpi-val pos" id="kcStyle">—</div><div class="kpi-sub" id="kcStyleSub">—</div></div>
+              <div class="kpi"><div class="kpi-label" data-i18n="kc_band">Planning Age &amp; Equity Reference</div><div class="kpi-val" id="kcBand">—</div><div class="kpi-sub" id="kcBandSub">—</div></div>
             </div>
 
             <div class="split-grid">
               <div class="grid-cell">
-                <div class="card-title"><h3 class="sec-title" data-i18n="ttl_care_sliders">Interactive 13-Factor CARE Scorecard (1 = Low / Conservative, 5 = High / Growth)</h3></div>
+                <div class="card-title"><h2 class="sec-title" data-i18n="ttl_care_sliders">Interactive 13-Factor CARE Scorecard (1 = Low / Conservative, 5 = High / Growth)</h2></div>
                 <div id="careSliders" style="display:grid;grid-template-columns:1fr;gap:8px;max-height:420px;overflow-y:auto;padding-right:4px;"></div>
               </div>
               <div class="grid-cell">
                 <div class="legend"><strong data-i18n="ttl_care_quad">Retirement Income Style Quadrant (Capacity vs. Safety-First Orientation)</strong></div>
-                <div class="chart-wrap"><canvas id="careCanvas" height="270"></canvas><div class="tooltip" id="careTip"></div></div>
+                <div class="chart-wrap"><canvas id="careCanvas" height="270" role="img" aria-label="Retirement income style quadrant scatter plot" data-i18n-aria-label="aria_care_chart"></canvas><div class="tooltip" id="careTip"></div></div>
                 <div class="notice" id="careRecBox" style="margin-top:12px;"></div>
               </div>
             </div>
@@ -173,7 +194,7 @@ def build_ch8_9():
               </div>
               <div class="grid-cell">
                 <div class="legend"><strong data-i18n="ttl_gam_wf">Annual Gamma-Equivalent Alpha Attribution &amp; Fee Hurdle</strong></div>
-                <div class="chart-wrap"><canvas id="gammaCanvas" height="265"></canvas><div class="tooltip" id="gammaTip"></div></div>
+                <div class="chart-wrap"><canvas id="gammaCanvas" height="265" role="img" aria-label="Morningstar Gamma basis-point attribution bar chart" data-i18n-aria-label="aria_gamma_chart"></canvas><div class="tooltip" id="gammaTip"></div></div>
               </div>
             </div>
           </div>
@@ -184,11 +205,11 @@ def build_ch8_9():
 """
 
     page_i18n = {
-        "page_title": {"en-UK": "Funded Ratio, CARE & Advisor Gamma · Ch. 1, 8, 9", "zh-CN": "资金充足率、CARE 诊断与 Gamma 价值 · 第1/8/9章"},
-        "app_title": {"en-UK": "Ch. 1, 8, 9 · Funded Ratio, CARE & Gamma", "zh-CN": "第1/8/9章 · 家庭资产负债表、CARE 与 Gamma"},
+        "page_title": {"en-UK": "Funded Ratio, CARE & Advisor Gamma", "zh-CN": "资金充足率、CARE 诊断与 Gamma 价值"},
+        "app_title": {"en-UK": "Funded Ratio, CARE & Gamma", "zh-CN": "家庭资产负债表、CARE 与 Gamma"},
         "sec_presets": {"en-UK": "Household Plan Presets", "zh-CN": "家庭财务情境预设"},
-        "pre_bal_t": {"en-UK": "Funded Couple (FR ~112%)", "zh-CN": "稳健充裕夫妻 (充足率 ~112%)"},
-        "pre_bal_m": {"en-UK": "$1.2M Port + SS67 @ $85k", "zh-CN": "$1.2M 组合 + 67岁社保 @ $85k"},
+        "pre_bal_t": {"en-UK": "Funded Couple (FR ~110%)", "zh-CN": "稳健充裕夫妻 (充足率 ~110%)"},
+        "pre_bal_m": {"en-UK": "$1.5M Port + SS67 @ $85k", "zh-CN": "$1.5M 组合 + 67岁社保 @ $85k"},
         "pre_saf_t": {"en-UK": "Safety-First (CARE)", "zh-CN": "安全优先型 (CARE)"},
         "pre_saf_m": {"en-UK": "SS70 + SPIA Floor Coverage", "zh-CN": "70岁领社保 + 年金锁定底线"},
         "pre_und_t": {"en-UK": "Constrained (FR < 95%)", "zh-CN": "资金偏紧型 (充足率 < 95%)"},
@@ -222,8 +243,8 @@ def build_ch8_9():
         "ttl_bs_tbl": {"en-UK": "Household Economic Balance Sheet Line Items", "zh-CN": "家庭资产负债表分项明细"},
         "kc_cap": {"en-UK": "Risk Capacity Score", "zh-CN": "客观风险承受力得分"},
         "kc_com": {"en-UK": "Emotional Comfort Score", "zh-CN": "心理波动舒适度得分"},
-        "kc_style": {"en-UK": "Recommended Income School", "zh-CN": "匹配退休收入流派"},
-        "kc_band": {"en-UK": "Suggested Planning Age & Equity", "zh-CN": "建议规划年龄与股债区间"},
+        "kc_style": {"en-UK": "Aligned Income Framework", "zh-CN": "匹配退休收入流派"},
+        "kc_band": {"en-UK": "Planning Age & Equity Reference", "zh-CN": "参考规划年龄与股票区间"},
         "ttl_care_sliders": {"en-UK": "Interactive 13-Factor CARE Scorecard (1 = Low / Safety, 5 = High / Growth)", "zh-CN": "13因子 CARE 评分卡 (1=安全优先, 5=概率进取)"},
         "ttl_care_quad": {"en-UK": "Retirement Income Style Quadrant (Capacity vs. Safety-First Orientation)", "zh-CN": "退休收入策略象限图（客观能力 vs 心理倾向）"},
         "kg_gross": {"en-UK": "Gross Gamma-Equiv Alpha", "zh-CN": "税前总 Gamma 等效 Alpha"},
@@ -232,7 +253,25 @@ def build_ch8_9():
         "kg_van": {"en-UK": "Ex. 9.1 Net Portfolio Return", "zh-CN": "图 9.1 净回报示例 (7%−费 vs 4%)"},
         "ttl_gam_bar": {"en-UK": "Ex. 9.2: Blanchett & Kaplan Morningstar Gamma Levers (Toggle to Simulate)", "zh-CN": "图 9.2：Blanchett & Kaplan 晨星 Gamma 六大来源开关"},
         "lbl_fee": {"en-UK": "Advisory + Fund Fee Drag (bps / yr)", "zh-CN": "年化顾问与基金总费率 (基点 bps)"},
-        "ttl_gam_wf": {"en-UK": "Annual Gamma-Equivalent Alpha Attribution & Fee Hurdle", "zh-CN": "年度 Gamma 超额收益拆解与费率门槛"}
+        "ttl_gam_wf": {"en-UK": "Annual Gamma-Equivalent Alpha Attribution & Fee Hurdle", "zh-CN": "年度 Gamma 超额收益拆解与费率门槛"},
+        "aria_info_fr": {"en-UK": "Funded ratio definition", "zh-CN": "资金充足率说明"},
+        "info_ch8_fr": {
+            "en-UK": "Funded Ratio = Total Economic Assets (Portfolio + Reserves + PV of SS/SPIA) divided by Total Liabilities (PV of Essential + Discretionary spending + LTC + Legacy), discounted along the real TIPS curve.",
+            "zh-CN": "资金充足率 = 家庭总经济资产（组合 + 备用金 + 社保/年金精算现值）÷ 总经济负债（刚性/弹性支出 + 医疗储备 + 遗产现值），均按真实 TIPS 利率贴现。"
+        },
+        "leg_side_a": {"en-UK": "Assets:", "zh-CN": "资产项："},
+        "leg_side_l": {"en-UK": "Liabilities:", "zh-CN": "负债项："},
+        "leg_a_port": {"en-UK": "Portfolio", "zh-CN": "金融组合"},
+        "leg_a_res": {"en-UK": "Reserves", "zh-CN": "备用金"},
+        "leg_a_ss": {"en-UK": "Social Security", "zh-CN": "社保现值"},
+        "leg_a_spia": {"en-UK": "SPIA", "zh-CN": "年金现值"},
+        "leg_l_ess": {"en-UK": "Essential Floor", "zh-CN": "刚性底线"},
+        "leg_l_disc": {"en-UK": "Discretionary", "zh-CN": "弹性支出"},
+        "leg_l_ltc": {"en-UK": "LTC Reserve", "zh-CN": "护理储备"},
+        "leg_l_leg": {"en-UK": "Legacy Goal", "zh-CN": "遗产目标"},
+        "aria_bs_chart": {"en-UK": "Stacked horizontal bar chart comparing household assets and liabilities present value", "zh-CN": "家庭经济资产与负债现值对比条形图"},
+        "aria_care_chart": {"en-UK": "CARE income style quadrant chart plotting risk capacity vs emotional comfort", "zh-CN": "CARE 退休收入策略四象限定位图"},
+        "aria_gamma_chart": {"en-UK": "Morningstar Gamma basis-point attribution waterfall chart", "zh-CN": "晨星 Gamma 各维度超额收益基点拆解柱状图"},
     }
 
     embedded = (
@@ -267,7 +306,7 @@ def build_ch8_9():
       { id: "g_ss", on: true, bps: 37, ce: 4.5, en: "Optimal Social Security Delaying (Age 70)", zh: "6. 社保延迟至70岁申领优化" }
     ];
 
-    const state = { tab: "funded", bsData: null, lastExport: [] };
+    const state = { tab: "funded", bsData: null, bsSegs: null, carePt: null, gammaBars: null, lastExport: [] };
 
     (function initSelects() {
       const sel = document.getElementById("tipsCurveSel");
@@ -351,16 +390,17 @@ def build_ch8_9():
       const box = document.getElementById("careSliders");
       const isZh = currentLang === "zh-CN";
       box.innerHTML = CARE_FACTORS.map((f, idx) => `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--border);padding-bottom:5px;">
-          <span style="font-size:12px;color:var(--text-soft);">${isZh ? f.zh : f.en}</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--border);padding-bottom:6px;">
+          <label for="careRng_${idx}" style="font-size:12px;color:var(--text-soft);margin:0;cursor:pointer;">${isZh ? f.zh : f.en}</label>
           <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-            <input type="range" min="1" max="5" step="1" value="${f.val}" data-cidx="${idx}" style="width:82px;" class="care-rng" />
+            <input type="range" id="careRng_${idx}" min="1" max="5" step="1" value="${f.val}" data-cidx="${idx}" style="width:88px;" class="care-rng" />
             <span style="font-family:var(--mono);font-size:12px;font-weight:600;width:16px;text-align:right;">${f.val}</span>
           </div>
         </div>`).join("");
       box.querySelectorAll(".care-rng").forEach(el => {
         el.addEventListener("input", () => {
           CARE_FACTORS[parseInt(el.dataset.cidx, 10)].val = parseInt(el.value, 10);
+          if (el.nextElementSibling) el.nextElementSibling.textContent = el.value;
           updateCareScores();
         });
       });
@@ -375,24 +415,30 @@ def build_ch8_9():
       const capScore = Math.round(((avgCap - 1) / 4) * 100);
       const comScore = Math.round(((avgCom - 1) / 4) * 100);
 
-      let schoolEn = "", schoolZh = "", planAge = "", eqBand = "", targetLab = "";
+      let schoolEn = "", schoolZh = "", planAgeEn = "", planAgeZh = "", eqBandEn = "", eqBandZh = "", targetLab = "";
       if (capScore >= 55 && comScore >= 55) {
         schoolEn = "Probability-Based Total Return"; schoolZh = "概率驱动 · 总回报型";
-        planAge = "Age 90–92"; eqBand = "60%–75% Equity · Guyton-Klinger / PAY Rule";
+        planAgeEn = "Age 90–92"; planAgeZh = "90–92 岁";
+        eqBandEn = "60%–75% Equity · Guyton-Klinger / PAY Rule"; eqBandZh = "60%–75% 股票 · Guyton-Klinger / PAY 准则";
         targetLab = "../variable-spending/";
       } else if (capScore < 50 && comScore < 50) {
         schoolEn = "Safety-First Income Floor"; schoolZh = "安全优先 · 收入底线型";
-        planAge = "Age 95–100 (Lifetime Pool)"; eqBand = "25%–40% Equity · TIPS Ladder + SPIA";
+        planAgeEn = "Age 95–100 (Lifetime Pool)"; planAgeZh = "95–100 岁（终身风险池）";
+        eqBandEn = "25%–40% Equity · TIPS Ladder + SPIA"; eqBandZh = "25%–40% 股票 · TIPS 阶梯 + 即期年金";
         targetLab = "../bonds-and-buckets/";
       } else if (comScore < 50 && capScore >= 50) {
         schoolEn = "Time-Segmentation Buckets"; schoolZh = "时间分段 · 蓄水池型";
-        planAge = "Age 95"; eqBand = "40%–55% Equity + 10Y Bond Ladder";
+        planAgeEn = "Age 95"; planAgeZh = "95 岁";
+        eqBandEn = "40%–55% Equity + 10Y Bond Ladder"; eqBandZh = "40%–55% 股票 + 10年期债券阶梯";
         targetLab = "../bonds-and-buckets/";
       } else {
         schoolEn = "Balanced Dynamic Guardrails"; schoolZh = "平衡混合 · 动态护栏型";
-        planAge = "Age 95"; eqBand = "45%–60% Equity · Zolt / Bengen Rules";
+        planAgeEn = "Age 95"; planAgeZh = "95 岁";
+        eqBandEn = "45%–60% Equity · Zolt / Bengen Rules"; eqBandZh = "45%–60% 股票 · Zolt / Bengen 准则";
         targetLab = "../variable-spending/";
       }
+      const planAge = isZh ? planAgeZh : planAgeEn;
+      const eqBand = isZh ? eqBandZh : eqBandEn;
 
       document.getElementById("kcCap").textContent = `${capScore} / 100`;
       document.getElementById("kcCapSub").textContent = isZh ? "基于寿命、底线、弹性与储备" : "Longevity, floor & reserve capacity";
@@ -404,8 +450,8 @@ def build_ch8_9():
       document.getElementById("kcBandSub").textContent = eqBand;
 
       document.getElementById("careRecBox").innerHTML = isZh
-        ? `<strong>执行方案建议：</strong>匹配流派为「${schoolZh}」，建议采用 <strong>${eqBand}</strong>，规划至 ${planAge}。<a href="${targetLab}" style="color:var(--accent);font-weight:600;margin-left:6px;">前往对应章节实验室验证 →</a>`
-        : `<strong>Action Plan:</strong> Matched school is <strong>${schoolEn}</strong> with <strong>${eqBand}</strong> (${planAge}). <a href="${targetLab}" style="color:var(--accent);font-weight:600;margin-left:6px;">Open matching lab →</a>`;
+        ? `<strong>模型框架特征：</strong>该组输入倾向对应「${schoolZh}」，常见参考区间为 <strong>${eqBand}</strong>（规划基准 ${planAge}）。<a href="${targetLab}" style="color:var(--accent);font-weight:600;margin-left:6px;">前往对应章节模型查看 →</a>`
+        : `<strong>Analytical Profile:</strong> Scores align with <strong>${schoolEn}</strong> benchmarks: <strong>${eqBand}</strong> (${planAge}). <a href="${targetLab}" style="color:var(--accent);font-weight:600;margin-left:6px;">Open related chapter lab →</a>`;
 
       const sc = setupCanvas(document.getElementById("careCanvas"));
       if (sc) {
@@ -429,6 +475,7 @@ def build_ch8_9():
 
         ctx.beginPath(); ctx.arc(mapX(capScore), mapY(comScore), 8, 0, Math.PI * 2);
         ctx.fillStyle = C.port; ctx.fill(); ctx.strokeStyle = C.panel; ctx.lineWidth = 2; ctx.stroke();
+        state.carePt = { capScore, comScore, school: isZh ? schoolZh : schoolEn, eqBand };
       }
     }
 
@@ -490,6 +537,7 @@ def build_ch8_9():
           ctx.fillText((b.v > 0 ? "+" : "") + b.v, x + ww * 0.5, b.v >= 0 ? y - 5 : y + 12);
           ctx.fillStyle = C.muted; ctx.fillText(b.lbl, x + ww * 0.5, h - 8);
         });
+        state.gammaBars = { padL: pad.l, bw, bars };
       }
     }
 
@@ -504,7 +552,7 @@ def build_ch8_9():
       document.getElementById("kfFloorSub").textContent = isZh ? `社保+年金 ${fmtCompactMoney(bs.ssPv + bs.spiaPv)}` : `Reliable PV ${fmtCompactMoney(bs.ssPv + bs.spiaPv)}`;
       document.getElementById("kfLiq").textContent = fmtCompactMoney(bs.trueLiq);
       document.getElementById("kfLiq").className = "kpi-val " + (bs.trueLiq >= 0 ? "pos" : "neg");
-      document.getElementById("kfLiqSub").textContent = isZh ? `贴现年金因子 a_x = ${bs.axReal.toFixed(1)}` : `Real annuity factor = ${bs.axReal.toFixed(1)}`;
+      document.getElementById("kfLiqSub").textContent = isZh ? `贴现年金因子 aₓ = ${bs.axReal.toFixed(1)}` : `Real annuity factor aₓ = ${bs.axReal.toFixed(1)}`;
       document.getElementById("kfSpia").textContent = (bs.spiaPayoutRate * 100).toFixed(2) + "%";
       document.getElementById("kfSpiaSub").textContent = `${isZh ? "年派息" : "Annual"}: ${fmtExactMoney(bs.spiaAnnual)}`;
 
@@ -539,18 +587,31 @@ def build_ch8_9():
             const x = mapX(v); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b); ctx.stroke();
             ctx.fillStyle = C.muted; ctx.fillText(fmtCompactMoney(v), x, h - 8);
           });
+          const rects = [];
           const drawStack = (y, lbl, segs) => {
             let curX = pad.l;
-            segs.forEach(([val, col]) => {
+            segs.forEach(([val, col, segLbl, tot]) => {
               const segW = (val / maxV) * cw;
               ctx.fillStyle = col; ctx.fillRect(curX, y, segW, 44);
+              if (val > 0) rects.push({ x0: curX, x1: curX + segW, y0: y, y1: y + 44, segLbl, val, pct: (val / Math.max(1, tot)) * 100 });
               curX += segW;
             });
             ctx.fillStyle = C.text; ctx.textAlign = "right"; ctx.font = CANVAS_LABEL_FONT;
             ctx.fillText(lbl, pad.l - 10, y + 26);
           };
-          drawStack(44, isZh ? "经济总资产" : "Total Assets", [[bs.remPort, C.equity], [bs.res, C.accent], [bs.ssPv, C.success], [bs.spiaPv, C.port]]);
-          drawStack(120, isZh ? "经济总负债" : "Total Liab.", [[bs.pvEss, C.danger], [bs.pvDisc, C.inflation], [bs.ltc, C.bond], [bs.leg, C.muted]]);
+          drawStack(44, isZh ? "经济总资产" : "Total Assets", [
+            [bs.remPort, C.equity, t("leg_a_port"), bs.totalAssets],
+            [bs.res, C.accent, t("leg_a_res"), bs.totalAssets],
+            [bs.ssPv, C.success, t("leg_a_ss"), bs.totalAssets],
+            [bs.spiaPv, C.port, t("leg_a_spia"), bs.totalAssets]
+          ]);
+          drawStack(120, isZh ? "经济总负债" : "Total Liab.", [
+            [bs.pvEss, C.danger, t("leg_l_ess"), bs.totalLiab],
+            [bs.pvDisc, C.inflation, t("leg_l_disc"), bs.totalLiab],
+            [bs.ltc, C.expense, t("leg_l_ltc"), bs.totalLiab],
+            [bs.leg, C.muted, t("leg_l_leg"), bs.totalLiab]
+          ]);
+          state.bsSegs = rects;
         }
       } else if (state.tab === "care") {
         renderCareUI(); updateCareScores();
@@ -561,7 +622,7 @@ def build_ch8_9():
 
     function applyPreset(name) {
       document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b.dataset.preset === name));
-      document.getElementById("finPort").value = "1,200,000";
+      document.getElementById("finPort").value = "1,500,000";
       document.getElementById("cashRes").value = "100,000";
       document.getElementById("ssPia").value = "36,000";
       document.getElementById("ssAge").value = "67";
@@ -601,7 +662,14 @@ def build_ch8_9():
       });
     });
     document.querySelectorAll(".preset-btn").forEach(b => b.addEventListener("click", () => applyPreset(b.dataset.preset)));
-    document.getElementById("btnReset").addEventListener("click", () => applyPreset("balanced"));
+    document.getElementById("btnReset").addEventListener("click", () => {
+      clearLabPersistence("pfau_ch8_9_v1");
+      document.getElementById("tipsCurveSel").value = CURVES[CURVES.length - 1].Date;
+      document.getElementById("hhType").value = "couple";
+      document.getElementById("advFeeBps").value = "65";
+      applyPreset("balanced");
+      showToast(t("toast_reset"));
+    });
     document.getElementById("btnExportCsv").addEventListener("click", () => {
       downloadCsv("pfau_ch8_9_funded_ratio.csv", ["Item", "Side", "Annual_Flow", "TIPS_PV", "Share_pct"], state.lastExport);
     });
@@ -610,9 +678,37 @@ def build_ch8_9():
       el.addEventListener("input", updateAll);
       el.addEventListener("change", updateAll);
     });
+    attachCanvasHover(document.getElementById("bsCanvas"), document.getElementById("bsTip"), (e, canvas, tip) => {
+      if (!e || !state.bsSegs || !state.bsSegs.length) return;
+      const rct = canvas.getBoundingClientRect();
+      const mx = e.clientX - rct.left, my = e.clientY - rct.top;
+      const hit = state.bsSegs.find(s => mx >= s.x0 && mx <= s.x1 && my >= s.y0 && my <= s.y1);
+      if (!hit) { tip.style.display = "none"; return; }
+      tip.innerHTML = `<strong>${hit.segLbl}</strong>` +
+        `<div class="tip-row"><span>PV</span><span>${fmtExactMoney(hit.val)}</span></div>` +
+        `<div class="tip-row"><span>Share</span><span>${hit.pct.toFixed(1)}%</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("careCanvas"), document.getElementById("careTip"), (e, canvas, tip) => {
+      if (!e || !state.carePt) return;
+      const p = state.carePt;
+      tip.innerHTML = `<strong>${p.school}</strong>` +
+        `<div class="tip-row"><span>${t("kc_cap")}</span><span>${p.capScore} / 100</span></div>` +
+        `<div class="tip-row"><span>${t("kc_com")}</span><span>${p.comScore} / 100</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("gammaCanvas"), document.getElementById("gammaTip"), (e, canvas, tip) => {
+      if (!e || !state.gammaBars) return;
+      const { padL, bw, bars } = state.gammaBars;
+      const idx = Math.max(0, Math.min(bars.length - 1, Math.floor((e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, bw))));
+      const b = bars[idx];
+      tip.innerHTML = `<strong>${b.lbl}</strong><div class="tip-row"><span>Gamma Alpha</span><span>${(b.v > 0 ? "+" : "") + b.v} bps</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
     window.addEventListener("resize", () => requestAnimationFrame(updateAll));
 
     initSharedControls();
+    initLabPersistence("pfau_ch8_9_v1", ["tipsCurveSel", "hhType", "ssAge", "finPort", "cashRes", "ssPia", "spiaAlloc", "essSpend", "discSpend", "ltcRes", "legGoal", "advFeeBps"]);
     applyStaticI18n();
     updateAll();
 """

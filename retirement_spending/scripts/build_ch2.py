@@ -5,7 +5,7 @@ from shared_shell import dump_json_inline, load_csv_records, render_page
 from shared_sim_js import SHARED_SIM_JS
 
 EXTRA_CSS = """
-    .hm-grid { font-size: 11.5px; }
+    .hm-grid { font-size: 12px; }
     .hm-active { outline: 2px solid var(--accent); outline-offset: -2px; font-weight: 700 !important; background: var(--accent-soft) !important; }
 """
 
@@ -41,7 +41,10 @@ def build_ch2():
       </div>
 
       <div class="side-section">
-        <div class="sec-head-static"><h2 class="sec-title" data-i18n="sec_solver">Deterministic Solver</h2></div>
+        <div class="sec-head-static">
+          <h2 class="sec-title" data-i18n="sec_solver">Deterministic Solver</h2>
+          <button type="button" class="info-btn" data-info-key="info_ch2_solver" aria-expanded="false" aria-label="Solver formula guide" data-i18n-aria-label="aria_info_solver">?</button>
+        </div>
         <div class="control-group">
           <label><span data-i18n="lbl_solve_for">Solve for</span></label>
           <div class="seg-ctl" id="solverModeCtl" role="group">
@@ -92,39 +95,35 @@ def build_ch2():
 
       <div class="side-section">
         <div class="sec-head-static"><h2 class="sec-title" data-i18n="sec_longevity">Planning Age &amp; Mortality</h2></div>
-        <div class="control-group row-2">
-          <div>
-            <label for="startAge"><span data-i18n="lbl_cur_age">Start age</span></label>
-            <input type="number" id="startAge" value="65" min="50" max="85" step="1" />
-          </div>
-          <div>
-            <label for="householdType"><span data-i18n="lbl_household">Household</span></label>
-            <select id="householdType">
-              <option value="male" data-i18n="hh_male">Male</option>
-              <option value="female" data-i18n="hh_female">Female</option>
-              <option value="couple" selected data-i18n="hh_couple">Opposite-Sex Couple</option>
-              <option value="two_males" data-i18n="hh_2m">Two Males</option>
-              <option value="two_females" data-i18n="hh_2f">Two Females</option>
-            </select>
-          </div>
+        <div class="control-group">
+          <label for="startAge"><span data-i18n="lbl_cur_age">Start age</span></label>
+          <input type="number" id="startAge" value="65" min="50" max="85" step="1" />
         </div>
-        <div class="control-group row-2">
-          <div>
-            <label for="mortTable"><span data-i18n="lbl_mort_tbl">Mortality table</span></label>
-            <select id="mortTable">
-              <option value="soa_2017" selected data-i18n="tbl_soa17">SOA IAM Cohort (2017)</option>
-              <option value="soa_2026" data-i18n="tbl_soa26">SOA IAM Cohort (2026)</option>
-              <option value="ssa" data-i18n="tbl_ssa">SSA Period Table</option>
-            </select>
-          </div>
-          <div>
-            <label for="healthClass"><span data-i18n="lbl_health">Health multiplier</span></label>
-            <select id="healthClass">
-              <option value="0.80" data-i18n="hlth_ex">Excellent (0.80× qₓ)</option>
-              <option value="1.00" selected data-i18n="hlth_avg">Average (1.00× qₓ)</option>
-              <option value="1.45" data-i18n="hlth_poor">Poor / Smoker (1.45× qₓ)</option>
-            </select>
-          </div>
+        <div class="control-group">
+          <label for="householdType"><span data-i18n="lbl_household">Household</span></label>
+          <select id="householdType">
+            <option value="male" data-i18n="hh_male">Male</option>
+            <option value="female" data-i18n="hh_female">Female</option>
+            <option value="couple" selected data-i18n="hh_couple">Opposite-Sex Couple</option>
+            <option value="two_males" data-i18n="hh_2m">Two Males</option>
+            <option value="two_females" data-i18n="hh_2f">Two Females</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="mortTable"><span data-i18n="lbl_mort_tbl">Mortality table</span></label>
+          <select id="mortTable">
+            <option value="soa_2017" selected data-i18n="tbl_soa17">SOA IAM Cohort (2017)</option>
+            <option value="soa_2026" data-i18n="tbl_soa26">SOA IAM Cohort (2026)</option>
+            <option value="ssa" data-i18n="tbl_ssa">SSA Period Table</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="healthClass"><span data-i18n="lbl_health">Health multiplier</span></label>
+          <select id="healthClass">
+            <option value="0.80" data-i18n="hlth_ex">Excellent (0.80× qₓ)</option>
+            <option value="1.00" selected data-i18n="hlth_avg">Average (1.00× qₓ)</option>
+            <option value="1.45" data-i18n="hlth_poor">Poor / Smoker (1.45× qₓ)</option>
+          </select>
         </div>
         <div class="control-group">
           <div class="switch-row">
@@ -151,7 +150,7 @@ def build_ch2():
       <details class="side-section" id="detailsWaterfall">
         <summary>
           <div class="sec-text">
-            <h2 class="sec-title" data-i18n="sec_waterfall">Exhibit 2.1 Return Builder</h2>
+            <span class="sec-title" data-i18n="sec_waterfall">Exhibit 2.1 Return Builder</span>
             <span class="sec-summary" id="wfSummary">50% Stock · 0.1% TIPS · 0 bps fee</span>
           </div>
           <span class="chev">&#9656;</span>
@@ -204,7 +203,7 @@ def build_ch2():
                   </div>
                 </div>
                 <div class="chart-wrap">
-                  <canvas id="balCanvas" height="250"></canvas>
+                  <canvas id="balCanvas" height="250" role="img" aria-label="Chart of real portfolio balance and current withdrawal rate" data-i18n-aria-label="aria_bal_chart"></canvas>
                   <div class="tooltip" id="balTip"></div>
                 </div>
               </div>
@@ -214,16 +213,17 @@ def build_ch2():
                   <div class="legend-items">
                     <div class="legend-item"><span class="swatch" style="background:var(--accent);height:8px;"></span><span data-i18n="leg_hist_ret">Historical (1926–2016)</span></div>
                     <div class="legend-item"><span class="swatch" style="background:var(--port);height:8px;"></span><span data-i18n="leg_adj_ret">Yield &amp; Fee Adjusted</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--success);height:8px;"></span><span data-i18n="leg_net_real">Net Real</span></div>
                   </div>
                 </div>
                 <div class="chart-wrap">
-                  <canvas id="wfCanvas" height="250"></canvas>
+                  <canvas id="wfCanvas" height="250" role="img" aria-label="Exhibit 2.1 return waterfall bar chart" data-i18n-aria-label="aria_wf_chart"></canvas>
                   <div class="tooltip" id="wfTip"></div>
                 </div>
               </div>
             </div>
             <div class="panel-block">
-              <div class="card-title"><h3 class="sec-title" data-i18n="ttl_det_ledger">Deterministic Year-by-Year Schedule</h3><span class="subhead" id="excelEqnHint"></span></div>
+              <div class="card-title"><h2 class="sec-title" data-i18n="ttl_det_ledger">Deterministic Year-by-Year Schedule</h2><span class="subhead" id="excelEqnHint"></span></div>
               <div class="table-container" style="max-height:340px;">
                 <table><thead id="detHead"></thead><tbody id="detBody"></tbody></table>
               </div>
@@ -248,7 +248,7 @@ def build_ch2():
                   </div>
                 </div>
                 <div class="chart-wrap">
-                  <canvas id="survCanvas" height="250"></canvas>
+                  <canvas id="survCanvas" height="250" role="img" aria-label="Survival probability curves from start age" data-i18n-aria-label="aria_surv_chart"></canvas>
                   <div class="tooltip" id="survTip"></div>
                 </div>
               </div>
@@ -261,13 +261,13 @@ def build_ch2():
                   </div>
                 </div>
                 <div class="chart-wrap">
-                  <canvas id="pdfCanvas" height="250"></canvas>
+                  <canvas id="pdfCanvas" height="250" role="img" aria-label="Annual death age distribution bar chart" data-i18n-aria-label="aria_pdf_chart"></canvas>
                   <div class="tooltip" id="pdfTip"></div>
                 </div>
               </div>
             </div>
             <div class="panel-block">
-              <div class="card-title"><h3 class="sec-title" data-i18n="ttl_mort_tbl">Ex. 2.3: Survival Comparison Across Groups &amp; Tables</h3></div>
+              <div class="card-title"><h2 class="sec-title" data-i18n="ttl_mort_tbl">Ex. 2.3: Survival Comparison Across Groups &amp; Tables</h2></div>
               <div class="table-container" style="max-height:none;">
                 <table><thead id="mortCompHead"></thead><tbody id="mortCompBody"></tbody></table>
               </div>
@@ -277,7 +277,7 @@ def build_ch2():
           <div id="paneMatrix" class="tab-pane" style="display:none;">
             <div class="panel-block">
               <div class="card-title">
-                <h3 class="sec-title" id="matTitle">Exhibits 2.8–2.10: Sustainable Real Spending Rates (%)</h3>
+                <h2 class="sec-title" id="matTitle">Exhibits 2.8–2.10: Sustainable Real Spending Rates (%)</h2>
                 <span class="subhead" id="matSub"></span>
               </div>
               <div class="table-container" style="max-height:none;">
@@ -358,7 +358,17 @@ def build_ch2():
         "ttl_pdf_curve": {"en-UK": "Ex. 2.5–2.7: Death Distribution & Conditional Median", "zh-CN": "图 2.5–2.7：死亡年龄分布与条件预期寿命"},
         "leg_death_prob": {"en-UK": "Death Prob (%)", "zh-CN": "年死亡概率 (%)"},
         "leg_cond_med": {"en-UK": "Cond. Median Death Age", "zh-CN": "条件中位寿终年龄"},
+        "leg_net_real": {"en-UK": "Net Real", "zh-CN": "净实际复利"},
         "ttl_mort_tbl": {"en-UK": "Ex. 2.3: Survival Comparison Across Groups & Tables", "zh-CN": "图 2.3：各家庭与生命表存活率对比"},
+        "aria_info_solver": {"en-UK": "PMT / NPER / RATE formula help", "zh-CN": "PMT/NPER/RATE 公式说明"},
+        "info_ch2_solver": {
+            "en-UK": "PMT solves annual real spending for a fixed horizon; NPER solves years until depletion; RATE solves the required constant real return.",
+            "zh-CN": "PMT 模式固定年限求解可持续实际支出；NPER 模式固定支出求解资金耗尽年限；RATE 模式求解满足目标所需的固定实际收益率。"
+        },
+        "aria_bal_chart": {"en-UK": "Chart of real portfolio balance and current withdrawal rate over time", "zh-CN": "实际资产余额与当年提取率随时间变化图"},
+        "aria_wf_chart": {"en-UK": "Exhibit 2.1 return assumption waterfall bar chart", "zh-CN": "图 2.1 收益率假设瀑布图"},
+        "aria_surv_chart": {"en-UK": "Survival probability curves from retirement start age", "zh-CN": "从退休起始年龄起的存活概率曲线"},
+        "aria_pdf_chart": {"en-UK": "Annual death age distribution bar chart", "zh-CN": "年度死亡年龄概率分布柱状图"},
     }
 
     embedded = f"    const MORT_DATA = {dump_json_inline(mort_rows)};\n"
@@ -369,7 +379,11 @@ def build_ch2():
       tab: "solver",
       activePreset: "four_pct",
       lastSchedule: [],
-      lastMortGroup: null
+      lastMortGroup: null,
+      balPts: null,
+      wfBars: null,
+      survPts: null,
+      pdfPts: null
     };
 
     function getConfig() {
@@ -533,7 +547,6 @@ def build_ch2():
 
       renderMatrix(cfg, simR);
       redrawCharts(cfg, wf, rows);
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ solverMode: state.solverMode, tab: state.tab, pv: cfg.pv, realRet: cfg.realRet * 100, horizon: cfg.horizon, legPct: cfg.legPct * 100, timing: cfg.timing, startAge: cfg.startAge, household: cfg.household, table: cfg.table })); } catch (_) {}
     }
 
     function renderMatrix(cfg, simR) {
@@ -570,8 +583,9 @@ def build_ch2():
       if (!sc || !rows.length) return;
       const { ctx, w, h } = sc;
       const C = getThemeColors();
+      const isZh = currentLang === "zh-CN";
       ctx.clearRect(0, 0, w, h);
-      const pad = { l: 64, r: 44, t: 18, b: 28 }, cw = w - pad.l - pad.r, ch = h - pad.t - pad.b;
+      const pad = { l: 64, r: 58, t: 20, b: 28 }, cw = w - pad.l - pad.r, ch = h - pad.t - pad.b;
       const bals = [cfg.pv, ...rows.map(r => r.endBal)];
       const maxB = Math.max(cfg.pv * 1.1, ...bals) * 1.05;
       const yTicks = computeNiceLinearTicks(0, maxB, 4);
@@ -588,6 +602,11 @@ def build_ch2():
       });
       ctx.fillStyle = C.danger; ctx.textAlign = "left";
       [0, 10, 20].forEach(v => ctx.fillText(v + "%", w - pad.r + 6, mapYWr(v) + 4));
+      const hasCap = rows.some(r => r.curWr > 25);
+      if (hasCap) {
+        ctx.font = CANVAS_LABEL_FONT;
+        ctx.fillText(isZh ? "25% 封顶" : "25% cap", w - pad.r + 4, mapYWr(25) + 4);
+      }
 
       // Balance curve
       ctx.beginPath(); ctx.strokeStyle = C.port; ctx.lineWidth = 2.4;
@@ -599,8 +618,9 @@ def build_ch2():
       rows.forEach((r, i) => { const x = mapX(i + 1), y = mapYWr(r.curWr); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
       ctx.stroke(); ctx.setLineDash([]);
 
-      ctx.fillStyle = C.muted; ctx.textAlign = "center";
-      [0, Math.round(rows.length / 2), rows.length].forEach(i => ctx.fillText("Yr " + i, mapX(i), h - 8));
+      ctx.fillStyle = C.muted; ctx.textAlign = "center"; ctx.font = CANVAS_FONT;
+      drawSafeXLabels(ctx, [0, Math.round(rows.length / 2), rows.length].map(i => ({ label: (isZh ? "第" + i + "年" : "Yr " + i), x: mapX(i) })), h - 8, 44);
+      state.balPts = { padL: pad.l, cw, rows };
     }
 
     function drawWaterfallChart(wf) {
@@ -629,6 +649,7 @@ def build_ch2():
         ctx.fillText(v.toFixed(1) + "%", pad.l - 5, y + 4);
       });
       const bw = Math.min(44, (cw / items.length) * 0.56);
+      const hitBars = [];
       items.forEach(([lbl, val, col], i) => {
         const cx = pad.l + ((i + 0.5) / items.length) * cw;
         const y = mapY(val), y0 = mapY(0);
@@ -638,7 +659,9 @@ def build_ch2():
         ctx.fillText(val.toFixed(2) + "%", cx, y - 5);
         ctx.fillStyle = C.muted;
         ctx.fillText(lbl, cx, h - 9);
+        hitBars.push({ lbl, val, cx });
       });
+      state.wfBars = hitBars;
     }
 
     function drawSurvivalChart(mg) {
@@ -667,6 +690,7 @@ def build_ch2():
       plot(mg.cM, C.accent); plot(mg.cF, C.inflation); plot(mg.cC, C.success); plot(mg.cSSA, C.muted, [4, 3]);
       ctx.fillStyle = C.muted; ctx.textAlign = "center";
       for (let a = Math.ceil(a0 / 5) * 5; a <= maxAge; a += 10) ctx.fillText(String(a), mapX(a), h - 8);
+      state.survPts = { padL: pad.l, cw, a0, maxAge, mg };
     }
 
     function drawPdfChart(curve) {
@@ -695,6 +719,7 @@ def build_ch2():
       ctx.globalAlpha = 1.0;
       ctx.fillStyle = C.muted; ctx.textAlign = "center";
       pts.forEach((pt, i) => { if (pt.age % 10 === 0) ctx.fillText(String(pt.age), mapX(i), h - 8); });
+      state.pdfPts = { padL: pad.l, cw, pts, curve };
     }
 
     function applyPreset(name) {
@@ -755,7 +780,18 @@ def build_ch2():
       document.getElementById("realReturnInput").value = wf.netGeom.toFixed(2);
       updateAll();
     });
-    document.getElementById("btnReset").addEventListener("click", () => applyPreset("four_pct"));
+    document.getElementById("btnReset").addEventListener("click", () => {
+      clearLabPersistence(STORAGE_KEY);
+      document.getElementById("initPortfolio").value = "1,000,000";
+      document.getElementById("startAge").value = "65";
+      document.getElementById("householdType").value = "couple";
+      document.getElementById("mortTable").value = "soa_2017";
+      document.getElementById("healthClass").value = "1.00";
+      state.solverMode = "pmt";
+      document.querySelectorAll("#solverModeCtl button").forEach(x => setBtnActive(x, x.dataset.v === "pmt"));
+      applyPreset("four_pct");
+      showToast(t("toast_reset"));
+    });
     document.getElementById("btnExportCsv").addEventListener("click", () => {
       downloadCsv("pfau_ch2_schedule.csv", ["Year", "Age", "Start_Real_Bal", "Real_Spend", "Current_WR_pct", "End_Real_Bal", "Survival_Pct"],
         state.lastSchedule.map(r => [r.t, r.age, r.startBal.toFixed(2), r.pmt.toFixed(2), r.curWr.toFixed(2), r.endBal.toFixed(2), (r.survP * 100).toFixed(2)]));
@@ -765,9 +801,56 @@ def build_ch2():
       el.addEventListener("input", updateAll);
       el.addEventListener("change", updateAll);
     });
+    attachCanvasHover(document.getElementById("balCanvas"), document.getElementById("balTip"), (e, canvas, tip) => {
+      if (!e || !state.balPts) return;
+      const { padL, cw, rows } = state.balPts;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw)));
+      const idx = Math.min(rows.length - 1, Math.max(0, Math.round(ratio * rows.length) - 1));
+      const r = rows[idx];
+      const isZh = currentLang === "zh-CN";
+      tip.innerHTML = `<strong>${isZh ? "第 " + r.t + " 年 · " + r.age + " 岁" : "Year " + r.t + " · Age " + r.age}</strong>` +
+        `<div class="tip-row"><span>${t("leg_real_bal")}</span><span>${fmtExactMoney(r.endBal)}</span></div>` +
+        `<div class="tip-row"><span>${isZh ? "当年实际支出" : "Real Spend"}</span><span>${fmtExactMoney(r.pmt)}</span></div>` +
+        `<div class="tip-row"><span>${t("leg_cur_wr")}</span><span>${r.curWr.toFixed(2)}%</span></div>` +
+        `<div class="tip-row"><span>${isZh ? "存活概率" : "Survival"}</span><span>${(r.survP * 100).toFixed(1)}%</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("wfCanvas"), document.getElementById("wfTip"), (e, canvas, tip) => {
+      if (!e || !state.wfBars || !state.wfBars.length) return;
+      const mx = e.clientX - canvas.getBoundingClientRect().left;
+      const bar = state.wfBars.reduce((a, b) => Math.abs(b.cx - mx) < Math.abs(a.cx - mx) ? b : a, state.wfBars[0]);
+      tip.innerHTML = `<strong>${bar.lbl}</strong><div class="tip-row"><span>${currentLang === "zh-CN" ? "实际年化收益" : "Real Return"}</span><span>${bar.val.toFixed(2)}%</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("survCanvas"), document.getElementById("survTip"), (e, canvas, tip) => {
+      if (!e || !state.survPts) return;
+      const { padL, cw, a0, maxAge, mg } = state.survPts;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw)));
+      const age = Math.min(maxAge, Math.max(a0, Math.round(a0 + ratio * (maxAge - a0))));
+      const idx = age - a0;
+      const isZh = currentLang === "zh-CN";
+      tip.innerHTML = `<strong>${isZh ? age + " 岁" : "Age " + age}</strong>` +
+        `<div class="tip-row"><span>${t("hh_male")}</span><span>${((mg.cM.surv[idx]?.p ?? 0) * 100).toFixed(1)}%</span></div>` +
+        `<div class="tip-row"><span>${t("hh_female")}</span><span>${((mg.cF.surv[idx]?.p ?? 0) * 100).toFixed(1)}%</span></div>` +
+        `<div class="tip-row"><span>${t("hh_couple")}</span><span>${((mg.cC.surv[idx]?.p ?? 0) * 100).toFixed(1)}%</span></div>` +
+        `<div class="tip-row"><span>SSA</span><span>${((mg.cSSA.surv[idx]?.p ?? 0) * 100).toFixed(1)}%</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("pdfCanvas"), document.getElementById("pdfTip"), (e, canvas, tip) => {
+      if (!e || !state.pdfPts) return;
+      const { padL, cw, pts, curve } = state.pdfPts;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw)));
+      const pt = pts[Math.min(pts.length - 1, Math.max(0, Math.round(ratio * (pts.length - 1))))];
+      const isZh = currentLang === "zh-CN";
+      tip.innerHTML = `<strong>${isZh ? pt.age + " 岁" : "Age " + pt.age}</strong>` +
+        `<div class="tip-row"><span>${t("leg_death_prob")}</span><span>${(pt.prob * 100).toFixed(2)}%</span></div>` +
+        `<div class="tip-row"><span>${t("leg_cond_med")}</span><span>${curve.p50Age.toFixed(1)}</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
     window.addEventListener("resize", () => requestAnimationFrame(updateAll));
 
     initSharedControls();
+    initLabPersistence(STORAGE_KEY, ["initPortfolio", "targetSpend", "realReturnInput", "legacyPct", "withdrawTiming", "startAge", "householdType", "mortTable", "healthClass", "autoHorizonSwitch", "survTargetPct", "planHorizon", "wfStockPct", "wfTipsShift", "wfFeeBps"]);
     applyStaticI18n();
     updateAll();
 """

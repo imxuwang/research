@@ -16,6 +16,17 @@
     })();
   </script>
   <style>
+    @property --fade-start {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+    @property --fade-end {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+
     :root {
       --bg: #f7f7f5;
       --bg-subtle: #fafaf8;
@@ -65,6 +76,7 @@
       --row-alt: rgba(24, 24, 27, 0.018);
       --row-hover: rgba(29, 78, 216, 0.045);
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+      --font-display: Charter, "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", "Noto Serif CJK SC", serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       color-scheme: light;
     }
@@ -170,8 +182,8 @@
       z-index: 30;
       flex-shrink: 0;
     }
-    .hdr-left { display: flex; align-items: center; min-width: 0; }
-    .hdr-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .hdr-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .hdr-crumbs { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
     .hdr-home-link {
       color: var(--muted);
       text-decoration: none;
@@ -210,6 +222,7 @@
     }
 
     /* APP-SHELL SPLIT LAYOUT */
+    .mobile-param-bar { display: none; }
     .layout {
       width: 100%;
       display: grid;
@@ -237,12 +250,31 @@
       body.app-shell .sidebar, body.app-shell .workspace { height: 100%; overflow-y: auto; }
     }
     @media (max-width: 1099px) {
+      .mobile-param-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px 14px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+      }
+      .mobile-param-title {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text-soft);
+      }
       .layout { grid-template-columns: 1fr; }
       .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+      body.app-shell .sidebar:not(.is-mobile-open) { display: none; }
       .workspace { padding: 14px 14px 28px; }
     }
     @media (max-width: 720px) {
-      header { padding: 8px 12px; gap: 6px 10px; }
+      header { padding: 8px 12px; gap: 8px 10px; }
+      .hdr-left { flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; }
+      .hdr-sep-last { display: none; }
+      .hdr-right { width: 100%; justify-content: flex-start; }
+      .chapter-jump { flex: 1 1 180px; max-width: 100%; }
     }
 
     /* SIDEBAR SECTIONS */
@@ -570,10 +602,10 @@
     .info-btn {
       width: 20px; height: 20px; border-radius: 50%;
       border: 1px solid var(--border-strong); background: transparent;
-      color: var(--muted); font-size: 11px; font-weight: 600;
+      color: var(--muted); font-size: 12px; font-weight: 600;
       font-family: var(--font); cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center;
-      padding: 0; flex-shrink: 0;
+      padding: 0; flex-shrink: 0; position: relative;
       transition: border-color 0.12s, color 0.12s, background 0.12s;
     }
     .info-btn:hover, .info-btn[aria-expanded="true"] {
@@ -622,7 +654,7 @@
     .preset-btn:hover { border-color: var(--border-strong); background: var(--panel-alt); color: var(--text); }
     .preset-btn.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--text); }
     .preset-btn .p-title { display: block; font-size: 12px; font-weight: 600; line-height: 1.25; }
-    .preset-btn .p-meta { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.2; }
+    .preset-btn .p-meta { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.25; }
 
     /* RESULTS SHELL, TABS & KPIs */
     .results-shell {
@@ -637,20 +669,61 @@
       .results-shell { --body-px: 14px; --body-py: 14px; }
     }
     .tabs-bar {
-      display: flex; gap: 8px; padding: 10px var(--body-px);
-      border-bottom: 1px solid var(--border);
+      position: relative;
+      display: flex; gap: 8px; padding: 0 var(--body-px);
       flex-wrap: wrap; align-items: center; justify-content: space-between;
     }
-    .tab-strip { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tabs-bar::before {
+      content: ""; position: absolute; inset: auto 0 0;
+      border-bottom: 1px solid var(--border); pointer-events: none;
+    }
+    .tab-strip {
+      display: flex; gap: 16px; flex-wrap: nowrap;
+      overflow-x: auto; scrollbar-width: none;
+      scroll-snap-type: inline proximity; scroll-padding-inline: 24px;
+      max-width: 100%; min-width: 0; position: relative; z-index: 1;
+      --fade-size: 20px;
+      mask:
+        linear-gradient(black, black) no-clip subtract,
+        linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+        linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+    }
+    .tab-strip::-webkit-scrollbar { display: none; }
+    @supports (animation-timeline: scroll()) {
+      .tab-strip {
+        animation: reveal-fade-start linear both, hide-fade-end linear both;
+        animation-timeline: scroll(self inline);
+        animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+      }
+    }
+    @keyframes reveal-fade-start {
+      to { --fade-start: var(--fade-size); }
+    }
+    @keyframes hide-fade-end {
+      from { --fade-end: var(--fade-size); }
+    }
+    .tab-strip.more-start { --fade-start: var(--fade-size); }
+    .tab-strip.more-end { --fade-end: var(--fade-size); }
+    @media (prefers-reduced-motion: no-preference) {
+      .tab-strip { transition: --fade-start 0.2s, --fade-end 0.2s; }
+    }
     .tab-btn {
-      background: transparent; border: 1px solid transparent; border-radius: 6px;
-      color: var(--muted); padding: 7px 11px;
+      position: relative; flex: none; scroll-snap-align: start;
+      background: transparent; border: none; border-radius: 0;
+      color: var(--muted); padding: 11px 0 11px;
       font-size: 12.5px; font-weight: 500; font-family: var(--font);
       cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
-      transition: color 0.12s, border-color 0.12s, background 0.12s;
+      transition: color 0.12s;
     }
-    .tab-btn:hover { color: var(--text); background: var(--panel-alt); }
-    .tab-btn.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--text); font-weight: 620; }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn[aria-selected="true"],
+    .tab-btn.active { color: var(--text); font-weight: 600; }
+    .tab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 2px solid var(--accent);
+    }
     .tabs-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 6px 0; margin-left: auto; }
     .results-body { padding: var(--body-py) var(--body-px) 20px; }
     .tab-pane > .panel-block {
@@ -730,36 +803,59 @@
     .table-container {
       max-height: 460px; overflow: auto;
     }
+    .table-container > table {
+      border-top: 1px solid var(--border);
+    }
     table {
-      width: 100%; border-collapse: collapse; font-size: 12px;
+      width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px;
       font-family: var(--mono); font-variant-numeric: tabular-nums;
     }
-    th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th, td { padding: 7px 9px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
     th:first-child, td:first-child { text-align: left; }
     th {
       position: sticky; top: 0; background: var(--thead-bg); color: var(--muted);
-      border-top: 1px solid var(--border);
       font-family: var(--font); font-size: 12px; font-weight: 600; z-index: 2;
     }
-    tbody tr:nth-child(even) td { background: var(--row-alt); }
-    tbody tr:hover td { background: var(--row-hover); }
+    .table-container:not(.no-sticky-col) th:first-child,
+    .table-container:not(.no-sticky-col) td:first-child {
+      position: sticky; inset-inline-start: 0; z-index: 1;
+      background: var(--panel); border-right: 1px solid var(--border);
+    }
+    .table-container:not(.no-sticky-col) thead th:first-child {
+      z-index: 3; background: var(--thead-bg);
+    }
+    tbody tr:nth-child(even) td { background: var(--bg-subtle); }
+    tbody tr:hover td { background: var(--panel-alt); }
     tr.highlight-row td { background: var(--accent-soft) !important; font-weight: 600; }
+    .text-left { text-align: left !important; white-space: normal; font-family: var(--font); }
+    .prose-table th, .prose-table td { text-align: left; white-space: normal; font-family: var(--font); }
     .year-pill {
       display: inline-block; padding: 1px 6px; border-radius: 4px;
-      background: var(--pill-bg); color: var(--pill-text); font-size: 11px; font-weight: 500;
+      background: var(--pill-bg); color: var(--pill-text); font-size: 12px; font-weight: 500;
     }
     .hm-cell { text-align: center !important; font-weight: 500; }
 
-    /* PROSE NOTES BLOCK */
+    /* PROSE NOTES BLOCK & TOAST */
     .method-note {
       font-size: 12.5px; color: var(--text-soft); line-height: 1.55; max-width: 74ch; text-wrap: pretty;
     }
     .method-note strong { color: var(--text); }
+    .site-toast {
+      position: fixed; right: 18px; bottom: 18px; z-index: 80;
+      background: var(--text); color: var(--panel);
+      padding: 8px 13px; border-radius: 6px;
+      font-size: 12.5px; font-weight: 500; box-shadow: var(--tip-shadow);
+      opacity: 0; transform: translateY(6px); pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    .site-toast.is-shown { opacity: 1; transform: translateY(0); }
 
     @media (pointer: coarse) {
       .hdr-home-link { min-height: 40px; }
       .btn { min-height: 40px; padding: 8px 12px; font-size: 13px; }
-      .tab-btn { min-height: 44px; padding: 12px 2px 10px; font-size: 13px; }
+      .tab-btn { min-height: 44px; padding: 11px 4px 11px; font-size: 13px; }
+      .info-btn { position: relative; width: 32px; height: 32px; font-size: 13px; }
+      .info-btn::after { content: ""; position: absolute; inset: -6px; }
       .scale-btn, .seg-ctl button, .chips .chip { min-height: 38px; padding: 7px 10px; font-size: 12.5px; }
       input[type="number"], input[type="text"], select { font-size: 16px; min-height: 40px; }
     }
@@ -768,7 +864,7 @@
     }
 
 
-    .hm-grid { font-size: 11.5px; }
+    .hm-grid { font-size: 12px; }
     .hm-active { outline: 2px solid var(--accent); outline-offset: -2px; font-weight: 700 !important; background: var(--accent-soft) !important; }
 
   </style>
@@ -776,7 +872,8 @@
 <body class="app-shell">
   <header>
     <div class="hdr-left">
-      <div class="hdr-title-row"><a href="../../" class="hdr-home-link"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg><span data-i18n="nav_home">Home</span></a><span class="hdr-sep" aria-hidden="true">/</span><a href="../" class="hdr-home-link" data-i18n="nav_suite">Retirement Spending</a><span class="hdr-sep" aria-hidden="true">/</span><h1 data-i18n="app_title">Fixed Returns & Longevity Risk</h1></div>
+      <nav class="hdr-crumbs" aria-label="Breadcrumb" data-i18n-aria-label="aria_breadcrumb"><a href="../../" class="hdr-home-link"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg><span data-i18n="nav_home">Home</span></a><span class="hdr-sep" aria-hidden="true">/</span><a href="../" class="hdr-home-link" data-i18n="nav_suite">Retirement Spending</a><span class="hdr-sep hdr-sep-last" aria-hidden="true">/</span></nav>
+      <h1 data-i18n="app_title">Fixed Returns & Longevity Risk</h1>
     </div>
     <div class="hdr-right">
       <select id="chapterJump" class="chapter-jump" data-is-hub="0" aria-label="Jump to chapter lab" data-i18n-aria-label="aria_jump">
@@ -822,7 +919,10 @@
       </div>
 
       <div class="side-section">
-        <div class="sec-head-static"><h2 class="sec-title" data-i18n="sec_solver">Deterministic Solver</h2></div>
+        <div class="sec-head-static">
+          <h2 class="sec-title" data-i18n="sec_solver">Deterministic Solver</h2>
+          <button type="button" class="info-btn" data-info-key="info_ch2_solver" aria-expanded="false" aria-label="Solver formula guide" data-i18n-aria-label="aria_info_solver">?</button>
+        </div>
         <div class="control-group">
           <label><span data-i18n="lbl_solve_for">Solve for</span></label>
           <div class="seg-ctl" id="solverModeCtl" role="group">
@@ -873,39 +973,35 @@
 
       <div class="side-section">
         <div class="sec-head-static"><h2 class="sec-title" data-i18n="sec_longevity">Planning Age &amp; Mortality</h2></div>
-        <div class="control-group row-2">
-          <div>
-            <label for="startAge"><span data-i18n="lbl_cur_age">Start age</span></label>
-            <input type="number" id="startAge" value="65" min="50" max="85" step="1" />
-          </div>
-          <div>
-            <label for="householdType"><span data-i18n="lbl_household">Household</span></label>
-            <select id="householdType">
-              <option value="male" data-i18n="hh_male">Male</option>
-              <option value="female" data-i18n="hh_female">Female</option>
-              <option value="couple" selected data-i18n="hh_couple">Opposite-Sex Couple</option>
-              <option value="two_males" data-i18n="hh_2m">Two Males</option>
-              <option value="two_females" data-i18n="hh_2f">Two Females</option>
-            </select>
-          </div>
+        <div class="control-group">
+          <label for="startAge"><span data-i18n="lbl_cur_age">Start age</span></label>
+          <input type="number" id="startAge" value="65" min="50" max="85" step="1" />
         </div>
-        <div class="control-group row-2">
-          <div>
-            <label for="mortTable"><span data-i18n="lbl_mort_tbl">Mortality table</span></label>
-            <select id="mortTable">
-              <option value="soa_2017" selected data-i18n="tbl_soa17">SOA IAM Cohort (2017)</option>
-              <option value="soa_2026" data-i18n="tbl_soa26">SOA IAM Cohort (2026)</option>
-              <option value="ssa" data-i18n="tbl_ssa">SSA Period Table</option>
-            </select>
-          </div>
-          <div>
-            <label for="healthClass"><span data-i18n="lbl_health">Health multiplier</span></label>
-            <select id="healthClass">
-              <option value="0.80" data-i18n="hlth_ex">Excellent (0.80× qₓ)</option>
-              <option value="1.00" selected data-i18n="hlth_avg">Average (1.00× qₓ)</option>
-              <option value="1.45" data-i18n="hlth_poor">Poor / Smoker (1.45× qₓ)</option>
-            </select>
-          </div>
+        <div class="control-group">
+          <label for="householdType"><span data-i18n="lbl_household">Household</span></label>
+          <select id="householdType">
+            <option value="male" data-i18n="hh_male">Male</option>
+            <option value="female" data-i18n="hh_female">Female</option>
+            <option value="couple" selected data-i18n="hh_couple">Opposite-Sex Couple</option>
+            <option value="two_males" data-i18n="hh_2m">Two Males</option>
+            <option value="two_females" data-i18n="hh_2f">Two Females</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="mortTable"><span data-i18n="lbl_mort_tbl">Mortality table</span></label>
+          <select id="mortTable">
+            <option value="soa_2017" selected data-i18n="tbl_soa17">SOA IAM Cohort (2017)</option>
+            <option value="soa_2026" data-i18n="tbl_soa26">SOA IAM Cohort (2026)</option>
+            <option value="ssa" data-i18n="tbl_ssa">SSA Period Table</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="healthClass"><span data-i18n="lbl_health">Health multiplier</span></label>
+          <select id="healthClass">
+            <option value="0.80" data-i18n="hlth_ex">Excellent (0.80× qₓ)</option>
+            <option value="1.00" selected data-i18n="hlth_avg">Average (1.00× qₓ)</option>
+            <option value="1.45" data-i18n="hlth_poor">Poor / Smoker (1.45× qₓ)</option>
+          </select>
         </div>
         <div class="control-group">
           <div class="switch-row">
@@ -932,7 +1028,7 @@
       <details class="side-section" id="detailsWaterfall">
         <summary>
           <div class="sec-text">
-            <h2 class="sec-title" data-i18n="sec_waterfall">Exhibit 2.1 Return Builder</h2>
+            <span class="sec-title" data-i18n="sec_waterfall">Exhibit 2.1 Return Builder</span>
             <span class="sec-summary" id="wfSummary">50% Stock · 0.1% TIPS · 0 bps fee</span>
           </div>
           <span class="chev">&#9656;</span>
@@ -985,7 +1081,7 @@
                   </div>
                 </div>
                 <div class="chart-wrap">
-                  <canvas id="balCanvas" height="250"></canvas>
+                  <canvas id="balCanvas" height="250" role="img" aria-label="Chart of real portfolio balance and current withdrawal rate" data-i18n-aria-label="aria_bal_chart"></canvas>
                   <div class="tooltip" id="balTip"></div>
                 </div>
               </div>
@@ -995,16 +1091,17 @@
                   <div class="legend-items">
                     <div class="legend-item"><span class="swatch" style="background:var(--accent);height:8px;"></span><span data-i18n="leg_hist_ret">Historical (1926–2016)</span></div>
                     <div class="legend-item"><span class="swatch" style="background:var(--port);height:8px;"></span><span data-i18n="leg_adj_ret">Yield &amp; Fee Adjusted</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--success);height:8px;"></span><span data-i18n="leg_net_real">Net Real</span></div>
                   </div>
                 </div>
                 <div class="chart-wrap">
-                  <canvas id="wfCanvas" height="250"></canvas>
+                  <canvas id="wfCanvas" height="250" role="img" aria-label="Exhibit 2.1 return waterfall bar chart" data-i18n-aria-label="aria_wf_chart"></canvas>
                   <div class="tooltip" id="wfTip"></div>
                 </div>
               </div>
             </div>
             <div class="panel-block">
-              <div class="card-title"><h3 class="sec-title" data-i18n="ttl_det_ledger">Deterministic Year-by-Year Schedule</h3><span class="subhead" id="excelEqnHint"></span></div>
+              <div class="card-title"><h2 class="sec-title" data-i18n="ttl_det_ledger">Deterministic Year-by-Year Schedule</h2><span class="subhead" id="excelEqnHint"></span></div>
               <div class="table-container" style="max-height:340px;">
                 <table><thead id="detHead"></thead><tbody id="detBody"></tbody></table>
               </div>
@@ -1029,7 +1126,7 @@
                   </div>
                 </div>
                 <div class="chart-wrap">
-                  <canvas id="survCanvas" height="250"></canvas>
+                  <canvas id="survCanvas" height="250" role="img" aria-label="Survival probability curves from start age" data-i18n-aria-label="aria_surv_chart"></canvas>
                   <div class="tooltip" id="survTip"></div>
                 </div>
               </div>
@@ -1042,13 +1139,13 @@
                   </div>
                 </div>
                 <div class="chart-wrap">
-                  <canvas id="pdfCanvas" height="250"></canvas>
+                  <canvas id="pdfCanvas" height="250" role="img" aria-label="Annual death age distribution bar chart" data-i18n-aria-label="aria_pdf_chart"></canvas>
                   <div class="tooltip" id="pdfTip"></div>
                 </div>
               </div>
             </div>
             <div class="panel-block">
-              <div class="card-title"><h3 class="sec-title" data-i18n="ttl_mort_tbl">Ex. 2.3: Survival Comparison Across Groups &amp; Tables</h3></div>
+              <div class="card-title"><h2 class="sec-title" data-i18n="ttl_mort_tbl">Ex. 2.3: Survival Comparison Across Groups &amp; Tables</h2></div>
               <div class="table-container" style="max-height:none;">
                 <table><thead id="mortCompHead"></thead><tbody id="mortCompBody"></tbody></table>
               </div>
@@ -1058,7 +1155,7 @@
           <div id="paneMatrix" class="tab-pane" style="display:none;">
             <div class="panel-block">
               <div class="card-title">
-                <h3 class="sec-title" id="matTitle">Exhibits 2.8–2.10: Sustainable Real Spending Rates (%)</h3>
+                <h2 class="sec-title" id="matTitle">Exhibits 2.8–2.10: Sustainable Real Spending Rates (%)</h2>
                 <span class="subhead" id="matSub"></span>
               </div>
               <div class="table-container" style="max-height:none;">
@@ -1071,6 +1168,7 @@
     </section>
   </main>
   <div id="infoPopover" class="info-popover" popover="auto" role="note"></div>
+  <div id="siteToast" class="site-toast" role="status" aria-live="polite"></div>
   <script>
 
     const LANG_STORAGE_KEY = "site_lang_v1";
@@ -1087,16 +1185,23 @@
       btn_export_csv: { "en-UK": "Export CSV", "zh-CN": "导出 CSV" },
       btn_reset: { "en-UK": "Reset", "zh-CN": "重置" },
       aria_lang: { "en-UK": "Language", "zh-CN": "语言切换" },
+      aria_breadcrumb: { "en-UK": "Breadcrumb", "zh-CN": "页面导航" },
       aria_jump: { "en-UK": "Jump to chapter lab", "zh-CN": "跳转至章节实验室" },
       aria_sidebar: { "en-UK": "Simulation parameters", "zh-CN": "模拟参数设置" },
       aria_workspace: { "en-UK": "Simulation outputs", "zh-CN": "模拟结果输出" },
+      aria_table_region: { "en-UK": "Data table", "zh-CN": "数据明细表" },
+      btn_params_show: { "en-UK": "Parameters", "zh-CN": "调整参数" },
+      btn_params_hide: { "en-UK": "Hide parameters", "zh-CN": "收起参数" },
+      lbl_params_bar: { "en-UK": "Simulation Parameters", "zh-CN": "模拟参数" },
+      toast_csv: { "en-UK": "CSV exported", "zh-CN": "已导出 CSV" },
+      toast_reset: { "en-UK": "Parameters reset", "zh-CN": "参数已重置" },
       lbl_presets: { "en-UK": "Book exhibit presets", "zh-CN": "全书图表预设" },
       yr_prefix: { "en-UK": "Yr ", "zh-CN": "第" },
       yr_suffix: { "en-UK": "", "zh-CN": "年" },
       age_lbl: { "en-UK": "Age {a}", "zh-CN": "{a} 岁" }
     };
 
-    const PAGE_I18N = {"page_title":{"en-UK":"Fixed Returns & Longevity Risk","zh-CN":"固定收益与长寿风险"},"app_title":{"en-UK":"Fixed Returns & Longevity Risk","zh-CN":"固定收益与长寿风险"},"sec_presets":{"en-UK":"Book Exhibit Presets","zh-CN":"全书图表预设"},"pre_4pct_t":{"en-UK":"Ex. 2.8 · 4% Rule Eq.","zh-CN":"图2.8 · 4% 法则等价"},"pre_4pct_m":{"en-UK":"1.33% real, 30 yrs","zh-CN":"1.33% 实际收益, 30年"},"pre_hist_t":{"en-UK":"Ex. 2.1 · Hist 50/50","zh-CN":"图2.1 · 历史 50/50"},"pre_hist_m":{"en-UK":"5.1% real compounded","zh-CN":"5.1% 实际复利收益"},"pre_low_t":{"en-UK":"Ex. 2.1 · Low-Yield 50/50","zh-CN":"图2.1 · 低利率 50/50"},"pre_low_m":{"en-UK":"2.7% real (0.1% TIPS)","zh-CN":"2.7% 实际收益"},"pre_cpl_t":{"en-UK":"Ex. 2.4 · 65 Couple","zh-CN":"图2.4 · 65岁夫妇"},"pre_cpl_m":{"en-UK":"10% surv. horizon","zh-CN":"10% 存活概率年限"},"sec_solver":{"en-UK":"Deterministic Solver","zh-CN":"确定性精算求解器"},"lbl_solve_for":{"en-UK":"Solve for","zh-CN":"求解目标"},"lbl_portfolio":{"en-UK":"Starting portfolio (PV)","zh-CN":"期初本金 (PV)"},"lbl_target_spend":{"en-UK":"Annual real spending (PMT)","zh-CN":"年度实际支出 (PMT)"},"lbl_real_ret":{"en-UK":"Fixed real return (%/yr)","zh-CN":"固定实际收益率 (%/年)"},"lbl_legacy":{"en-UK":"End legacy (% PV)","zh-CN":"期末留存本金比例"},"opt_leg_0":{"en-UK":"0% (Deplete)","zh-CN":"0%（耗尽）"},"opt_leg_50":{"en-UK":"50% Preserve","zh-CN":"50% 实际保值"},"opt_leg_100":{"en-UK":"100% Preserve","zh-CN":"100% 实际保值"},"lbl_timing":{"en-UK":"Withdrawal timing","zh-CN":"提取时点"},"opt_start":{"en-UK":"Start (type=1)","zh-CN":"年初提取 (type=1)"},"opt_end":{"en-UK":"End (type=0)","zh-CN":"年末提取 (type=0)"},"sec_longevity":{"en-UK":"Planning Age & Mortality","zh-CN":"规划年龄与长寿表"},"lbl_cur_age":{"en-UK":"Start age","zh-CN":"退休起始年龄"},"lbl_household":{"en-UK":"Household","zh-CN":"家庭结构"},"hh_male":{"en-UK":"Male","zh-CN":"男性"},"hh_female":{"en-UK":"Female","zh-CN":"女性"},"hh_couple":{"en-UK":"Opposite-Sex Couple","zh-CN":"夫妻（取长寿者）"},"hh_2m":{"en-UK":"Two Males","zh-CN":"两名男性"},"hh_2f":{"en-UK":"Two Females","zh-CN":"两名女性"},"lbl_mort_tbl":{"en-UK":"Mortality table","zh-CN":"生命表"},"tbl_soa17":{"en-UK":"SOA IAM Cohort (2017)","zh-CN":"SOA 年金世代表 (2017)"},"tbl_soa26":{"en-UK":"SOA IAM Cohort (2026)","zh-CN":"SOA 年金世代表 (2026)"},"tbl_ssa":{"en-UK":"SSA Period Table","zh-CN":"SSA 时期生命表"},"lbl_health":{"en-UK":"Health multiplier","zh-CN":"健康死亡率系数"},"hlth_ex":{"en-UK":"Excellent (0.80× qₓ)","zh-CN":"极佳 (0.80× qₓ)"},"hlth_avg":{"en-UK":"Average (1.00× qₓ)","zh-CN":"平均 (1.00× qₓ)"},"hlth_poor":{"en-UK":"Poor / Smoker (1.45× qₓ)","zh-CN":"较差/吸烟 (1.45× qₓ)"},"lbl_auto_hor":{"en-UK":"Set horizon from survival target","zh-CN":"按存活概率自动设规划年限"},"lbl_surv_target":{"en-UK":"Acceptable outliving prob.","zh-CN":"可接受超寿概率"},"lbl_horizon":{"en-UK":"Planning horizon (yrs)","zh-CN":"规划年数（年）"},"sec_waterfall":{"en-UK":"Exhibit 2.1 Return Builder","zh-CN":"图 2.1 收益率拆解器"},"lbl_wf_stock":{"en-UK":"Stock allocation","zh-CN":"股票配置比例"},"lbl_wf_tips":{"en-UK":"Bond real yield (%)","zh-CN":"当前 TIPS 实际利率 (%)"},"lbl_wf_fee":{"en-UK":"Fees + drag (bps)","zh-CN":"费用与损耗 (bps)"},"btn_apply_wf":{"en-UK":"Use net compounded real return","zh-CN":"套用净实际复利收益率"},"tab_solver":{"en-UK":"PMT / NPER / RATE & Waterfall","zh-CN":"PMT/NPER/RATE 求解与拆解"},"tab_mortality":{"en-UK":"Longevity & Survival Curves","zh-CN":"长寿风险与生存概率曲线"},"tab_matrix":{"en-UK":"Horizon × Return Matrix","zh-CN":"年限 × 收益率支出矩阵"},"ttl_bal_path":{"en-UK":"Real Portfolio Balance & Current WR%","zh-CN":"实际资产余额与当年提取率"},"leg_real_bal":{"en-UK":"Real Wealth","zh-CN":"实际余额"},"leg_cur_wr":{"en-UK":"Current WR %","zh-CN":"当前提取率 %"},"ttl_wf_chart":{"en-UK":"Exhibit 2.1: Return Assumption Waterfall","zh-CN":"图 2.1：组合收益率假设瀑布图"},"leg_hist_ret":{"en-UK":"Historical (1926–2016)","zh-CN":"历史均值 (1926–2016)"},"leg_adj_ret":{"en-UK":"Yield & Fee Adjusted","zh-CN":"低利率与扣费调整后"},"ttl_det_ledger":{"en-UK":"Deterministic Year-by-Year Schedule","zh-CN":"逐年确定性收支明细"},"mk_mean":{"en-UK":"Expected Death Age","zh-CN":"平均预期寿终年龄"},"mk_med":{"en-UK":"Median Death Age (50%)","zh-CN":"中位寿终年龄 (50%)"},"mk_med_sub":{"en-UK":"50% survive past this age","zh-CN":"半数人会活过此年龄"},"mk_p10":{"en-UK":"10% Survival Age","zh-CN":"10% 存活规划年龄"},"mk_p10_sub":{"en-UK":"Conservative planning anchor","zh-CN":"推荐的保守规划基准年龄"},"mk_p95":{"en-UK":"Survive to Age 95","zh-CN":"活到 95 岁的概率"},"ttl_surv_curve":{"en-UK":"Ex. 2.4: Survival Probability from Start Age","zh-CN":"图 2.4：从起始年龄起的存活概率"},"ttl_pdf_curve":{"en-UK":"Ex. 2.5–2.7: Death Distribution & Conditional Median","zh-CN":"图 2.5–2.7：死亡年龄分布与条件预期寿命"},"leg_death_prob":{"en-UK":"Death Prob (%)","zh-CN":"年死亡概率 (%)"},"leg_cond_med":{"en-UK":"Cond. Median Death Age","zh-CN":"条件中位寿终年龄"},"ttl_mort_tbl":{"en-UK":"Ex. 2.3: Survival Comparison Across Groups & Tables","zh-CN":"图 2.3：各家庭与生命表存活率对比"}};
+    const PAGE_I18N = {"page_title":{"en-UK":"Fixed Returns & Longevity Risk","zh-CN":"固定收益与长寿风险"},"app_title":{"en-UK":"Fixed Returns & Longevity Risk","zh-CN":"固定收益与长寿风险"},"sec_presets":{"en-UK":"Book Exhibit Presets","zh-CN":"全书图表预设"},"pre_4pct_t":{"en-UK":"Ex. 2.8 · 4% Rule Eq.","zh-CN":"图2.8 · 4% 法则等价"},"pre_4pct_m":{"en-UK":"1.33% real, 30 yrs","zh-CN":"1.33% 实际收益, 30年"},"pre_hist_t":{"en-UK":"Ex. 2.1 · Hist 50/50","zh-CN":"图2.1 · 历史 50/50"},"pre_hist_m":{"en-UK":"5.1% real compounded","zh-CN":"5.1% 实际复利收益"},"pre_low_t":{"en-UK":"Ex. 2.1 · Low-Yield 50/50","zh-CN":"图2.1 · 低利率 50/50"},"pre_low_m":{"en-UK":"2.7% real (0.1% TIPS)","zh-CN":"2.7% 实际收益"},"pre_cpl_t":{"en-UK":"Ex. 2.4 · 65 Couple","zh-CN":"图2.4 · 65岁夫妇"},"pre_cpl_m":{"en-UK":"10% surv. horizon","zh-CN":"10% 存活概率年限"},"sec_solver":{"en-UK":"Deterministic Solver","zh-CN":"确定性精算求解器"},"lbl_solve_for":{"en-UK":"Solve for","zh-CN":"求解目标"},"lbl_portfolio":{"en-UK":"Starting portfolio (PV)","zh-CN":"期初本金 (PV)"},"lbl_target_spend":{"en-UK":"Annual real spending (PMT)","zh-CN":"年度实际支出 (PMT)"},"lbl_real_ret":{"en-UK":"Fixed real return (%/yr)","zh-CN":"固定实际收益率 (%/年)"},"lbl_legacy":{"en-UK":"End legacy (% PV)","zh-CN":"期末留存本金比例"},"opt_leg_0":{"en-UK":"0% (Deplete)","zh-CN":"0%（耗尽）"},"opt_leg_50":{"en-UK":"50% Preserve","zh-CN":"50% 实际保值"},"opt_leg_100":{"en-UK":"100% Preserve","zh-CN":"100% 实际保值"},"lbl_timing":{"en-UK":"Withdrawal timing","zh-CN":"提取时点"},"opt_start":{"en-UK":"Start (type=1)","zh-CN":"年初提取 (type=1)"},"opt_end":{"en-UK":"End (type=0)","zh-CN":"年末提取 (type=0)"},"sec_longevity":{"en-UK":"Planning Age & Mortality","zh-CN":"规划年龄与长寿表"},"lbl_cur_age":{"en-UK":"Start age","zh-CN":"退休起始年龄"},"lbl_household":{"en-UK":"Household","zh-CN":"家庭结构"},"hh_male":{"en-UK":"Male","zh-CN":"男性"},"hh_female":{"en-UK":"Female","zh-CN":"女性"},"hh_couple":{"en-UK":"Opposite-Sex Couple","zh-CN":"夫妻（取长寿者）"},"hh_2m":{"en-UK":"Two Males","zh-CN":"两名男性"},"hh_2f":{"en-UK":"Two Females","zh-CN":"两名女性"},"lbl_mort_tbl":{"en-UK":"Mortality table","zh-CN":"生命表"},"tbl_soa17":{"en-UK":"SOA IAM Cohort (2017)","zh-CN":"SOA 年金世代表 (2017)"},"tbl_soa26":{"en-UK":"SOA IAM Cohort (2026)","zh-CN":"SOA 年金世代表 (2026)"},"tbl_ssa":{"en-UK":"SSA Period Table","zh-CN":"SSA 时期生命表"},"lbl_health":{"en-UK":"Health multiplier","zh-CN":"健康死亡率系数"},"hlth_ex":{"en-UK":"Excellent (0.80× qₓ)","zh-CN":"极佳 (0.80× qₓ)"},"hlth_avg":{"en-UK":"Average (1.00× qₓ)","zh-CN":"平均 (1.00× qₓ)"},"hlth_poor":{"en-UK":"Poor / Smoker (1.45× qₓ)","zh-CN":"较差/吸烟 (1.45× qₓ)"},"lbl_auto_hor":{"en-UK":"Set horizon from survival target","zh-CN":"按存活概率自动设规划年限"},"lbl_surv_target":{"en-UK":"Acceptable outliving prob.","zh-CN":"可接受超寿概率"},"lbl_horizon":{"en-UK":"Planning horizon (yrs)","zh-CN":"规划年数（年）"},"sec_waterfall":{"en-UK":"Exhibit 2.1 Return Builder","zh-CN":"图 2.1 收益率拆解器"},"lbl_wf_stock":{"en-UK":"Stock allocation","zh-CN":"股票配置比例"},"lbl_wf_tips":{"en-UK":"Bond real yield (%)","zh-CN":"当前 TIPS 实际利率 (%)"},"lbl_wf_fee":{"en-UK":"Fees + drag (bps)","zh-CN":"费用与损耗 (bps)"},"btn_apply_wf":{"en-UK":"Use net compounded real return","zh-CN":"套用净实际复利收益率"},"tab_solver":{"en-UK":"PMT / NPER / RATE & Waterfall","zh-CN":"PMT/NPER/RATE 求解与拆解"},"tab_mortality":{"en-UK":"Longevity & Survival Curves","zh-CN":"长寿风险与生存概率曲线"},"tab_matrix":{"en-UK":"Horizon × Return Matrix","zh-CN":"年限 × 收益率支出矩阵"},"ttl_bal_path":{"en-UK":"Real Portfolio Balance & Current WR%","zh-CN":"实际资产余额与当年提取率"},"leg_real_bal":{"en-UK":"Real Wealth","zh-CN":"实际余额"},"leg_cur_wr":{"en-UK":"Current WR %","zh-CN":"当前提取率 %"},"ttl_wf_chart":{"en-UK":"Exhibit 2.1: Return Assumption Waterfall","zh-CN":"图 2.1：组合收益率假设瀑布图"},"leg_hist_ret":{"en-UK":"Historical (1926–2016)","zh-CN":"历史均值 (1926–2016)"},"leg_adj_ret":{"en-UK":"Yield & Fee Adjusted","zh-CN":"低利率与扣费调整后"},"ttl_det_ledger":{"en-UK":"Deterministic Year-by-Year Schedule","zh-CN":"逐年确定性收支明细"},"mk_mean":{"en-UK":"Expected Death Age","zh-CN":"平均预期寿终年龄"},"mk_med":{"en-UK":"Median Death Age (50%)","zh-CN":"中位寿终年龄 (50%)"},"mk_med_sub":{"en-UK":"50% survive past this age","zh-CN":"半数人会活过此年龄"},"mk_p10":{"en-UK":"10% Survival Age","zh-CN":"10% 存活规划年龄"},"mk_p10_sub":{"en-UK":"Conservative planning anchor","zh-CN":"推荐的保守规划基准年龄"},"mk_p95":{"en-UK":"Survive to Age 95","zh-CN":"活到 95 岁的概率"},"ttl_surv_curve":{"en-UK":"Ex. 2.4: Survival Probability from Start Age","zh-CN":"图 2.4：从起始年龄起的存活概率"},"ttl_pdf_curve":{"en-UK":"Ex. 2.5–2.7: Death Distribution & Conditional Median","zh-CN":"图 2.5–2.7：死亡年龄分布与条件预期寿命"},"leg_death_prob":{"en-UK":"Death Prob (%)","zh-CN":"年死亡概率 (%)"},"leg_cond_med":{"en-UK":"Cond. Median Death Age","zh-CN":"条件中位寿终年龄"},"leg_net_real":{"en-UK":"Net Real","zh-CN":"净实际复利"},"ttl_mort_tbl":{"en-UK":"Ex. 2.3: Survival Comparison Across Groups & Tables","zh-CN":"图 2.3：各家庭与生命表存活率对比"},"aria_info_solver":{"en-UK":"PMT / NPER / RATE formula help","zh-CN":"PMT/NPER/RATE 公式说明"},"info_ch2_solver":{"en-UK":"PMT solves annual real spending for a fixed horizon; NPER solves years until depletion; RATE solves the required constant real return.","zh-CN":"PMT 模式固定年限求解可持续实际支出；NPER 模式固定支出求解资金耗尽年限；RATE 模式求解满足目标所需的固定实际收益率。"},"aria_bal_chart":{"en-UK":"Chart of real portfolio balance and current withdrawal rate over time","zh-CN":"实际资产余额与当年提取率随时间变化图"},"aria_wf_chart":{"en-UK":"Exhibit 2.1 return assumption waterfall bar chart","zh-CN":"图 2.1 收益率假设瀑布图"},"aria_surv_chart":{"en-UK":"Survival probability curves from retirement start age","zh-CN":"从退休起始年龄起的存活概率曲线"},"aria_pdf_chart":{"en-UK":"Annual death age distribution bar chart","zh-CN":"年度死亡年龄概率分布柱状图"}};
 
     function detectInitialLang() {
       try {
@@ -1183,6 +1288,12 @@
           const txt = currentLang === "zh-CN" ? opt.dataset.zh : opt.dataset.en;
           if (txt) opt.textContent = txt;
         });
+      }
+      const mobBtn = document.getElementById("btnMobileParamsToggle");
+      const sb = document.querySelector(".sidebar");
+      if (mobBtn && sb) {
+        const isOpen = sb.classList.contains("is-mobile-open");
+        mobBtn.textContent = isOpen ? t("btn_params_hide") : t("btn_params_show");
       }
       syncThemeBtn();
     }
@@ -1322,6 +1433,81 @@
       });
     }
 
+    let _toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("siteToast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("is-shown");
+      if (_toastTimer) clearTimeout(_toastTimer);
+      _toastTimer = setTimeout(() => { el.classList.remove("is-shown"); }, 2200);
+    }
+
+    function drawSafeXLabels(ctx, pts, y, minGapPx = 44) {
+      if (!pts || !pts.length) return;
+      const n = pts.length;
+      const last = pts[n - 1];
+      ctx.fillStyle = getThemeColors().muted;
+      ctx.font = CANVAS_FONT;
+      ctx.textAlign = "center";
+      let lastDrawnX = -Infinity;
+      for (let i = 0; i < n; i++) {
+        const pt = pts[i];
+        const isFirst = i === 0;
+        const isLast = i === n - 1;
+        if (isFirst) {
+          ctx.fillText(String(pt.label), pt.x, y);
+          lastDrawnX = pt.x;
+        } else if (isLast) {
+          if (pt.x - lastDrawnX >= Math.min(minGapPx, 28)) {
+            ctx.fillText(String(pt.label), pt.x, y);
+          }
+        } else if (pt.x - lastDrawnX >= minGapPx && last.x - pt.x >= minGapPx) {
+          ctx.fillText(String(pt.label), pt.x, y);
+          lastDrawnX = pt.x;
+        }
+      }
+    }
+
+    function initLabPersistence(storageKey, fieldIds) {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (saved && typeof saved === "object") {
+            fieldIds.forEach(id => {
+              const el = document.getElementById(id);
+              if (!el || saved[id] === undefined || saved[id] === null) return;
+              if (el.type === "checkbox") el.checked = Boolean(saved[id]);
+              else el.value = String(saved[id]);
+            });
+          }
+        }
+      } catch (_) {}
+      const persist = () => {
+        try {
+          const out = {};
+          fieldIds.forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            out[id] = el.type === "checkbox" ? Boolean(el.checked) : el.value;
+          });
+          localStorage.setItem(storageKey, JSON.stringify(out));
+        } catch (_) {}
+      };
+      fieldIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener("change", persist);
+        el.addEventListener("input", persist);
+      });
+      return persist;
+    }
+
+    function clearLabPersistence(storageKey) {
+      try { localStorage.removeItem(storageKey); } catch (_) {}
+    }
+
     function downloadCsv(filename, headers, rows) {
       const esc = v => {
         const s = v === null || v === undefined ? "" : String(v);
@@ -1334,9 +1520,106 @@
       const a = document.createElement("a");
       a.href = url; a.download = filename; a.click();
       URL.revokeObjectURL(url);
+      showToast(t("toast_csv"));
+    }
+
+    function initAccessibleTabs() {
+      document.querySelectorAll(".tab-strip").forEach(strip => {
+        if (!strip.getAttribute("role")) strip.setAttribute("role", "tablist");
+        const tabs = Array.from(strip.querySelectorAll(".tab-btn"));
+        const shell = strip.closest(".results-shell");
+        const panes = shell ? Array.from(shell.querySelectorAll(".results-body > .tab-pane")) : [];
+        const sync = () => {
+          tabs.forEach((b, idx) => {
+            if (!b.id) b.id = "tabBtn_" + idx;
+            b.setAttribute("role", "tab");
+            const active = b.classList.contains("active") || b.getAttribute("aria-selected") === "true";
+            b.setAttribute("aria-selected", active ? "true" : "false");
+            b.setAttribute("tabindex", active ? "0" : "-1");
+            if (panes[idx]) {
+              panes[idx].setAttribute("role", "tabpanel");
+              panes[idx].setAttribute("aria-labelledby", b.id);
+            }
+          });
+        };
+        sync();
+        tabs.forEach((btn, idx) => {
+          btn.addEventListener("click", () => {
+            queueMicrotask(() => {
+              sync();
+              if (typeof btn.scrollIntoView === "function") {
+                btn.scrollIntoView({ block: "nearest", inline: "nearest" });
+              }
+            });
+          });
+          btn.addEventListener("keydown", e => {
+            let next = null;
+            if (e.key === "ArrowRight") next = (idx + 1) % tabs.length;
+            else if (e.key === "ArrowLeft") next = (idx - 1 + tabs.length) % tabs.length;
+            else if (e.key === "Home") next = 0;
+            else if (e.key === "End") next = tabs.length - 1;
+            if (next !== null) {
+              e.preventDefault();
+              tabs[next].focus();
+              tabs[next].click();
+            }
+          });
+        });
+        if (!(typeof CSS !== "undefined" && CSS.supports && CSS.supports("animation-timeline", "scroll()")) && typeof IntersectionObserver !== "undefined" && tabs.length >= 2) {
+          const first = tabs[0], last = tabs[tabs.length - 1];
+          const obs = new IntersectionObserver(entries => {
+            entries.forEach(en => {
+              if (en.target === first) strip.classList.toggle("more-start", en.intersectionRatio < 1);
+              if (en.target === last) strip.classList.toggle("more-end", en.intersectionRatio < 1);
+            });
+          }, { root: strip, threshold: 1, rootMargin: "1px" });
+          obs.observe(first);
+          obs.observe(last);
+        }
+      });
+    }
+
+    function initMobileSidebar() {
+      if (!document.body.classList.contains("app-shell")) return;
+      const layout = document.querySelector("main.layout");
+      const sb = layout ? layout.querySelector(".sidebar") : null;
+      if (!layout || !sb || document.getElementById("mobileParamBar")) return;
+      if (!sb.id) sb.id = "labSidebar";
+      const bar = document.createElement("div");
+      bar.className = "mobile-param-bar";
+      bar.id = "mobileParamBar";
+      const lbl = document.createElement("span");
+      lbl.className = "mobile-param-title";
+      lbl.setAttribute("data-i18n", "lbl_params_bar");
+      lbl.textContent = t("lbl_params_bar");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn";
+      btn.id = "btnMobileParamsToggle";
+      btn.setAttribute("aria-expanded", "false");
+      btn.setAttribute("aria-controls", sb.id);
+      btn.textContent = t("btn_params_show");
+      btn.addEventListener("click", () => {
+        const nextOpen = !sb.classList.contains("is-mobile-open");
+        sb.classList.toggle("is-mobile-open", nextOpen);
+        btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+        btn.textContent = nextOpen ? t("btn_params_hide") : t("btn_params_show");
+      });
+      bar.appendChild(lbl);
+      bar.appendChild(btn);
+      layout.parentNode.insertBefore(bar, layout);
     }
 
     function initSharedControls() {
+      initAccessibleTabs();
+      initMobileSidebar();
+      document.querySelectorAll(".table-container").forEach(tc => {
+        if (!tc.hasAttribute("tabindex")) tc.setAttribute("tabindex", "0");
+        if (!tc.getAttribute("role")) tc.setAttribute("role", "region");
+        if (!tc.getAttribute("aria-label") && !tc.getAttribute("aria-labelledby")) {
+          tc.setAttribute("aria-label", t("aria_table_region"));
+        }
+      });
       const langSwitch = document.getElementById("langSwitch");
       if (langSwitch) {
         langSwitch.querySelectorAll("button[data-lang]").forEach(btn => {
@@ -1919,7 +2202,11 @@
       tab: "solver",
       activePreset: "four_pct",
       lastSchedule: [],
-      lastMortGroup: null
+      lastMortGroup: null,
+      balPts: null,
+      wfBars: null,
+      survPts: null,
+      pdfPts: null
     };
 
     function getConfig() {
@@ -2083,7 +2370,6 @@
 
       renderMatrix(cfg, simR);
       redrawCharts(cfg, wf, rows);
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ solverMode: state.solverMode, tab: state.tab, pv: cfg.pv, realRet: cfg.realRet * 100, horizon: cfg.horizon, legPct: cfg.legPct * 100, timing: cfg.timing, startAge: cfg.startAge, household: cfg.household, table: cfg.table })); } catch (_) {}
     }
 
     function renderMatrix(cfg, simR) {
@@ -2120,8 +2406,9 @@
       if (!sc || !rows.length) return;
       const { ctx, w, h } = sc;
       const C = getThemeColors();
+      const isZh = currentLang === "zh-CN";
       ctx.clearRect(0, 0, w, h);
-      const pad = { l: 64, r: 44, t: 18, b: 28 }, cw = w - pad.l - pad.r, ch = h - pad.t - pad.b;
+      const pad = { l: 64, r: 58, t: 20, b: 28 }, cw = w - pad.l - pad.r, ch = h - pad.t - pad.b;
       const bals = [cfg.pv, ...rows.map(r => r.endBal)];
       const maxB = Math.max(cfg.pv * 1.1, ...bals) * 1.05;
       const yTicks = computeNiceLinearTicks(0, maxB, 4);
@@ -2138,6 +2425,11 @@
       });
       ctx.fillStyle = C.danger; ctx.textAlign = "left";
       [0, 10, 20].forEach(v => ctx.fillText(v + "%", w - pad.r + 6, mapYWr(v) + 4));
+      const hasCap = rows.some(r => r.curWr > 25);
+      if (hasCap) {
+        ctx.font = CANVAS_LABEL_FONT;
+        ctx.fillText(isZh ? "25% 封顶" : "25% cap", w - pad.r + 4, mapYWr(25) + 4);
+      }
 
       // Balance curve
       ctx.beginPath(); ctx.strokeStyle = C.port; ctx.lineWidth = 2.4;
@@ -2149,8 +2441,9 @@
       rows.forEach((r, i) => { const x = mapX(i + 1), y = mapYWr(r.curWr); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
       ctx.stroke(); ctx.setLineDash([]);
 
-      ctx.fillStyle = C.muted; ctx.textAlign = "center";
-      [0, Math.round(rows.length / 2), rows.length].forEach(i => ctx.fillText("Yr " + i, mapX(i), h - 8));
+      ctx.fillStyle = C.muted; ctx.textAlign = "center"; ctx.font = CANVAS_FONT;
+      drawSafeXLabels(ctx, [0, Math.round(rows.length / 2), rows.length].map(i => ({ label: (isZh ? "第" + i + "年" : "Yr " + i), x: mapX(i) })), h - 8, 44);
+      state.balPts = { padL: pad.l, cw, rows };
     }
 
     function drawWaterfallChart(wf) {
@@ -2179,6 +2472,7 @@
         ctx.fillText(v.toFixed(1) + "%", pad.l - 5, y + 4);
       });
       const bw = Math.min(44, (cw / items.length) * 0.56);
+      const hitBars = [];
       items.forEach(([lbl, val, col], i) => {
         const cx = pad.l + ((i + 0.5) / items.length) * cw;
         const y = mapY(val), y0 = mapY(0);
@@ -2188,7 +2482,9 @@
         ctx.fillText(val.toFixed(2) + "%", cx, y - 5);
         ctx.fillStyle = C.muted;
         ctx.fillText(lbl, cx, h - 9);
+        hitBars.push({ lbl, val, cx });
       });
+      state.wfBars = hitBars;
     }
 
     function drawSurvivalChart(mg) {
@@ -2217,6 +2513,7 @@
       plot(mg.cM, C.accent); plot(mg.cF, C.inflation); plot(mg.cC, C.success); plot(mg.cSSA, C.muted, [4, 3]);
       ctx.fillStyle = C.muted; ctx.textAlign = "center";
       for (let a = Math.ceil(a0 / 5) * 5; a <= maxAge; a += 10) ctx.fillText(String(a), mapX(a), h - 8);
+      state.survPts = { padL: pad.l, cw, a0, maxAge, mg };
     }
 
     function drawPdfChart(curve) {
@@ -2245,6 +2542,7 @@
       ctx.globalAlpha = 1.0;
       ctx.fillStyle = C.muted; ctx.textAlign = "center";
       pts.forEach((pt, i) => { if (pt.age % 10 === 0) ctx.fillText(String(pt.age), mapX(i), h - 8); });
+      state.pdfPts = { padL: pad.l, cw, pts, curve };
     }
 
     function applyPreset(name) {
@@ -2305,7 +2603,18 @@
       document.getElementById("realReturnInput").value = wf.netGeom.toFixed(2);
       updateAll();
     });
-    document.getElementById("btnReset").addEventListener("click", () => applyPreset("four_pct"));
+    document.getElementById("btnReset").addEventListener("click", () => {
+      clearLabPersistence(STORAGE_KEY);
+      document.getElementById("initPortfolio").value = "1,000,000";
+      document.getElementById("startAge").value = "65";
+      document.getElementById("householdType").value = "couple";
+      document.getElementById("mortTable").value = "soa_2017";
+      document.getElementById("healthClass").value = "1.00";
+      state.solverMode = "pmt";
+      document.querySelectorAll("#solverModeCtl button").forEach(x => setBtnActive(x, x.dataset.v === "pmt"));
+      applyPreset("four_pct");
+      showToast(t("toast_reset"));
+    });
     document.getElementById("btnExportCsv").addEventListener("click", () => {
       downloadCsv("pfau_ch2_schedule.csv", ["Year", "Age", "Start_Real_Bal", "Real_Spend", "Current_WR_pct", "End_Real_Bal", "Survival_Pct"],
         state.lastSchedule.map(r => [r.t, r.age, r.startBal.toFixed(2), r.pmt.toFixed(2), r.curWr.toFixed(2), r.endBal.toFixed(2), (r.survP * 100).toFixed(2)]));
@@ -2315,9 +2624,56 @@
       el.addEventListener("input", updateAll);
       el.addEventListener("change", updateAll);
     });
+    attachCanvasHover(document.getElementById("balCanvas"), document.getElementById("balTip"), (e, canvas, tip) => {
+      if (!e || !state.balPts) return;
+      const { padL, cw, rows } = state.balPts;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw)));
+      const idx = Math.min(rows.length - 1, Math.max(0, Math.round(ratio * rows.length) - 1));
+      const r = rows[idx];
+      const isZh = currentLang === "zh-CN";
+      tip.innerHTML = `<strong>${isZh ? "第 " + r.t + " 年 · " + r.age + " 岁" : "Year " + r.t + " · Age " + r.age}</strong>` +
+        `<div class="tip-row"><span>${t("leg_real_bal")}</span><span>${fmtExactMoney(r.endBal)}</span></div>` +
+        `<div class="tip-row"><span>${isZh ? "当年实际支出" : "Real Spend"}</span><span>${fmtExactMoney(r.pmt)}</span></div>` +
+        `<div class="tip-row"><span>${t("leg_cur_wr")}</span><span>${r.curWr.toFixed(2)}%</span></div>` +
+        `<div class="tip-row"><span>${isZh ? "存活概率" : "Survival"}</span><span>${(r.survP * 100).toFixed(1)}%</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("wfCanvas"), document.getElementById("wfTip"), (e, canvas, tip) => {
+      if (!e || !state.wfBars || !state.wfBars.length) return;
+      const mx = e.clientX - canvas.getBoundingClientRect().left;
+      const bar = state.wfBars.reduce((a, b) => Math.abs(b.cx - mx) < Math.abs(a.cx - mx) ? b : a, state.wfBars[0]);
+      tip.innerHTML = `<strong>${bar.lbl}</strong><div class="tip-row"><span>${currentLang === "zh-CN" ? "实际年化收益" : "Real Return"}</span><span>${bar.val.toFixed(2)}%</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("survCanvas"), document.getElementById("survTip"), (e, canvas, tip) => {
+      if (!e || !state.survPts) return;
+      const { padL, cw, a0, maxAge, mg } = state.survPts;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw)));
+      const age = Math.min(maxAge, Math.max(a0, Math.round(a0 + ratio * (maxAge - a0))));
+      const idx = age - a0;
+      const isZh = currentLang === "zh-CN";
+      tip.innerHTML = `<strong>${isZh ? age + " 岁" : "Age " + age}</strong>` +
+        `<div class="tip-row"><span>${t("hh_male")}</span><span>${((mg.cM.surv[idx]?.p ?? 0) * 100).toFixed(1)}%</span></div>` +
+        `<div class="tip-row"><span>${t("hh_female")}</span><span>${((mg.cF.surv[idx]?.p ?? 0) * 100).toFixed(1)}%</span></div>` +
+        `<div class="tip-row"><span>${t("hh_couple")}</span><span>${((mg.cC.surv[idx]?.p ?? 0) * 100).toFixed(1)}%</span></div>` +
+        `<div class="tip-row"><span>SSA</span><span>${((mg.cSSA.surv[idx]?.p ?? 0) * 100).toFixed(1)}%</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("pdfCanvas"), document.getElementById("pdfTip"), (e, canvas, tip) => {
+      if (!e || !state.pdfPts) return;
+      const { padL, cw, pts, curve } = state.pdfPts;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw)));
+      const pt = pts[Math.min(pts.length - 1, Math.max(0, Math.round(ratio * (pts.length - 1))))];
+      const isZh = currentLang === "zh-CN";
+      tip.innerHTML = `<strong>${isZh ? pt.age + " 岁" : "Age " + pt.age}</strong>` +
+        `<div class="tip-row"><span>${t("leg_death_prob")}</span><span>${(pt.prob * 100).toFixed(2)}%</span></div>` +
+        `<div class="tip-row"><span>${t("leg_cond_med")}</span><span>${curve.p50Age.toFixed(1)}</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
     window.addEventListener("resize", () => requestAnimationFrame(updateAll));
 
     initSharedControls();
+    initLabPersistence(STORAGE_KEY, ["initPortfolio", "targetSpend", "realReturnInput", "legacyPct", "withdrawTiming", "startAge", "householdType", "mortTable", "healthClass", "autoHorizonSwitch", "survTargetPct", "planHorizon", "wfStockPct", "wfTipsShift", "wfFeeBps"]);
     applyStaticI18n();
     updateAll();
 

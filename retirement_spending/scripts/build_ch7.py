@@ -39,7 +39,10 @@ def build_ch7():
       </div>
 
       <div class="side-section">
-        <div class="sec-head-static"><h2 class="sec-title" data-i18n="sec_ladder">Bond Ladder Inputs (Ex. 7.11–7.12)</h2></div>
+        <div class="sec-head-static">
+          <h2 class="sec-title" data-i18n="sec_ladder">Bond Ladder Inputs (Ex. 7.11–7.12)</h2>
+          <button type="button" class="info-btn" data-info-key="info_ch7_ladder" aria-expanded="false" aria-label="TIPS gap reserve and ladder guide" data-i18n-aria-label="aria_info_ladder">?</button>
+        </div>
         <div class="control-group">
           <label for="curveSel"><span data-i18n="lbl_curve">Treasury / TIPS Yield Curve</span></label>
           <select id="curveSel"></select>
@@ -66,8 +69,14 @@ def build_ch7():
         </div>
       </div>
 
-      <div class="side-section">
-        <div class="sec-head-static"><h2 class="sec-title" data-i18n="sec_bond">Single Bond Duration (Ex. 7.1–7.9)</h2></div>
+      <details class="side-section" id="detailsCh7Bond">
+        <summary>
+          <div class="sec-text">
+            <span class="sec-title" data-i18n="sec_bond">Single Bond Duration (Ex. 7.1–7.9)</span>
+            <span class="sec-summary" id="ch7BondSummary">30Y · 2.0% coup · 2.0% YTM · ±1.0%</span>
+          </div>
+          <span class="chev">&#9656;</span>
+        </summary>
         <div class="control-group row-2">
           <div>
             <label for="bMat"><span data-i18n="lbl_bmat">Maturity T (yrs)</span></label>
@@ -88,10 +97,16 @@ def build_ch7():
             <input type="number" id="bShock" value="1.0" min="-4" max="5" step="0.25" />
           </div>
         </div>
-      </div>
+      </details>
 
-      <div class="side-section">
-        <div class="sec-head-static"><h2 class="sec-title" data-i18n="sec_bkt">Time-Segmentation MC (Ex. 7.14+)</h2></div>
+      <details class="side-section" id="detailsCh7Bkt">
+        <summary>
+          <div class="sec-text">
+            <span class="sec-title" data-i18n="sec_bkt">Time-Segmentation MC (Ex. 7.14+)</span>
+            <span class="sec-summary" id="ch7BktSummary">10Y ladder · 40Y plan · 1,000 runs</span>
+          </div>
+          <span class="chev">&#9656;</span>
+        </summary>
         <div class="control-group row-2">
           <div>
             <label for="bktYrs"><span data-i18n="lbl_bktyrs">Ladder Length H (yrs)</span></label>
@@ -109,7 +124,7 @@ def build_ch7():
             <button type="button" class="btn-m" data-val="2500">2,500</button>
           </div>
         </div>
-      </div>
+      </details>
     </aside>
 
     <section class="workspace" aria-label="Simulation outputs" data-i18n-aria-label="aria_workspace">
@@ -127,7 +142,7 @@ def build_ch7():
             <div class="kpis kpis-4 kpis-flush-top">
               <div class="kpi"><div class="kpi-label" data-i18n="kl_strips">STRIPS Ladder Cost</div><div class="kpi-val" id="klStrips">—</div><div class="kpi-sub" id="klStripsSub">—</div></div>
               <div class="kpi"><div class="kpi-label" data-i18n="kl_tips">TIPS Ladder Cost</div><div class="kpi-val" id="klTips">—</div><div class="kpi-sub" id="klTipsSub">—</div></div>
-              <div class="kpi"><div class="kpi-label" data-i18n="kl_aff">Years Affordable on Budget</div><div class="kpi-val pos" id="klAff">—</div><div class="kpi-sub" id="klAffSub">—</div></div>
+              <div class="kpi"><div class="kpi-label" data-i18n="kl_aff">Years Affordable on Budget</div><div class="kpi-val" id="klAff">—</div><div class="kpi-sub" id="klAffSub">—</div></div>
               <div class="kpi"><div class="kpi-label" data-i18n="kl_bei">Ladder Breakeven Inflation</div><div class="kpi-val" id="klBei">—</div><div class="kpi-sub" id="klBeiSub">—</div></div>
             </div>
 
@@ -139,14 +154,14 @@ def build_ch7():
                   <div class="legend-item"><span class="swatch" style="background:var(--port);"></span><span data-i18n="leg_tips">TIPS Rung Cost (incl. Gap Reserves)</span></div>
                 </div>
               </div>
-              <div class="chart-wrap"><canvas id="ladCanvas" height="245"></canvas><div class="tooltip" id="ladTip"></div></div>
+              <div class="chart-wrap"><canvas id="ladCanvas" height="245" role="img" aria-label="Annual STRIPS and TIPS bond ladder purchase cost" data-i18n-aria-label="aria_lad_chart"></canvas><div class="tooltip" id="ladTip"></div></div>
             </div>
 
             <div class="panel-block">
               <div class="card-title">
-                <h3 class="sec-title" data-i18n="ttl_lad_tbl">Rung-by-Rung Ladder Schedule (Gap Years Reserve Un-Discounted Cash in Preceding Maturity)</h3>
+                <h2 class="sec-title" data-i18n="ttl_lad_tbl">Rung-by-Rung Ladder Schedule (Gap Years Reserve Un-Discounted Cash in Preceding Maturity)</h2>
               </div>
-              <div class="table-container" style="max-height:330px;"><table><thead id="ladHead"></thead><tbody id="ladBody"></tbody></table></div>
+              <div class="table-container" tabindex="0" role="region" data-i18n-aria-label="aria_table_region" style="max-height:330px;"><table><thead id="ladHead"></thead><tbody id="ladBody"></tbody></table></div>
             </div>
           </div>
 
@@ -160,18 +175,29 @@ def build_ch7():
 
             <div class="split-grid">
               <div class="grid-cell">
-                <div class="legend"><strong data-i18n="ttl_ex72">Ex. 7.2: Exact Price vs. Linear Duration vs. Convexity Curve</strong></div>
-                <div class="chart-wrap"><canvas id="durCurveCanvas" height="255"></canvas><div class="tooltip" id="durCurveTip"></div></div>
+                <div class="legend">
+                  <strong data-i18n="ttl_ex72">Ex. 7.2: Exact Price vs. Linear Duration vs. Convexity Curve</strong>
+                  <div class="legend-items">
+                    <div class="legend-item"><span class="swatch" style="background:var(--port);"></span><span data-i18n="leg_exact_px">Exact Price</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--muted);"></span><span data-i18n="leg_lin_dur">Linear Duration</span></div>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="durCurveCanvas" height="255" role="img" aria-label="Exact bond price vs linear duration approximation across yield shocks" data-i18n-aria-label="aria_dur_chart"></canvas><div class="tooltip" id="durCurveTip"></div></div>
               </div>
               <div class="grid-cell">
-                <div class="legend"><strong data-i18n="ttl_ex79">Ex. 7.9: Individual Bond Pull-to-Par vs. Perpetual Bond Fund ($1k @ +Δy)</strong></div>
-                <div class="chart-wrap"><canvas id="ptpCanvas" height="255"></canvas><div class="tooltip" id="ptpTip"></div></div>
+                <div class="legend">
+                  <strong data-i18n="ttl_ex79">Ex. 7.9: Individual Bond Pull-to-Par vs. Perpetual Bond Fund ($1k @ +Δy)</strong>
+                  <div class="legend-items">
+                    <div class="legend-item"><span class="swatch" style="background:var(--port);"></span><span data-i18n="leg_indiv_ptp">Held Individual Bond</span></div>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="ptpCanvas" height="255" role="img" aria-label="Individual bond pull-to-par price path after yield shock" data-i18n-aria-label="aria_ptp_chart"></canvas><div class="tooltip" id="ptpTip"></div></div>
               </div>
             </div>
 
             <div class="panel-block">
-              <div class="card-title"><h3 class="sec-title" data-i18n="ttl_dur_mat">Interest-Rate Sensitivity Matrix (Maturity × Yield Shock, 2% Coupon)</h3></div>
-              <div class="table-container" style="max-height:none;"><table><thead id="durHead"></thead><tbody id="durBody"></tbody></table></div>
+              <div class="card-title"><h2 class="sec-title" data-i18n="ttl_dur_mat">Interest-Rate Sensitivity Matrix (Maturity × Yield Shock, 2% Coupon)</h2></div>
+              <div class="table-container" tabindex="0" role="region" data-i18n-aria-label="aria_table_region" style="max-height:none;"><table><thead id="durHead"></thead><tbody id="durBody"></tbody></table></div>
             </div>
           </div>
 
@@ -192,16 +218,23 @@ def build_ch7():
                     <div class="legend-item"><span class="swatch" style="background:var(--bond);"></span><span data-i18n="leg_bd">10Y Treasuries (Real)</span></div>
                   </div>
                 </div>
-                <div class="chart-wrap"><canvas id="crossCanvas" height="245"></canvas><div class="tooltip" id="crossTip"></div></div>
+                <div class="chart-wrap"><canvas id="crossCanvas" height="245" role="img" aria-label="Historical worst-case annualized returns for stocks vs bonds across holding periods" data-i18n-aria-label="aria_cross_chart"></canvas><div class="tooltip" id="crossTip"></div></div>
               </div>
               <div class="grid-cell">
-                <div class="legend"><strong data-i18n="ttl_bkt_bar">Ex. 7.14–7.21: Success Rate (%) Across 7 Bucket &amp; Total Return Rules</strong></div>
-                <div class="chart-wrap"><canvas id="bktBarCanvas" height="245"></canvas><div class="tooltip" id="bktBarTip"></div></div>
+                <div class="legend">
+                  <strong data-i18n="ttl_bkt_bar">Ex. 7.14–7.21: Success Rate (%) Across 7 Bucket &amp; Total Return Rules</strong>
+                  <div class="legend-items">
+                    <div class="legend-item"><span class="swatch" style="background:var(--port);height:8px;"></span><span>#1–3 Buckets</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--muted);height:8px;"></span><span>#4 Fixed TR</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--accent);height:8px;"></span><span>#5–7 Matched TR</span></div>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="bktBarCanvas" height="245" role="img" aria-label="Monte Carlo success rates across 7 bucket and total return rules" data-i18n-aria-label="aria_bktbar_chart"></canvas><div class="tooltip" id="bktBarTip"></div></div>
               </div>
             </div>
 
             <div class="panel-block">
-              <div class="card-title"><h3 class="sec-title" data-i18n="ttl_bkt_tbl">Ex. 7.14–7.21: 7-Strategy Monte Carlo Comparison ($1M Start, $40k + 2%/yr Spend)</h3></div>
+              <div class="card-title"><h2 class="sec-title" data-i18n="ttl_bkt_tbl">Ex. 7.14–7.21: 7-Strategy Monte Carlo Comparison ($1M Start, $40k + 2%/yr Spend)</h2></div>
               <div class="table-container" style="max-height:none;"><table><thead id="bktHead"></thead><tbody id="bktBody"></tbody></table></div>
             </div>
           </div>
@@ -212,8 +245,21 @@ def build_ch7():
 """
 
     page_i18n = {
-        "page_title": {"en-UK": "Bond Ladders & Time Segmentation · Ch. 7", "zh-CN": "债券阶梯与时间分段蓄水池 · 第7章"},
-        "app_title": {"en-UK": "Ch. 7 · Bond Ladders, Duration & Time Segmentation", "zh-CN": "第7章 · STRIPS/TIPS 阶梯、久期与时间分段"},
+        "page_title": {"en-UK": "Bond Ladders & Time Segmentation", "zh-CN": "债券阶梯与时间分段蓄水池"},
+        "app_title": {"en-UK": "Bond Ladders, Duration & Time Segmentation", "zh-CN": "STRIPS/TIPS 阶梯、久期与时间分段"},
+        "aria_info_ladder": {"en-UK": "TIPS gap reserve guide", "zh-CN": "TIPS 缺口年份预留说明"},
+        "info_ch7_ladder": {
+            "en-UK": "Where no TIPS matures in a future calendar year (such as 2032–2039 in 2017 quotes), backward induction reserves un-discounted cash in the nearest preceding available maturity, creating the visible spike.",
+            "zh-CN": "当未来某些年份缺少当年到期的 TIPS（如 2017 年报价下的 2032–2039 年缺口），逆向归纳会在前一个可买到期年份一次性预留不折现本金，从而形成成本柱状跃升。"
+        },
+        "leg_exact_px": {"en-UK": "Exact Price", "zh-CN": "精确价格"},
+        "leg_lin_dur": {"en-UK": "Linear Duration", "zh-CN": "线性久期近似"},
+        "leg_indiv_ptp": {"en-UK": "Individual Bond", "zh-CN": "持有单券回归面值"},
+        "aria_lad_chart": {"en-UK": "Annual STRIPS and TIPS bond ladder cost bar chart", "zh-CN": "年度 STRIPS 与 TIPS 阶梯购买成本柱状图"},
+        "aria_dur_chart": {"en-UK": "Exact bond price vs linear duration curve", "zh-CN": "债券精确价格与线性久期对比图"},
+        "aria_ptp_chart": {"en-UK": "Individual bond pull-to-par price trajectory", "zh-CN": "单只债券到期回归面值路径图"},
+        "aria_cross_chart": {"en-UK": "Worst-case annualized returns for stocks vs bonds across holding periods", "zh-CN": "不同持有期股票与国债最差实际年化回报对比图"},
+        "aria_bktbar_chart": {"en-UK": "Monte Carlo success rates across 7 bucket and total return rules", "zh-CN": "七种时间分段与总回报法则成功率柱状图"},
         "sec_presets": {"en-UK": "Book Exhibit Presets", "zh-CN": "全书图表预设"},
         "pre_w17_t": {"en-UK": "Ex. 7.11–7.12 · 2017 WSJ", "zh-CN": "图 7.11–7.12 · 2017 WSJ"},
         "pre_w17_m": {"en-UK": "$1.04M STRIPS / $1.07M TIPS", "zh-CN": "$1.04M STRIPS / $1.07M TIPS"},
@@ -276,7 +322,7 @@ def build_ch7():
     )
 
     page_js = r"""
-    const state = { tab: "ladder", mcPaths: 1000, ladRows: [], lastExport: [], crossRows: [], bktSummary: [] };
+    const state = { tab: "ladder", mcPaths: 1000, ladRows: [], lastExport: [], crossRows: [], bktSummary: [], durData: null, ptpData: null };
     const ch3aCal = calibrateCh3AEngine(SHILLER);
 
     // Populate curve selector
@@ -618,8 +664,12 @@ def build_ch7():
       document.getElementById("klStripsSub").textContent = `IRR ${lad.stripsIrr.toFixed(2)}% · ${((spend1 / Math.max(1, lad.stripsTotal)) * 100).toFixed(2)}% ${isZh ? "初始提取率" : "payout"}`;
       document.getElementById("klTips").textContent = fmtExactMoney(lad.tipsTotal);
       document.getElementById("klTipsSub").textContent = `Real IRR ${lad.tipsIrr.toFixed(2)}% · Yr-1 Cash ${fmtExactMoney(lad.yr1TipsCash)}`;
-      document.getElementById("klAff").textContent = `${lad.affS} / ${lad.affT} ${isZh ? "年" : "yrs"}`;
-      document.getElementById("klAffSub").textContent = isZh ? `STRIPS vs TIPS (${fmtCompactMoney(budget)})` : `STRIPS vs TIPS on ${fmtCompactMoney(budget)}`;
+      const affEl = document.getElementById("klAff");
+      affEl.textContent = `${lad.affS} / ${horizon} ${isZh ? "年" : "yrs"}`;
+      affEl.className = "kpi-val " + (Math.min(lad.affS, lad.affT) >= horizon ? "pos" : "exp-col");
+      document.getElementById("klAffSub").textContent = isZh
+        ? `STRIPS ${lad.affS}年 · TIPS ${lad.affT}年 (${fmtCompactMoney(budget)})`
+        : `STRIPS ${lad.affS}y · TIPS ${lad.affT}y on ${fmtCompactMoney(budget)}`;
       document.getElementById("klBei").textContent = lad.beInf.toFixed(2) + "%";
       document.getElementById("klBeiSub").textContent = isZh ? `高出 TIPS ${fmtExactMoney(Math.abs(lad.tipsTotal - lad.stripsTotal))}` : `Spread ${lad.tipsTotal >= lad.stripsTotal ? "+" : ""}${fmtExactMoney(lad.tipsTotal - lad.stripsTotal)}`;
 
@@ -633,7 +683,7 @@ def build_ch7():
         : `<tr><th>Year</th><th>STRIPS Target</th><th>STRIPS YTM</th><th>STRIPS Cost</th><th>TIPS Avail</th><th>TIPS Real YTM</th><th>TIPS Shares</th><th>Coupons Rec</th><th>TIPS Cost</th></tr>`;
       document.getElementById("ladBody").innerHTML = lad.rows.map(r => {
         const av = r.tipsAvail ? (isZh ? "是" : "Yes") : `<span class="year-pill">${isZh ? "缺口" : "Gap"}</span>`;
-        const hl = !r.tipsAvail ? ' style="opacity:0.75;"' : "";
+        const hl = !r.tipsAvail ? ' class="highlight-row"' : "";
         return `<tr${hl}><td>${r.year} (Yr ${r.t})</td><td>${fmtExactMoney(r.stripsTarget)}</td><td>${r.stripsYtm.toFixed(2)}%</td><td>${fmtExactMoney(r.stripsCost)}</td><td>${av}</td><td>${r.tipsYtm !== null && r.tipsYtm !== undefined ? Number(r.tipsYtm).toFixed(2) + "%" : "—"}</td><td>${r.tipsShares.toFixed(2)}</td><td>${fmtExactMoney(r.tipsCouponsRec)}</td><td>${fmtExactMoney(r.tipsCost)}</td></tr>`;
       }).join("");
 
@@ -642,8 +692,8 @@ def build_ch7():
       if (lsc) {
         const { ctx, w, h } = lsc, C = getThemeColors();
         ctx.clearRect(0, 0, w, h);
-        const maxV = Math.max(1000, ...lad.rows.map(r => Math.max(r.stripsCost, r.tipsCost))) * 1.12;
-        const pad = { l: 58, r: 16, t: 18, b: 28 }, cw = w - pad.l - pad.r, ch = h - pad.t - pad.b;
+        const maxV = Math.max(1000, ...lad.rows.map(r => Math.max(r.stripsCost, r.tipsCost))) * 1.16;
+        const pad = { l: 58, r: 16, t: 24, b: 28 }, cw = w - pad.l - pad.r, ch = h - pad.t - pad.b;
         const mapY = v => pad.t + ch - (v / maxV) * ch;
         ctx.strokeStyle = C.grid; ctx.font = CANVAS_FONT; ctx.textAlign = "right";
         computeNiceLinearTicks(0, maxV, 4).forEach(v => {
@@ -652,7 +702,9 @@ def build_ch7():
         });
         const grpW = cw / lad.rows.length;
         const bw = Math.max(2, grpW * 0.38);
+        let maxTipsIdx = -1, maxTipsVal = 0;
         lad.rows.forEach((r, i) => {
+          if (r.tipsAvail && r.tipsCost > spend1 * 1.35 && r.tipsCost > maxTipsVal) { maxTipsVal = r.tipsCost; maxTipsIdx = i; }
           const x0 = pad.l + i * grpW + grpW * 0.1;
           const yS = mapY(r.stripsCost), yT = mapY(r.tipsCost);
           ctx.fillStyle = C.bond; ctx.fillRect(x0, yS, bw, pad.t + ch - yS);
@@ -662,6 +714,12 @@ def build_ch7():
             ctx.fillText(String(r.year), x0 + bw, h - 8);
           }
         });
+        if (maxTipsIdx >= 0) {
+          const xPeak = pad.l + maxTipsIdx * grpW + grpW * 0.1 + bw * 1.5;
+          const yPeak = mapY(maxTipsVal);
+          ctx.fillStyle = C.text; ctx.font = CANVAS_LABEL_FONT; ctx.textAlign = "center";
+          ctx.fillText(isZh ? "缺口预留" : "Gap reserve", Math.min(w - pad.r - 36, Math.max(pad.l + 36, xPeak)), Math.max(13, yPeak - 6));
+        }
       }
 
       // 2. Duration Tab
@@ -669,6 +727,14 @@ def build_ch7():
       const cPct = Math.max(0, parseFloat(document.getElementById("bCoup").value) || 0);
       const y0Pct = parseFloat(document.getElementById("bY0").value) || 2.0;
       const dYPct = parseFloat(document.getElementById("bShock").value) || 1.0;
+      const bondSum = document.getElementById("ch7BondSummary");
+      if (bondSum) bondSum.textContent = `${T}Y · ${cPct.toFixed(1)}% coup · ${y0Pct.toFixed(1)}% YTM · ±${dYPct.toFixed(1)}%`;
+      const bktYrsVal = Math.min(20, Math.max(3, parseInt(document.getElementById("bktYrs").value, 10) || 10));
+      const bktHorVal = Math.min(45, Math.max(25, parseInt(document.getElementById("bktHor").value, 10) || 40));
+      const bktSum = document.getElementById("ch7BktSummary");
+      if (bktSum) bktSum.textContent = isZh
+        ? `${bktYrsVal}年阶梯 · ${bktHorVal}年 · ${state.mcPaths} 次`
+        : `${bktYrsVal}Y ladder · ${bktHorVal}Y plan · ${state.mcPaths} runs`;
       const baseB = bondAnalytics(1000, cPct, T, y0Pct);
       const upB = bondAnalytics(1000, cPct, T, y0Pct - dYPct);
       const dnB = bondAnalytics(1000, cPct, T, y0Pct + dYPct);
@@ -725,6 +791,7 @@ def build_ch7():
           ctx.stroke();
           ctx.fillStyle = C.muted; ctx.textAlign = "center";
           [-3, -1, 0, 1, 3].forEach(d => ctx.fillText((d > 0 ? "+" : "") + d + "%", mapX(d), h - 8));
+          state.durData = { padL: pad.l, cw, xs };
         }
 
         const ptp = setupCanvas(document.getElementById("ptpCanvas"));
@@ -753,6 +820,7 @@ def build_ch7():
           ctx.stroke();
           ctx.fillStyle = C.muted; ctx.textAlign = "center";
           [0, Math.round(T / 2), T].forEach(t => ctx.fillText("Yr " + t, mapX(t), h - 8));
+          state.ptpData = { padL: pad.l, cw, T, indiv };
         }
       }
 
@@ -839,6 +907,42 @@ def build_ch7():
         `<div class="tip-row"><span>TIPS Cost</span><span>${fmtExactMoney(r.tipsCost)}</span></div>`;
       placeTooltip(tip, canvas, e.clientX, e.clientY);
     });
+    attachCanvasHover(document.getElementById("durCurveCanvas"), document.getElementById("durCurveTip"), (e, canvas, tip) => {
+      if (!e || !state.durData) return;
+      const { padL, cw, xs } = state.durData;
+      const p = xs[Math.round(Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw))) * (xs.length - 1))];
+      tip.innerHTML = `<strong>Δy = ${(p.dy > 0 ? "+" : "") + p.dy.toFixed(2)}%</strong>` +
+        `<div class="tip-row"><span>${t("leg_exact_px")}</span><span>${fmtPct(p.ex, 2, true)}</span></div>` +
+        `<div class="tip-row"><span>${t("leg_lin_dur")}</span><span>${fmtPct(p.ln, 2, true)}</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("ptpCanvas"), document.getElementById("ptpTip"), (e, canvas, tip) => {
+      if (!e || !state.ptpData) return;
+      const { padL, cw, T, indiv } = state.ptpData;
+      const tYr = Math.round(Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw))) * T);
+      tip.innerHTML = `<strong>Yr ${tYr}</strong><div class="tip-row"><span>${t("leg_indiv_ptp")}</span><span>$${indiv[tYr].toFixed(2)}</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("crossCanvas"), document.getElementById("crossTip"), (e, canvas, tip) => {
+      if (!e || !crossCache.worstByH) return;
+      const rows = crossCache.worstByH;
+      const padL = 48, padR = 16, cw = canvas.getBoundingClientRect().width - padL - padR;
+      const r = rows[Math.round(Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw))) * (rows.length - 1))];
+      tip.innerHTML = `<strong>${r.h}Y Horizon</strong>` +
+        `<div class="tip-row"><span>${t("leg_eq")}</span><span>${r.minER.toFixed(2)}%/yr</span></div>` +
+        `<div class="tip-row"><span>${t("leg_bd")}</span><span>${r.minBR.toFixed(2)}%/yr</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("bktBarCanvas"), document.getElementById("bktBarTip"), (e, canvas, tip) => {
+      if (!e || !state.bktSummary || !state.bktSummary.length) return;
+      const padL = 46, padR = 16, cw = canvas.getBoundingClientRect().width - padL - padR;
+      const idx = Math.max(0, Math.min(state.bktSummary.length - 1, Math.floor(((e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw)) * state.bktSummary.length)));
+      const r = state.bktSummary[idx];
+      tip.innerHTML = `<strong>${currentLang === "zh-CN" ? r.zh : r.en}</strong>` +
+        `<div class="tip-row"><span>Success</span><span>${r.succPct.toFixed(1)}%</span></div>` +
+        `<div class="tip-row"><span>Med End</span><span>${fmtCompactMoney(r.p50)}</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
 
     function applyPreset(name) {
       document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b.dataset.preset === name));
@@ -879,7 +983,18 @@ def build_ch7():
       updateAll();
     }));
     document.querySelectorAll(".preset-btn").forEach(b => b.addEventListener("click", () => applyPreset(b.dataset.preset)));
-    document.getElementById("btnReset").addEventListener("click", () => applyPreset("wsj2017"));
+    document.getElementById("btnReset").addEventListener("click", () => {
+      clearLabPersistence("pfau_ch7_v1");
+      document.getElementById("ladBudget").value = "1,000,000";
+      document.getElementById("bMat").value = "30";
+      document.getElementById("bCoup").value = "2.0";
+      document.getElementById("bY0").value = "2.0";
+      document.getElementById("bShock").value = "1.0";
+      document.getElementById("bktYrs").value = "10";
+      document.getElementById("bktHor").value = "40";
+      applyPreset("wsj2017");
+      showToast(t("toast_reset"));
+    });
     document.getElementById("btnExportCsv").addEventListener("click", () => {
       downloadCsv("pfau_ch7_bond_ladder.csv", ["Year", "Rung", "STRIPS_Target", "STRIPS_YTM", "STRIPS_Cost", "TIPS_Avail", "TIPS_Real_YTM", "TIPS_Shares", "TIPS_Coupons", "TIPS_Cost"], state.lastExport);
     });
@@ -891,6 +1006,7 @@ def build_ch7():
     window.addEventListener("resize", () => requestAnimationFrame(updateAll));
 
     initSharedControls();
+    initLabPersistence("pfau_ch7_v1", ["curveSel", "ladSpend", "ladBudget", "ladHorizon", "ladCola", "bMat", "bCoup", "bY0", "bShock", "bktYrs", "bktHor"]);
     applyStaticI18n();
     updateAll();
 """

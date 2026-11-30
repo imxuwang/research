@@ -16,6 +16,17 @@
     })();
   </script>
   <style>
+    @property --fade-start {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+    @property --fade-end {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+
     :root {
       --bg: #f7f7f5;
       --bg-subtle: #fafaf8;
@@ -65,6 +76,7 @@
       --row-alt: rgba(24, 24, 27, 0.018);
       --row-hover: rgba(29, 78, 216, 0.045);
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+      --font-display: Charter, "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", "Noto Serif CJK SC", serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       color-scheme: light;
     }
@@ -170,8 +182,8 @@
       z-index: 30;
       flex-shrink: 0;
     }
-    .hdr-left { display: flex; align-items: center; min-width: 0; }
-    .hdr-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .hdr-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .hdr-crumbs { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
     .hdr-home-link {
       color: var(--muted);
       text-decoration: none;
@@ -210,6 +222,7 @@
     }
 
     /* APP-SHELL SPLIT LAYOUT */
+    .mobile-param-bar { display: none; }
     .layout {
       width: 100%;
       display: grid;
@@ -237,12 +250,31 @@
       body.app-shell .sidebar, body.app-shell .workspace { height: 100%; overflow-y: auto; }
     }
     @media (max-width: 1099px) {
+      .mobile-param-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px 14px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+      }
+      .mobile-param-title {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text-soft);
+      }
       .layout { grid-template-columns: 1fr; }
       .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+      body.app-shell .sidebar:not(.is-mobile-open) { display: none; }
       .workspace { padding: 14px 14px 28px; }
     }
     @media (max-width: 720px) {
-      header { padding: 8px 12px; gap: 6px 10px; }
+      header { padding: 8px 12px; gap: 8px 10px; }
+      .hdr-left { flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; }
+      .hdr-sep-last { display: none; }
+      .hdr-right { width: 100%; justify-content: flex-start; }
+      .chapter-jump { flex: 1 1 180px; max-width: 100%; }
     }
 
     /* SIDEBAR SECTIONS */
@@ -570,10 +602,10 @@
     .info-btn {
       width: 20px; height: 20px; border-radius: 50%;
       border: 1px solid var(--border-strong); background: transparent;
-      color: var(--muted); font-size: 11px; font-weight: 600;
+      color: var(--muted); font-size: 12px; font-weight: 600;
       font-family: var(--font); cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center;
-      padding: 0; flex-shrink: 0;
+      padding: 0; flex-shrink: 0; position: relative;
       transition: border-color 0.12s, color 0.12s, background 0.12s;
     }
     .info-btn:hover, .info-btn[aria-expanded="true"] {
@@ -622,7 +654,7 @@
     .preset-btn:hover { border-color: var(--border-strong); background: var(--panel-alt); color: var(--text); }
     .preset-btn.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--text); }
     .preset-btn .p-title { display: block; font-size: 12px; font-weight: 600; line-height: 1.25; }
-    .preset-btn .p-meta { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.2; }
+    .preset-btn .p-meta { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.25; }
 
     /* RESULTS SHELL, TABS & KPIs */
     .results-shell {
@@ -637,20 +669,61 @@
       .results-shell { --body-px: 14px; --body-py: 14px; }
     }
     .tabs-bar {
-      display: flex; gap: 8px; padding: 10px var(--body-px);
-      border-bottom: 1px solid var(--border);
+      position: relative;
+      display: flex; gap: 8px; padding: 0 var(--body-px);
       flex-wrap: wrap; align-items: center; justify-content: space-between;
     }
-    .tab-strip { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tabs-bar::before {
+      content: ""; position: absolute; inset: auto 0 0;
+      border-bottom: 1px solid var(--border); pointer-events: none;
+    }
+    .tab-strip {
+      display: flex; gap: 16px; flex-wrap: nowrap;
+      overflow-x: auto; scrollbar-width: none;
+      scroll-snap-type: inline proximity; scroll-padding-inline: 24px;
+      max-width: 100%; min-width: 0; position: relative; z-index: 1;
+      --fade-size: 20px;
+      mask:
+        linear-gradient(black, black) no-clip subtract,
+        linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+        linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+    }
+    .tab-strip::-webkit-scrollbar { display: none; }
+    @supports (animation-timeline: scroll()) {
+      .tab-strip {
+        animation: reveal-fade-start linear both, hide-fade-end linear both;
+        animation-timeline: scroll(self inline);
+        animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+      }
+    }
+    @keyframes reveal-fade-start {
+      to { --fade-start: var(--fade-size); }
+    }
+    @keyframes hide-fade-end {
+      from { --fade-end: var(--fade-size); }
+    }
+    .tab-strip.more-start { --fade-start: var(--fade-size); }
+    .tab-strip.more-end { --fade-end: var(--fade-size); }
+    @media (prefers-reduced-motion: no-preference) {
+      .tab-strip { transition: --fade-start 0.2s, --fade-end 0.2s; }
+    }
     .tab-btn {
-      background: transparent; border: 1px solid transparent; border-radius: 6px;
-      color: var(--muted); padding: 7px 11px;
+      position: relative; flex: none; scroll-snap-align: start;
+      background: transparent; border: none; border-radius: 0;
+      color: var(--muted); padding: 11px 0 11px;
       font-size: 12.5px; font-weight: 500; font-family: var(--font);
       cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
-      transition: color 0.12s, border-color 0.12s, background 0.12s;
+      transition: color 0.12s;
     }
-    .tab-btn:hover { color: var(--text); background: var(--panel-alt); }
-    .tab-btn.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--text); font-weight: 620; }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn[aria-selected="true"],
+    .tab-btn.active { color: var(--text); font-weight: 600; }
+    .tab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 2px solid var(--accent);
+    }
     .tabs-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 6px 0; margin-left: auto; }
     .results-body { padding: var(--body-py) var(--body-px) 20px; }
     .tab-pane > .panel-block {
@@ -730,36 +803,59 @@
     .table-container {
       max-height: 460px; overflow: auto;
     }
+    .table-container > table {
+      border-top: 1px solid var(--border);
+    }
     table {
-      width: 100%; border-collapse: collapse; font-size: 12px;
+      width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px;
       font-family: var(--mono); font-variant-numeric: tabular-nums;
     }
-    th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th, td { padding: 7px 9px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
     th:first-child, td:first-child { text-align: left; }
     th {
       position: sticky; top: 0; background: var(--thead-bg); color: var(--muted);
-      border-top: 1px solid var(--border);
       font-family: var(--font); font-size: 12px; font-weight: 600; z-index: 2;
     }
-    tbody tr:nth-child(even) td { background: var(--row-alt); }
-    tbody tr:hover td { background: var(--row-hover); }
+    .table-container:not(.no-sticky-col) th:first-child,
+    .table-container:not(.no-sticky-col) td:first-child {
+      position: sticky; inset-inline-start: 0; z-index: 1;
+      background: var(--panel); border-right: 1px solid var(--border);
+    }
+    .table-container:not(.no-sticky-col) thead th:first-child {
+      z-index: 3; background: var(--thead-bg);
+    }
+    tbody tr:nth-child(even) td { background: var(--bg-subtle); }
+    tbody tr:hover td { background: var(--panel-alt); }
     tr.highlight-row td { background: var(--accent-soft) !important; font-weight: 600; }
+    .text-left { text-align: left !important; white-space: normal; font-family: var(--font); }
+    .prose-table th, .prose-table td { text-align: left; white-space: normal; font-family: var(--font); }
     .year-pill {
       display: inline-block; padding: 1px 6px; border-radius: 4px;
-      background: var(--pill-bg); color: var(--pill-text); font-size: 11px; font-weight: 500;
+      background: var(--pill-bg); color: var(--pill-text); font-size: 12px; font-weight: 500;
     }
     .hm-cell { text-align: center !important; font-weight: 500; }
 
-    /* PROSE NOTES BLOCK */
+    /* PROSE NOTES BLOCK & TOAST */
     .method-note {
       font-size: 12.5px; color: var(--text-soft); line-height: 1.55; max-width: 74ch; text-wrap: pretty;
     }
     .method-note strong { color: var(--text); }
+    .site-toast {
+      position: fixed; right: 18px; bottom: 18px; z-index: 80;
+      background: var(--text); color: var(--panel);
+      padding: 8px 13px; border-radius: 6px;
+      font-size: 12.5px; font-weight: 500; box-shadow: var(--tip-shadow);
+      opacity: 0; transform: translateY(6px); pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    .site-toast.is-shown { opacity: 1; transform: translateY(0); }
 
     @media (pointer: coarse) {
       .hdr-home-link { min-height: 40px; }
       .btn { min-height: 40px; padding: 8px 12px; font-size: 13px; }
-      .tab-btn { min-height: 44px; padding: 12px 2px 10px; font-size: 13px; }
+      .tab-btn { min-height: 44px; padding: 11px 4px 11px; font-size: 13px; }
+      .info-btn { position: relative; width: 32px; height: 32px; font-size: 13px; }
+      .info-btn::after { content: ""; position: absolute; inset: -6px; }
       .scale-btn, .seg-ctl button, .chips .chip { min-height: 38px; padding: 7px 10px; font-size: 12.5px; }
       input[type="number"], input[type="text"], select { font-size: 16px; min-height: 40px; }
     }
@@ -773,7 +869,8 @@
 <body class="app-shell">
   <header>
     <div class="hdr-left">
-      <div class="hdr-title-row"><a href="../../" class="hdr-home-link"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg><span data-i18n="nav_home">Home</span></a><span class="hdr-sep" aria-hidden="true">/</span><a href="../" class="hdr-home-link" data-i18n="nav_suite">Retirement Spending</a><span class="hdr-sep" aria-hidden="true">/</span><h1 data-i18n="app_title">Bond Ladders & Time Segmentation</h1></div>
+      <nav class="hdr-crumbs" aria-label="Breadcrumb" data-i18n-aria-label="aria_breadcrumb"><a href="../../" class="hdr-home-link"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg><span data-i18n="nav_home">Home</span></a><span class="hdr-sep" aria-hidden="true">/</span><a href="../" class="hdr-home-link" data-i18n="nav_suite">Retirement Spending</a><span class="hdr-sep hdr-sep-last" aria-hidden="true">/</span></nav>
+      <h1 data-i18n="app_title">Bond Ladders & Time Segmentation</h1>
     </div>
     <div class="hdr-right">
       <select id="chapterJump" class="chapter-jump" data-is-hub="0" aria-label="Jump to chapter lab" data-i18n-aria-label="aria_jump">
@@ -819,7 +916,10 @@
       </div>
 
       <div class="side-section">
-        <div class="sec-head-static"><h2 class="sec-title" data-i18n="sec_ladder">Bond Ladder Inputs (Ex. 7.11–7.12)</h2></div>
+        <div class="sec-head-static">
+          <h2 class="sec-title" data-i18n="sec_ladder">Bond Ladder Inputs (Ex. 7.11–7.12)</h2>
+          <button type="button" class="info-btn" data-info-key="info_ch7_ladder" aria-expanded="false" aria-label="TIPS gap reserve and ladder guide" data-i18n-aria-label="aria_info_ladder">?</button>
+        </div>
         <div class="control-group">
           <label for="curveSel"><span data-i18n="lbl_curve">Treasury / TIPS Yield Curve</span></label>
           <select id="curveSel"></select>
@@ -846,8 +946,14 @@
         </div>
       </div>
 
-      <div class="side-section">
-        <div class="sec-head-static"><h2 class="sec-title" data-i18n="sec_bond">Single Bond Duration (Ex. 7.1–7.9)</h2></div>
+      <details class="side-section" id="detailsCh7Bond">
+        <summary>
+          <div class="sec-text">
+            <span class="sec-title" data-i18n="sec_bond">Single Bond Duration (Ex. 7.1–7.9)</span>
+            <span class="sec-summary" id="ch7BondSummary">30Y · 2.0% coup · 2.0% YTM · ±1.0%</span>
+          </div>
+          <span class="chev">&#9656;</span>
+        </summary>
         <div class="control-group row-2">
           <div>
             <label for="bMat"><span data-i18n="lbl_bmat">Maturity T (yrs)</span></label>
@@ -868,10 +974,16 @@
             <input type="number" id="bShock" value="1.0" min="-4" max="5" step="0.25" />
           </div>
         </div>
-      </div>
+      </details>
 
-      <div class="side-section">
-        <div class="sec-head-static"><h2 class="sec-title" data-i18n="sec_bkt">Time-Segmentation MC (Ex. 7.14+)</h2></div>
+      <details class="side-section" id="detailsCh7Bkt">
+        <summary>
+          <div class="sec-text">
+            <span class="sec-title" data-i18n="sec_bkt">Time-Segmentation MC (Ex. 7.14+)</span>
+            <span class="sec-summary" id="ch7BktSummary">10Y ladder · 40Y plan · 1,000 runs</span>
+          </div>
+          <span class="chev">&#9656;</span>
+        </summary>
         <div class="control-group row-2">
           <div>
             <label for="bktYrs"><span data-i18n="lbl_bktyrs">Ladder Length H (yrs)</span></label>
@@ -889,7 +1001,7 @@
             <button type="button" class="btn-m" data-val="2500">2,500</button>
           </div>
         </div>
-      </div>
+      </details>
     </aside>
 
     <section class="workspace" aria-label="Simulation outputs" data-i18n-aria-label="aria_workspace">
@@ -907,7 +1019,7 @@
             <div class="kpis kpis-4 kpis-flush-top">
               <div class="kpi"><div class="kpi-label" data-i18n="kl_strips">STRIPS Ladder Cost</div><div class="kpi-val" id="klStrips">—</div><div class="kpi-sub" id="klStripsSub">—</div></div>
               <div class="kpi"><div class="kpi-label" data-i18n="kl_tips">TIPS Ladder Cost</div><div class="kpi-val" id="klTips">—</div><div class="kpi-sub" id="klTipsSub">—</div></div>
-              <div class="kpi"><div class="kpi-label" data-i18n="kl_aff">Years Affordable on Budget</div><div class="kpi-val pos" id="klAff">—</div><div class="kpi-sub" id="klAffSub">—</div></div>
+              <div class="kpi"><div class="kpi-label" data-i18n="kl_aff">Years Affordable on Budget</div><div class="kpi-val" id="klAff">—</div><div class="kpi-sub" id="klAffSub">—</div></div>
               <div class="kpi"><div class="kpi-label" data-i18n="kl_bei">Ladder Breakeven Inflation</div><div class="kpi-val" id="klBei">—</div><div class="kpi-sub" id="klBeiSub">—</div></div>
             </div>
 
@@ -919,14 +1031,14 @@
                   <div class="legend-item"><span class="swatch" style="background:var(--port);"></span><span data-i18n="leg_tips">TIPS Rung Cost (incl. Gap Reserves)</span></div>
                 </div>
               </div>
-              <div class="chart-wrap"><canvas id="ladCanvas" height="245"></canvas><div class="tooltip" id="ladTip"></div></div>
+              <div class="chart-wrap"><canvas id="ladCanvas" height="245" role="img" aria-label="Annual STRIPS and TIPS bond ladder purchase cost" data-i18n-aria-label="aria_lad_chart"></canvas><div class="tooltip" id="ladTip"></div></div>
             </div>
 
             <div class="panel-block">
               <div class="card-title">
-                <h3 class="sec-title" data-i18n="ttl_lad_tbl">Rung-by-Rung Ladder Schedule (Gap Years Reserve Un-Discounted Cash in Preceding Maturity)</h3>
+                <h2 class="sec-title" data-i18n="ttl_lad_tbl">Rung-by-Rung Ladder Schedule (Gap Years Reserve Un-Discounted Cash in Preceding Maturity)</h2>
               </div>
-              <div class="table-container" style="max-height:330px;"><table><thead id="ladHead"></thead><tbody id="ladBody"></tbody></table></div>
+              <div class="table-container" tabindex="0" role="region" data-i18n-aria-label="aria_table_region" style="max-height:330px;"><table><thead id="ladHead"></thead><tbody id="ladBody"></tbody></table></div>
             </div>
           </div>
 
@@ -940,18 +1052,29 @@
 
             <div class="split-grid">
               <div class="grid-cell">
-                <div class="legend"><strong data-i18n="ttl_ex72">Ex. 7.2: Exact Price vs. Linear Duration vs. Convexity Curve</strong></div>
-                <div class="chart-wrap"><canvas id="durCurveCanvas" height="255"></canvas><div class="tooltip" id="durCurveTip"></div></div>
+                <div class="legend">
+                  <strong data-i18n="ttl_ex72">Ex. 7.2: Exact Price vs. Linear Duration vs. Convexity Curve</strong>
+                  <div class="legend-items">
+                    <div class="legend-item"><span class="swatch" style="background:var(--port);"></span><span data-i18n="leg_exact_px">Exact Price</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--muted);"></span><span data-i18n="leg_lin_dur">Linear Duration</span></div>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="durCurveCanvas" height="255" role="img" aria-label="Exact bond price vs linear duration approximation across yield shocks" data-i18n-aria-label="aria_dur_chart"></canvas><div class="tooltip" id="durCurveTip"></div></div>
               </div>
               <div class="grid-cell">
-                <div class="legend"><strong data-i18n="ttl_ex79">Ex. 7.9: Individual Bond Pull-to-Par vs. Perpetual Bond Fund ($1k @ +Δy)</strong></div>
-                <div class="chart-wrap"><canvas id="ptpCanvas" height="255"></canvas><div class="tooltip" id="ptpTip"></div></div>
+                <div class="legend">
+                  <strong data-i18n="ttl_ex79">Ex. 7.9: Individual Bond Pull-to-Par vs. Perpetual Bond Fund ($1k @ +Δy)</strong>
+                  <div class="legend-items">
+                    <div class="legend-item"><span class="swatch" style="background:var(--port);"></span><span data-i18n="leg_indiv_ptp">Held Individual Bond</span></div>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="ptpCanvas" height="255" role="img" aria-label="Individual bond pull-to-par price path after yield shock" data-i18n-aria-label="aria_ptp_chart"></canvas><div class="tooltip" id="ptpTip"></div></div>
               </div>
             </div>
 
             <div class="panel-block">
-              <div class="card-title"><h3 class="sec-title" data-i18n="ttl_dur_mat">Interest-Rate Sensitivity Matrix (Maturity × Yield Shock, 2% Coupon)</h3></div>
-              <div class="table-container" style="max-height:none;"><table><thead id="durHead"></thead><tbody id="durBody"></tbody></table></div>
+              <div class="card-title"><h2 class="sec-title" data-i18n="ttl_dur_mat">Interest-Rate Sensitivity Matrix (Maturity × Yield Shock, 2% Coupon)</h2></div>
+              <div class="table-container" tabindex="0" role="region" data-i18n-aria-label="aria_table_region" style="max-height:none;"><table><thead id="durHead"></thead><tbody id="durBody"></tbody></table></div>
             </div>
           </div>
 
@@ -972,16 +1095,23 @@
                     <div class="legend-item"><span class="swatch" style="background:var(--bond);"></span><span data-i18n="leg_bd">10Y Treasuries (Real)</span></div>
                   </div>
                 </div>
-                <div class="chart-wrap"><canvas id="crossCanvas" height="245"></canvas><div class="tooltip" id="crossTip"></div></div>
+                <div class="chart-wrap"><canvas id="crossCanvas" height="245" role="img" aria-label="Historical worst-case annualized returns for stocks vs bonds across holding periods" data-i18n-aria-label="aria_cross_chart"></canvas><div class="tooltip" id="crossTip"></div></div>
               </div>
               <div class="grid-cell">
-                <div class="legend"><strong data-i18n="ttl_bkt_bar">Ex. 7.14–7.21: Success Rate (%) Across 7 Bucket &amp; Total Return Rules</strong></div>
-                <div class="chart-wrap"><canvas id="bktBarCanvas" height="245"></canvas><div class="tooltip" id="bktBarTip"></div></div>
+                <div class="legend">
+                  <strong data-i18n="ttl_bkt_bar">Ex. 7.14–7.21: Success Rate (%) Across 7 Bucket &amp; Total Return Rules</strong>
+                  <div class="legend-items">
+                    <div class="legend-item"><span class="swatch" style="background:var(--port);height:8px;"></span><span>#1–3 Buckets</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--muted);height:8px;"></span><span>#4 Fixed TR</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--accent);height:8px;"></span><span>#5–7 Matched TR</span></div>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="bktBarCanvas" height="245" role="img" aria-label="Monte Carlo success rates across 7 bucket and total return rules" data-i18n-aria-label="aria_bktbar_chart"></canvas><div class="tooltip" id="bktBarTip"></div></div>
               </div>
             </div>
 
             <div class="panel-block">
-              <div class="card-title"><h3 class="sec-title" data-i18n="ttl_bkt_tbl">Ex. 7.14–7.21: 7-Strategy Monte Carlo Comparison ($1M Start, $40k + 2%/yr Spend)</h3></div>
+              <div class="card-title"><h2 class="sec-title" data-i18n="ttl_bkt_tbl">Ex. 7.14–7.21: 7-Strategy Monte Carlo Comparison ($1M Start, $40k + 2%/yr Spend)</h2></div>
               <div class="table-container" style="max-height:none;"><table><thead id="bktHead"></thead><tbody id="bktBody"></tbody></table></div>
             </div>
           </div>
@@ -991,6 +1121,7 @@
   </main>
 
   <div id="infoPopover" class="info-popover" popover="auto" role="note"></div>
+  <div id="siteToast" class="site-toast" role="status" aria-live="polite"></div>
   <script>
 
     const LANG_STORAGE_KEY = "site_lang_v1";
@@ -1007,16 +1138,23 @@
       btn_export_csv: { "en-UK": "Export CSV", "zh-CN": "导出 CSV" },
       btn_reset: { "en-UK": "Reset", "zh-CN": "重置" },
       aria_lang: { "en-UK": "Language", "zh-CN": "语言切换" },
+      aria_breadcrumb: { "en-UK": "Breadcrumb", "zh-CN": "页面导航" },
       aria_jump: { "en-UK": "Jump to chapter lab", "zh-CN": "跳转至章节实验室" },
       aria_sidebar: { "en-UK": "Simulation parameters", "zh-CN": "模拟参数设置" },
       aria_workspace: { "en-UK": "Simulation outputs", "zh-CN": "模拟结果输出" },
+      aria_table_region: { "en-UK": "Data table", "zh-CN": "数据明细表" },
+      btn_params_show: { "en-UK": "Parameters", "zh-CN": "调整参数" },
+      btn_params_hide: { "en-UK": "Hide parameters", "zh-CN": "收起参数" },
+      lbl_params_bar: { "en-UK": "Simulation Parameters", "zh-CN": "模拟参数" },
+      toast_csv: { "en-UK": "CSV exported", "zh-CN": "已导出 CSV" },
+      toast_reset: { "en-UK": "Parameters reset", "zh-CN": "参数已重置" },
       lbl_presets: { "en-UK": "Book exhibit presets", "zh-CN": "全书图表预设" },
       yr_prefix: { "en-UK": "Yr ", "zh-CN": "第" },
       yr_suffix: { "en-UK": "", "zh-CN": "年" },
       age_lbl: { "en-UK": "Age {a}", "zh-CN": "{a} 岁" }
     };
 
-    const PAGE_I18N = {"page_title":{"en-UK":"Bond Ladders & Time Segmentation · Ch. 7","zh-CN":"债券阶梯与时间分段蓄水池 · 第7章"},"app_title":{"en-UK":"Ch. 7 · Bond Ladders, Duration & Time Segmentation","zh-CN":"第7章 · STRIPS/TIPS 阶梯、久期与时间分段"},"sec_presets":{"en-UK":"Book Exhibit Presets","zh-CN":"全书图表预设"},"pre_w17_t":{"en-UK":"Ex. 7.11–7.12 · 2017 WSJ","zh-CN":"图 7.11–7.12 · 2017 WSJ"},"pre_w17_m":{"en-UK":"$1.04M STRIPS / $1.07M TIPS","zh-CN":"$1.04M STRIPS / $1.07M TIPS"},"pre_lat_t":{"en-UK":"2026 Live Yields","zh-CN":"2026 最新国债/TIPS 曲线"},"pre_lat_m":{"en-UK":"2.6–3.2% Real TIPS Curve","zh-CN":"真实利率约 2.6%–3.2%"},"pre_dur_t":{"en-UK":"Ex. 7.2 · Duration","zh-CN":"图 7.2 · 久期与凸性"},"pre_dur_m":{"en-UK":"30Y 2% Bond (±1% Yield)","zh-CN":"30年期 2% 票息债券 (±1%)"},"pre_bkt_t":{"en-UK":"Ex. 7.14–7.21 · Buckets","zh-CN":"图 7.14–7.21 · 蓄水池策略"},"pre_bkt_m":{"en-UK":"10Y Ladder vs Total Return","zh-CN":"10年债券阶梯 vs 总回报法"},"sec_ladder":{"en-UK":"Bond Ladder Inputs (Ex. 7.11–7.12)","zh-CN":"债券阶梯参数 (图 7.11–7.12)"},"lbl_curve":{"en-UK":"Treasury / TIPS Yield Curve","zh-CN":"收益率曲线数据源"},"lbl_lspend":{"en-UK":"Year-1 Spend ($)","zh-CN":"首年支出目标 ($)"},"lbl_lbudg":{"en-UK":"Portfolio Budget ($)","zh-CN":"可用资金预算 ($)"},"lbl_lhor":{"en-UK":"Ladder Rungs (yrs)","zh-CN":"阶梯涵盖年限 (年)"},"lbl_lcola":{"en-UK":"STRIPS COLA (%)","zh-CN":"STRIPS 年递增率 (%)"},"sec_bond":{"en-UK":"Single Bond Duration (Ex. 7.1–7.9)","zh-CN":"单只债券定价与久期 (图 7.1–7.9)"},"lbl_bmat":{"en-UK":"Maturity T (yrs)","zh-CN":"剩余到期年限 T"},"lbl_bcoup":{"en-UK":"Coupon Rate (%)","zh-CN":"票面利率 (%)"},"lbl_by0":{"en-UK":"Initial YTM (%)","zh-CN":"初始到期收益率 (%)"},"lbl_bshock":{"en-UK":"Yield Shock Δy (%)","zh-CN":"利率冲击幅度 Δy (%)"},"sec_bkt":{"en-UK":"Time-Segmentation MC (Ex. 7.14+)","zh-CN":"时间分段蒙特卡洛 (图 7.14+)"},"lbl_bktyrs":{"en-UK":"Ladder Length H (yrs)","zh-CN":"债券池覆盖年限 H"},"lbl_bkthor":{"en-UK":"Plan Horizon (yrs)","zh-CN":"退休总期限 (年)"},"lbl_bktmc":{"en-UK":"Monte Carlo Paths","zh-CN":"蒙特卡洛路径数"},"tab_ladder":{"en-UK":"STRIPS & TIPS Ladder (Ex. 7.11–7.12)","zh-CN":"STRIPS 与 TIPS 阶梯定价"},"tab_duration":{"en-UK":"Duration, Convexity & Pull-to-Par","zh-CN":"久期、凸性与到期回归面值"},"tab_buckets":{"en-UK":"Time Segmentation vs Total Return","zh-CN":"时间分段蓄水池 vs 总回报"},"kl_strips":{"en-UK":"STRIPS Ladder Cost","zh-CN":"STRIPS 阶梯总成本"},"kl_tips":{"en-UK":"TIPS Ladder Cost","zh-CN":"TIPS 阶梯总成本"},"kl_aff":{"en-UK":"Years Affordable on Budget","zh-CN":"预算可锁定年限"},"kl_bei":{"en-UK":"Ladder Breakeven Inflation","zh-CN":"阶梯盈亏平衡通胀率"},"ttl_lad_chart":{"en-UK":"Annual Rung Purchase Cost: Forward STRIPS vs. Backward-Induction TIPS","zh-CN":"逐年购买成本：正向 STRIPS vs 逆向归纳 TIPS（含缺口年份预留）"},"leg_strips":{"en-UK":"STRIPS Rung Cost","zh-CN":"STRIPS 单期成本"},"leg_tips":{"en-UK":"TIPS Rung Cost (incl. Gap Reserves)","zh-CN":"TIPS 单期成本（含缺口预留）"},"ttl_lad_tbl":{"en-UK":"Rung-by-Rung Ladder Schedule (Gap Years Reserve Un-Discounted Cash in Preceding Maturity)","zh-CN":"逐年阶梯持仓明细（缺口年份在上一到期日预留无折现现金）"},"kd_px":{"en-UK":"Exact Initial Price / $1,000","zh-CN":"初始精准价格 (每$1,000)"},"kd_dur":{"en-UK":"Modified Duration / Convexity","zh-CN":"修正久期 / 凸性"},"kd_up":{"en-UK":"Price Change at -Δy","zh-CN":"利率下降 -Δy 时涨幅"},"kd_dn":{"en-UK":"Price Change at +Δy","zh-CN":"利率上升 +Δy 时跌幅"},"ttl_ex72":{"en-UK":"Ex. 7.2: Exact Price vs. Linear Duration vs. Convexity Curve","zh-CN":"图 7.2：精确债券价格 vs 线性久期近似曲线"},"ttl_ex79":{"en-UK":"Ex. 7.9: Individual Bond Pull-to-Par vs. Perpetual Bond Fund ($1k @ +Δy)","zh-CN":"图 7.9：持有单券回归面值 Pull-to-Par vs 滚动债券基金"},"ttl_dur_mat":{"en-UK":"Interest-Rate Sensitivity Matrix (Maturity × Yield Shock, Selected Coupon)","zh-CN":"利率冲击价格敏感性矩阵（到期年限 × 收益率变动）"},"kb_cross":{"en-UK":"Ex. 7.13 Equity Beat Bonds Horizon","zh-CN":"图 7.13 股票最差超越债券年限"},"kb_bkt1":{"en-UK":"Initial H-Yr Bond Bucket","zh-CN":"期初 H 年债券阶梯占比"},"kb_crit":{"en-UK":"Ex. 7.18 Critical Path r* (45y)","zh-CN":"图 7.18 关键路径门槛 r*"},"kb_best":{"en-UK":"Best Bucket vs Total Return","zh-CN":"最优蓄水池 vs 固定总回报"},"ttl_ex713":{"en-UK":"Ex. 7.13: Historical Worst-Case Annualized Return by Horizon (1–30Y)","zh-CN":"图 7.13：不同持有期历史最差实际年化收益率对比 (1–30年)"},"leg_eq":{"en-UK":"Stocks (Real)","zh-CN":"股票 (实际收益)"},"leg_bd":{"en-UK":"10Y Treasuries (Real)","zh-CN":"10年期国债 (实际收益)"},"ttl_bkt_bar":{"en-UK":"Ex. 7.14–7.21: Success Rate (%) Across 7 Bucket & Total Return Rules","zh-CN":"表 7.14–7.21：7种时间分段与匹配总回报法则成功率 (%)"},"ttl_bkt_tbl":{"en-UK":"Ex. 7.14–7.21: 7-Strategy Monte Carlo Comparison","zh-CN":"表 7.14–7.21：7种策略蒙特卡洛分布与期初成本详情"}};
+    const PAGE_I18N = {"page_title":{"en-UK":"Bond Ladders & Time Segmentation","zh-CN":"债券阶梯与时间分段蓄水池"},"app_title":{"en-UK":"Bond Ladders, Duration & Time Segmentation","zh-CN":"STRIPS/TIPS 阶梯、久期与时间分段"},"aria_info_ladder":{"en-UK":"TIPS gap reserve guide","zh-CN":"TIPS 缺口年份预留说明"},"info_ch7_ladder":{"en-UK":"Where no TIPS matures in a future calendar year (such as 2032–2039 in 2017 quotes), backward induction reserves un-discounted cash in the nearest preceding available maturity, creating the visible spike.","zh-CN":"当未来某些年份缺少当年到期的 TIPS（如 2017 年报价下的 2032–2039 年缺口），逆向归纳会在前一个可买到期年份一次性预留不折现本金，从而形成成本柱状跃升。"},"leg_exact_px":{"en-UK":"Exact Price","zh-CN":"精确价格"},"leg_lin_dur":{"en-UK":"Linear Duration","zh-CN":"线性久期近似"},"leg_indiv_ptp":{"en-UK":"Individual Bond","zh-CN":"持有单券回归面值"},"aria_lad_chart":{"en-UK":"Annual STRIPS and TIPS bond ladder cost bar chart","zh-CN":"年度 STRIPS 与 TIPS 阶梯购买成本柱状图"},"aria_dur_chart":{"en-UK":"Exact bond price vs linear duration curve","zh-CN":"债券精确价格与线性久期对比图"},"aria_ptp_chart":{"en-UK":"Individual bond pull-to-par price trajectory","zh-CN":"单只债券到期回归面值路径图"},"aria_cross_chart":{"en-UK":"Worst-case annualized returns for stocks vs bonds across holding periods","zh-CN":"不同持有期股票与国债最差实际年化回报对比图"},"aria_bktbar_chart":{"en-UK":"Monte Carlo success rates across 7 bucket and total return rules","zh-CN":"七种时间分段与总回报法则成功率柱状图"},"sec_presets":{"en-UK":"Book Exhibit Presets","zh-CN":"全书图表预设"},"pre_w17_t":{"en-UK":"Ex. 7.11–7.12 · 2017 WSJ","zh-CN":"图 7.11–7.12 · 2017 WSJ"},"pre_w17_m":{"en-UK":"$1.04M STRIPS / $1.07M TIPS","zh-CN":"$1.04M STRIPS / $1.07M TIPS"},"pre_lat_t":{"en-UK":"2026 Live Yields","zh-CN":"2026 最新国债/TIPS 曲线"},"pre_lat_m":{"en-UK":"2.6–3.2% Real TIPS Curve","zh-CN":"真实利率约 2.6%–3.2%"},"pre_dur_t":{"en-UK":"Ex. 7.2 · Duration","zh-CN":"图 7.2 · 久期与凸性"},"pre_dur_m":{"en-UK":"30Y 2% Bond (±1% Yield)","zh-CN":"30年期 2% 票息债券 (±1%)"},"pre_bkt_t":{"en-UK":"Ex. 7.14–7.21 · Buckets","zh-CN":"图 7.14–7.21 · 蓄水池策略"},"pre_bkt_m":{"en-UK":"10Y Ladder vs Total Return","zh-CN":"10年债券阶梯 vs 总回报法"},"sec_ladder":{"en-UK":"Bond Ladder Inputs (Ex. 7.11–7.12)","zh-CN":"债券阶梯参数 (图 7.11–7.12)"},"lbl_curve":{"en-UK":"Treasury / TIPS Yield Curve","zh-CN":"收益率曲线数据源"},"lbl_lspend":{"en-UK":"Year-1 Spend ($)","zh-CN":"首年支出目标 ($)"},"lbl_lbudg":{"en-UK":"Portfolio Budget ($)","zh-CN":"可用资金预算 ($)"},"lbl_lhor":{"en-UK":"Ladder Rungs (yrs)","zh-CN":"阶梯涵盖年限 (年)"},"lbl_lcola":{"en-UK":"STRIPS COLA (%)","zh-CN":"STRIPS 年递增率 (%)"},"sec_bond":{"en-UK":"Single Bond Duration (Ex. 7.1–7.9)","zh-CN":"单只债券定价与久期 (图 7.1–7.9)"},"lbl_bmat":{"en-UK":"Maturity T (yrs)","zh-CN":"剩余到期年限 T"},"lbl_bcoup":{"en-UK":"Coupon Rate (%)","zh-CN":"票面利率 (%)"},"lbl_by0":{"en-UK":"Initial YTM (%)","zh-CN":"初始到期收益率 (%)"},"lbl_bshock":{"en-UK":"Yield Shock Δy (%)","zh-CN":"利率冲击幅度 Δy (%)"},"sec_bkt":{"en-UK":"Time-Segmentation MC (Ex. 7.14+)","zh-CN":"时间分段蒙特卡洛 (图 7.14+)"},"lbl_bktyrs":{"en-UK":"Ladder Length H (yrs)","zh-CN":"债券池覆盖年限 H"},"lbl_bkthor":{"en-UK":"Plan Horizon (yrs)","zh-CN":"退休总期限 (年)"},"lbl_bktmc":{"en-UK":"Monte Carlo Paths","zh-CN":"蒙特卡洛路径数"},"tab_ladder":{"en-UK":"STRIPS & TIPS Ladder (Ex. 7.11–7.12)","zh-CN":"STRIPS 与 TIPS 阶梯定价"},"tab_duration":{"en-UK":"Duration, Convexity & Pull-to-Par","zh-CN":"久期、凸性与到期回归面值"},"tab_buckets":{"en-UK":"Time Segmentation vs Total Return","zh-CN":"时间分段蓄水池 vs 总回报"},"kl_strips":{"en-UK":"STRIPS Ladder Cost","zh-CN":"STRIPS 阶梯总成本"},"kl_tips":{"en-UK":"TIPS Ladder Cost","zh-CN":"TIPS 阶梯总成本"},"kl_aff":{"en-UK":"Years Affordable on Budget","zh-CN":"预算可锁定年限"},"kl_bei":{"en-UK":"Ladder Breakeven Inflation","zh-CN":"阶梯盈亏平衡通胀率"},"ttl_lad_chart":{"en-UK":"Annual Rung Purchase Cost: Forward STRIPS vs. Backward-Induction TIPS","zh-CN":"逐年购买成本：正向 STRIPS vs 逆向归纳 TIPS（含缺口年份预留）"},"leg_strips":{"en-UK":"STRIPS Rung Cost","zh-CN":"STRIPS 单期成本"},"leg_tips":{"en-UK":"TIPS Rung Cost (incl. Gap Reserves)","zh-CN":"TIPS 单期成本（含缺口预留）"},"ttl_lad_tbl":{"en-UK":"Rung-by-Rung Ladder Schedule (Gap Years Reserve Un-Discounted Cash in Preceding Maturity)","zh-CN":"逐年阶梯持仓明细（缺口年份在上一到期日预留无折现现金）"},"kd_px":{"en-UK":"Exact Initial Price / $1,000","zh-CN":"初始精准价格 (每$1,000)"},"kd_dur":{"en-UK":"Modified Duration / Convexity","zh-CN":"修正久期 / 凸性"},"kd_up":{"en-UK":"Price Change at -Δy","zh-CN":"利率下降 -Δy 时涨幅"},"kd_dn":{"en-UK":"Price Change at +Δy","zh-CN":"利率上升 +Δy 时跌幅"},"ttl_ex72":{"en-UK":"Ex. 7.2: Exact Price vs. Linear Duration vs. Convexity Curve","zh-CN":"图 7.2：精确债券价格 vs 线性久期近似曲线"},"ttl_ex79":{"en-UK":"Ex. 7.9: Individual Bond Pull-to-Par vs. Perpetual Bond Fund ($1k @ +Δy)","zh-CN":"图 7.9：持有单券回归面值 Pull-to-Par vs 滚动债券基金"},"ttl_dur_mat":{"en-UK":"Interest-Rate Sensitivity Matrix (Maturity × Yield Shock, Selected Coupon)","zh-CN":"利率冲击价格敏感性矩阵（到期年限 × 收益率变动）"},"kb_cross":{"en-UK":"Ex. 7.13 Equity Beat Bonds Horizon","zh-CN":"图 7.13 股票最差超越债券年限"},"kb_bkt1":{"en-UK":"Initial H-Yr Bond Bucket","zh-CN":"期初 H 年债券阶梯占比"},"kb_crit":{"en-UK":"Ex. 7.18 Critical Path r* (45y)","zh-CN":"图 7.18 关键路径门槛 r*"},"kb_best":{"en-UK":"Best Bucket vs Total Return","zh-CN":"最优蓄水池 vs 固定总回报"},"ttl_ex713":{"en-UK":"Ex. 7.13: Historical Worst-Case Annualized Return by Horizon (1–30Y)","zh-CN":"图 7.13：不同持有期历史最差实际年化收益率对比 (1–30年)"},"leg_eq":{"en-UK":"Stocks (Real)","zh-CN":"股票 (实际收益)"},"leg_bd":{"en-UK":"10Y Treasuries (Real)","zh-CN":"10年期国债 (实际收益)"},"ttl_bkt_bar":{"en-UK":"Ex. 7.14–7.21: Success Rate (%) Across 7 Bucket & Total Return Rules","zh-CN":"表 7.14–7.21：7种时间分段与匹配总回报法则成功率 (%)"},"ttl_bkt_tbl":{"en-UK":"Ex. 7.14–7.21: 7-Strategy Monte Carlo Comparison","zh-CN":"表 7.14–7.21：7种策略蒙特卡洛分布与期初成本详情"}};
 
     function detectInitialLang() {
       try {
@@ -1103,6 +1241,12 @@
           const txt = currentLang === "zh-CN" ? opt.dataset.zh : opt.dataset.en;
           if (txt) opt.textContent = txt;
         });
+      }
+      const mobBtn = document.getElementById("btnMobileParamsToggle");
+      const sb = document.querySelector(".sidebar");
+      if (mobBtn && sb) {
+        const isOpen = sb.classList.contains("is-mobile-open");
+        mobBtn.textContent = isOpen ? t("btn_params_hide") : t("btn_params_show");
       }
       syncThemeBtn();
     }
@@ -1242,6 +1386,81 @@
       });
     }
 
+    let _toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("siteToast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("is-shown");
+      if (_toastTimer) clearTimeout(_toastTimer);
+      _toastTimer = setTimeout(() => { el.classList.remove("is-shown"); }, 2200);
+    }
+
+    function drawSafeXLabels(ctx, pts, y, minGapPx = 44) {
+      if (!pts || !pts.length) return;
+      const n = pts.length;
+      const last = pts[n - 1];
+      ctx.fillStyle = getThemeColors().muted;
+      ctx.font = CANVAS_FONT;
+      ctx.textAlign = "center";
+      let lastDrawnX = -Infinity;
+      for (let i = 0; i < n; i++) {
+        const pt = pts[i];
+        const isFirst = i === 0;
+        const isLast = i === n - 1;
+        if (isFirst) {
+          ctx.fillText(String(pt.label), pt.x, y);
+          lastDrawnX = pt.x;
+        } else if (isLast) {
+          if (pt.x - lastDrawnX >= Math.min(minGapPx, 28)) {
+            ctx.fillText(String(pt.label), pt.x, y);
+          }
+        } else if (pt.x - lastDrawnX >= minGapPx && last.x - pt.x >= minGapPx) {
+          ctx.fillText(String(pt.label), pt.x, y);
+          lastDrawnX = pt.x;
+        }
+      }
+    }
+
+    function initLabPersistence(storageKey, fieldIds) {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (saved && typeof saved === "object") {
+            fieldIds.forEach(id => {
+              const el = document.getElementById(id);
+              if (!el || saved[id] === undefined || saved[id] === null) return;
+              if (el.type === "checkbox") el.checked = Boolean(saved[id]);
+              else el.value = String(saved[id]);
+            });
+          }
+        }
+      } catch (_) {}
+      const persist = () => {
+        try {
+          const out = {};
+          fieldIds.forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            out[id] = el.type === "checkbox" ? Boolean(el.checked) : el.value;
+          });
+          localStorage.setItem(storageKey, JSON.stringify(out));
+        } catch (_) {}
+      };
+      fieldIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener("change", persist);
+        el.addEventListener("input", persist);
+      });
+      return persist;
+    }
+
+    function clearLabPersistence(storageKey) {
+      try { localStorage.removeItem(storageKey); } catch (_) {}
+    }
+
     function downloadCsv(filename, headers, rows) {
       const esc = v => {
         const s = v === null || v === undefined ? "" : String(v);
@@ -1254,9 +1473,106 @@
       const a = document.createElement("a");
       a.href = url; a.download = filename; a.click();
       URL.revokeObjectURL(url);
+      showToast(t("toast_csv"));
+    }
+
+    function initAccessibleTabs() {
+      document.querySelectorAll(".tab-strip").forEach(strip => {
+        if (!strip.getAttribute("role")) strip.setAttribute("role", "tablist");
+        const tabs = Array.from(strip.querySelectorAll(".tab-btn"));
+        const shell = strip.closest(".results-shell");
+        const panes = shell ? Array.from(shell.querySelectorAll(".results-body > .tab-pane")) : [];
+        const sync = () => {
+          tabs.forEach((b, idx) => {
+            if (!b.id) b.id = "tabBtn_" + idx;
+            b.setAttribute("role", "tab");
+            const active = b.classList.contains("active") || b.getAttribute("aria-selected") === "true";
+            b.setAttribute("aria-selected", active ? "true" : "false");
+            b.setAttribute("tabindex", active ? "0" : "-1");
+            if (panes[idx]) {
+              panes[idx].setAttribute("role", "tabpanel");
+              panes[idx].setAttribute("aria-labelledby", b.id);
+            }
+          });
+        };
+        sync();
+        tabs.forEach((btn, idx) => {
+          btn.addEventListener("click", () => {
+            queueMicrotask(() => {
+              sync();
+              if (typeof btn.scrollIntoView === "function") {
+                btn.scrollIntoView({ block: "nearest", inline: "nearest" });
+              }
+            });
+          });
+          btn.addEventListener("keydown", e => {
+            let next = null;
+            if (e.key === "ArrowRight") next = (idx + 1) % tabs.length;
+            else if (e.key === "ArrowLeft") next = (idx - 1 + tabs.length) % tabs.length;
+            else if (e.key === "Home") next = 0;
+            else if (e.key === "End") next = tabs.length - 1;
+            if (next !== null) {
+              e.preventDefault();
+              tabs[next].focus();
+              tabs[next].click();
+            }
+          });
+        });
+        if (!(typeof CSS !== "undefined" && CSS.supports && CSS.supports("animation-timeline", "scroll()")) && typeof IntersectionObserver !== "undefined" && tabs.length >= 2) {
+          const first = tabs[0], last = tabs[tabs.length - 1];
+          const obs = new IntersectionObserver(entries => {
+            entries.forEach(en => {
+              if (en.target === first) strip.classList.toggle("more-start", en.intersectionRatio < 1);
+              if (en.target === last) strip.classList.toggle("more-end", en.intersectionRatio < 1);
+            });
+          }, { root: strip, threshold: 1, rootMargin: "1px" });
+          obs.observe(first);
+          obs.observe(last);
+        }
+      });
+    }
+
+    function initMobileSidebar() {
+      if (!document.body.classList.contains("app-shell")) return;
+      const layout = document.querySelector("main.layout");
+      const sb = layout ? layout.querySelector(".sidebar") : null;
+      if (!layout || !sb || document.getElementById("mobileParamBar")) return;
+      if (!sb.id) sb.id = "labSidebar";
+      const bar = document.createElement("div");
+      bar.className = "mobile-param-bar";
+      bar.id = "mobileParamBar";
+      const lbl = document.createElement("span");
+      lbl.className = "mobile-param-title";
+      lbl.setAttribute("data-i18n", "lbl_params_bar");
+      lbl.textContent = t("lbl_params_bar");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn";
+      btn.id = "btnMobileParamsToggle";
+      btn.setAttribute("aria-expanded", "false");
+      btn.setAttribute("aria-controls", sb.id);
+      btn.textContent = t("btn_params_show");
+      btn.addEventListener("click", () => {
+        const nextOpen = !sb.classList.contains("is-mobile-open");
+        sb.classList.toggle("is-mobile-open", nextOpen);
+        btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+        btn.textContent = nextOpen ? t("btn_params_hide") : t("btn_params_show");
+      });
+      bar.appendChild(lbl);
+      bar.appendChild(btn);
+      layout.parentNode.insertBefore(bar, layout);
     }
 
     function initSharedControls() {
+      initAccessibleTabs();
+      initMobileSidebar();
+      document.querySelectorAll(".table-container").forEach(tc => {
+        if (!tc.hasAttribute("tabindex")) tc.setAttribute("tabindex", "0");
+        if (!tc.getAttribute("role")) tc.setAttribute("role", "region");
+        if (!tc.getAttribute("aria-label") && !tc.getAttribute("aria-labelledby")) {
+          tc.setAttribute("aria-label", t("aria_table_region"));
+        }
+      });
       const langSwitch = document.getElementById("langSwitch");
       if (langSwitch) {
         langSwitch.querySelectorAll("button[data-lang]").forEach(btn => {
@@ -1836,7 +2152,7 @@
     }
 
 
-    const state = { tab: "ladder", mcPaths: 1000, ladRows: [], lastExport: [], crossRows: [], bktSummary: [] };
+    const state = { tab: "ladder", mcPaths: 1000, ladRows: [], lastExport: [], crossRows: [], bktSummary: [], durData: null, ptpData: null };
     const ch3aCal = calibrateCh3AEngine(SHILLER);
 
     // Populate curve selector
@@ -2178,8 +2494,12 @@
       document.getElementById("klStripsSub").textContent = `IRR ${lad.stripsIrr.toFixed(2)}% · ${((spend1 / Math.max(1, lad.stripsTotal)) * 100).toFixed(2)}% ${isZh ? "初始提取率" : "payout"}`;
       document.getElementById("klTips").textContent = fmtExactMoney(lad.tipsTotal);
       document.getElementById("klTipsSub").textContent = `Real IRR ${lad.tipsIrr.toFixed(2)}% · Yr-1 Cash ${fmtExactMoney(lad.yr1TipsCash)}`;
-      document.getElementById("klAff").textContent = `${lad.affS} / ${lad.affT} ${isZh ? "年" : "yrs"}`;
-      document.getElementById("klAffSub").textContent = isZh ? `STRIPS vs TIPS (${fmtCompactMoney(budget)})` : `STRIPS vs TIPS on ${fmtCompactMoney(budget)}`;
+      const affEl = document.getElementById("klAff");
+      affEl.textContent = `${lad.affS} / ${horizon} ${isZh ? "年" : "yrs"}`;
+      affEl.className = "kpi-val " + (Math.min(lad.affS, lad.affT) >= horizon ? "pos" : "exp-col");
+      document.getElementById("klAffSub").textContent = isZh
+        ? `STRIPS ${lad.affS}年 · TIPS ${lad.affT}年 (${fmtCompactMoney(budget)})`
+        : `STRIPS ${lad.affS}y · TIPS ${lad.affT}y on ${fmtCompactMoney(budget)}`;
       document.getElementById("klBei").textContent = lad.beInf.toFixed(2) + "%";
       document.getElementById("klBeiSub").textContent = isZh ? `高出 TIPS ${fmtExactMoney(Math.abs(lad.tipsTotal - lad.stripsTotal))}` : `Spread ${lad.tipsTotal >= lad.stripsTotal ? "+" : ""}${fmtExactMoney(lad.tipsTotal - lad.stripsTotal)}`;
 
@@ -2193,7 +2513,7 @@
         : `<tr><th>Year</th><th>STRIPS Target</th><th>STRIPS YTM</th><th>STRIPS Cost</th><th>TIPS Avail</th><th>TIPS Real YTM</th><th>TIPS Shares</th><th>Coupons Rec</th><th>TIPS Cost</th></tr>`;
       document.getElementById("ladBody").innerHTML = lad.rows.map(r => {
         const av = r.tipsAvail ? (isZh ? "是" : "Yes") : `<span class="year-pill">${isZh ? "缺口" : "Gap"}</span>`;
-        const hl = !r.tipsAvail ? ' style="opacity:0.75;"' : "";
+        const hl = !r.tipsAvail ? ' class="highlight-row"' : "";
         return `<tr${hl}><td>${r.year} (Yr ${r.t})</td><td>${fmtExactMoney(r.stripsTarget)}</td><td>${r.stripsYtm.toFixed(2)}%</td><td>${fmtExactMoney(r.stripsCost)}</td><td>${av}</td><td>${r.tipsYtm !== null && r.tipsYtm !== undefined ? Number(r.tipsYtm).toFixed(2) + "%" : "—"}</td><td>${r.tipsShares.toFixed(2)}</td><td>${fmtExactMoney(r.tipsCouponsRec)}</td><td>${fmtExactMoney(r.tipsCost)}</td></tr>`;
       }).join("");
 
@@ -2202,8 +2522,8 @@
       if (lsc) {
         const { ctx, w, h } = lsc, C = getThemeColors();
         ctx.clearRect(0, 0, w, h);
-        const maxV = Math.max(1000, ...lad.rows.map(r => Math.max(r.stripsCost, r.tipsCost))) * 1.12;
-        const pad = { l: 58, r: 16, t: 18, b: 28 }, cw = w - pad.l - pad.r, ch = h - pad.t - pad.b;
+        const maxV = Math.max(1000, ...lad.rows.map(r => Math.max(r.stripsCost, r.tipsCost))) * 1.16;
+        const pad = { l: 58, r: 16, t: 24, b: 28 }, cw = w - pad.l - pad.r, ch = h - pad.t - pad.b;
         const mapY = v => pad.t + ch - (v / maxV) * ch;
         ctx.strokeStyle = C.grid; ctx.font = CANVAS_FONT; ctx.textAlign = "right";
         computeNiceLinearTicks(0, maxV, 4).forEach(v => {
@@ -2212,7 +2532,9 @@
         });
         const grpW = cw / lad.rows.length;
         const bw = Math.max(2, grpW * 0.38);
+        let maxTipsIdx = -1, maxTipsVal = 0;
         lad.rows.forEach((r, i) => {
+          if (r.tipsAvail && r.tipsCost > spend1 * 1.35 && r.tipsCost > maxTipsVal) { maxTipsVal = r.tipsCost; maxTipsIdx = i; }
           const x0 = pad.l + i * grpW + grpW * 0.1;
           const yS = mapY(r.stripsCost), yT = mapY(r.tipsCost);
           ctx.fillStyle = C.bond; ctx.fillRect(x0, yS, bw, pad.t + ch - yS);
@@ -2222,6 +2544,12 @@
             ctx.fillText(String(r.year), x0 + bw, h - 8);
           }
         });
+        if (maxTipsIdx >= 0) {
+          const xPeak = pad.l + maxTipsIdx * grpW + grpW * 0.1 + bw * 1.5;
+          const yPeak = mapY(maxTipsVal);
+          ctx.fillStyle = C.text; ctx.font = CANVAS_LABEL_FONT; ctx.textAlign = "center";
+          ctx.fillText(isZh ? "缺口预留" : "Gap reserve", Math.min(w - pad.r - 36, Math.max(pad.l + 36, xPeak)), Math.max(13, yPeak - 6));
+        }
       }
 
       // 2. Duration Tab
@@ -2229,6 +2557,14 @@
       const cPct = Math.max(0, parseFloat(document.getElementById("bCoup").value) || 0);
       const y0Pct = parseFloat(document.getElementById("bY0").value) || 2.0;
       const dYPct = parseFloat(document.getElementById("bShock").value) || 1.0;
+      const bondSum = document.getElementById("ch7BondSummary");
+      if (bondSum) bondSum.textContent = `${T}Y · ${cPct.toFixed(1)}% coup · ${y0Pct.toFixed(1)}% YTM · ±${dYPct.toFixed(1)}%`;
+      const bktYrsVal = Math.min(20, Math.max(3, parseInt(document.getElementById("bktYrs").value, 10) || 10));
+      const bktHorVal = Math.min(45, Math.max(25, parseInt(document.getElementById("bktHor").value, 10) || 40));
+      const bktSum = document.getElementById("ch7BktSummary");
+      if (bktSum) bktSum.textContent = isZh
+        ? `${bktYrsVal}年阶梯 · ${bktHorVal}年 · ${state.mcPaths} 次`
+        : `${bktYrsVal}Y ladder · ${bktHorVal}Y plan · ${state.mcPaths} runs`;
       const baseB = bondAnalytics(1000, cPct, T, y0Pct);
       const upB = bondAnalytics(1000, cPct, T, y0Pct - dYPct);
       const dnB = bondAnalytics(1000, cPct, T, y0Pct + dYPct);
@@ -2285,6 +2621,7 @@
           ctx.stroke();
           ctx.fillStyle = C.muted; ctx.textAlign = "center";
           [-3, -1, 0, 1, 3].forEach(d => ctx.fillText((d > 0 ? "+" : "") + d + "%", mapX(d), h - 8));
+          state.durData = { padL: pad.l, cw, xs };
         }
 
         const ptp = setupCanvas(document.getElementById("ptpCanvas"));
@@ -2313,6 +2650,7 @@
           ctx.stroke();
           ctx.fillStyle = C.muted; ctx.textAlign = "center";
           [0, Math.round(T / 2), T].forEach(t => ctx.fillText("Yr " + t, mapX(t), h - 8));
+          state.ptpData = { padL: pad.l, cw, T, indiv };
         }
       }
 
@@ -2399,6 +2737,42 @@
         `<div class="tip-row"><span>TIPS Cost</span><span>${fmtExactMoney(r.tipsCost)}</span></div>`;
       placeTooltip(tip, canvas, e.clientX, e.clientY);
     });
+    attachCanvasHover(document.getElementById("durCurveCanvas"), document.getElementById("durCurveTip"), (e, canvas, tip) => {
+      if (!e || !state.durData) return;
+      const { padL, cw, xs } = state.durData;
+      const p = xs[Math.round(Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw))) * (xs.length - 1))];
+      tip.innerHTML = `<strong>Δy = ${(p.dy > 0 ? "+" : "") + p.dy.toFixed(2)}%</strong>` +
+        `<div class="tip-row"><span>${t("leg_exact_px")}</span><span>${fmtPct(p.ex, 2, true)}</span></div>` +
+        `<div class="tip-row"><span>${t("leg_lin_dur")}</span><span>${fmtPct(p.ln, 2, true)}</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("ptpCanvas"), document.getElementById("ptpTip"), (e, canvas, tip) => {
+      if (!e || !state.ptpData) return;
+      const { padL, cw, T, indiv } = state.ptpData;
+      const tYr = Math.round(Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw))) * T);
+      tip.innerHTML = `<strong>Yr ${tYr}</strong><div class="tip-row"><span>${t("leg_indiv_ptp")}</span><span>$${indiv[tYr].toFixed(2)}</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("crossCanvas"), document.getElementById("crossTip"), (e, canvas, tip) => {
+      if (!e || !crossCache.worstByH) return;
+      const rows = crossCache.worstByH;
+      const padL = 48, padR = 16, cw = canvas.getBoundingClientRect().width - padL - padR;
+      const r = rows[Math.round(Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw))) * (rows.length - 1))];
+      tip.innerHTML = `<strong>${r.h}Y Horizon</strong>` +
+        `<div class="tip-row"><span>${t("leg_eq")}</span><span>${r.minER.toFixed(2)}%/yr</span></div>` +
+        `<div class="tip-row"><span>${t("leg_bd")}</span><span>${r.minBR.toFixed(2)}%/yr</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("bktBarCanvas"), document.getElementById("bktBarTip"), (e, canvas, tip) => {
+      if (!e || !state.bktSummary || !state.bktSummary.length) return;
+      const padL = 46, padR = 16, cw = canvas.getBoundingClientRect().width - padL - padR;
+      const idx = Math.max(0, Math.min(state.bktSummary.length - 1, Math.floor(((e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw)) * state.bktSummary.length)));
+      const r = state.bktSummary[idx];
+      tip.innerHTML = `<strong>${currentLang === "zh-CN" ? r.zh : r.en}</strong>` +
+        `<div class="tip-row"><span>Success</span><span>${r.succPct.toFixed(1)}%</span></div>` +
+        `<div class="tip-row"><span>Med End</span><span>${fmtCompactMoney(r.p50)}</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
 
     function applyPreset(name) {
       document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b.dataset.preset === name));
@@ -2439,7 +2813,18 @@
       updateAll();
     }));
     document.querySelectorAll(".preset-btn").forEach(b => b.addEventListener("click", () => applyPreset(b.dataset.preset)));
-    document.getElementById("btnReset").addEventListener("click", () => applyPreset("wsj2017"));
+    document.getElementById("btnReset").addEventListener("click", () => {
+      clearLabPersistence("pfau_ch7_v1");
+      document.getElementById("ladBudget").value = "1,000,000";
+      document.getElementById("bMat").value = "30";
+      document.getElementById("bCoup").value = "2.0";
+      document.getElementById("bY0").value = "2.0";
+      document.getElementById("bShock").value = "1.0";
+      document.getElementById("bktYrs").value = "10";
+      document.getElementById("bktHor").value = "40";
+      applyPreset("wsj2017");
+      showToast(t("toast_reset"));
+    });
     document.getElementById("btnExportCsv").addEventListener("click", () => {
       downloadCsv("pfau_ch7_bond_ladder.csv", ["Year", "Rung", "STRIPS_Target", "STRIPS_YTM", "STRIPS_Cost", "TIPS_Avail", "TIPS_Real_YTM", "TIPS_Shares", "TIPS_Coupons", "TIPS_Cost"], state.lastExport);
     });
@@ -2451,6 +2836,7 @@
     window.addEventListener("resize", () => requestAnimationFrame(updateAll));
 
     initSharedControls();
+    initLabPersistence("pfau_ch7_v1", ["curveSel", "ladSpend", "ladBudget", "ladHorizon", "ladCola", "bMat", "bCoup", "bY0", "bShock", "bktYrs", "bktHor"]);
     applyStaticI18n();
     updateAll();
 

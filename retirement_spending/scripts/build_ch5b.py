@@ -38,7 +38,10 @@ def build_ch5b():
       </div>
 
       <div class="side-section">
-        <div class="sec-head-static"><h2 class="sec-title" data-i18n="sec_spend">Age-Spending Pattern</h2></div>
+        <div class="sec-head-static">
+          <h2 class="sec-title" data-i18n="sec_spend">Age-Spending Pattern</h2>
+          <button type="button" class="info-btn" data-info-key="info_ch5b_smile" aria-expanded="false" aria-label="Spending smile guide" data-i18n-aria-label="aria_info_smile">?</button>
+        </div>
         <div class="control-group">
           <label for="spendModel"><span data-i18n="lbl_spend_model">Real spending path</span></label>
           <select id="spendModel">
@@ -70,8 +73,14 @@ def build_ch5b():
         </div>
       </div>
 
-      <div class="side-section">
-        <div class="sec-head-static"><h2 class="sec-title" data-i18n="sec_glide">Legacy, Mortality &amp; Glidepath</h2></div>
+      <details class="side-section" id="detailsCh5bAdv">
+        <summary>
+          <div class="sec-text">
+            <span class="sec-title" data-i18n="sec_glide">Legacy, Mortality &amp; Glidepath</span>
+            <span class="sec-summary" id="ch5bAdvSummary">Deplete · Couple · 30→70% Eq</span>
+          </div>
+          <span class="chev">&#9656;</span>
+        </summary>
         <div class="control-group row-2">
           <div>
             <label for="preserveMode"><span data-i18n="lbl_preserve">Terminal objective</span></label>
@@ -113,7 +122,7 @@ def build_ch5b():
             </select>
           </div>
         </div>
-      </div>
+      </details>
     </aside>
 
     <section class="workspace" aria-label="Simulation outputs" data-i18n-aria-label="aria_workspace">
@@ -144,16 +153,22 @@ def build_ch5b():
                     <div class="legend-item"><span class="swatch" style="background:var(--muted);"></span><span data-i18n="leg_const">Constant Real</span></div>
                   </div>
                 </div>
-                <div class="chart-wrap"><canvas id="smileCanvas" height="255"></canvas><div class="tooltip" id="smileTip"></div></div>
+                <div class="chart-wrap"><canvas id="smileCanvas" height="255" role="img" aria-label="Real spending trajectories by age" data-i18n-aria-label="aria_smile_chart"></canvas><div class="tooltip" id="smileTip"></div></div>
               </div>
               <div class="grid-cell">
-                <div class="legend"><strong data-i18n="ttl_ex520">Ex. 5.20: Rolling Historical 30-Yr MWR (Pattern vs. Constant)</strong></div>
-                <div class="chart-wrap"><canvas id="smileMwrCanvas" height="255"></canvas><div class="tooltip" id="smileMwrTip"></div></div>
+                <div class="legend">
+                  <strong data-i18n="ttl_ex520">Ex. 5.20: Rolling Historical 30-Yr MWR (Pattern vs. Constant)</strong>
+                  <div class="legend-items">
+                    <div class="legend-item"><span class="swatch" style="background:var(--port);"></span><span data-i18n="leg_sel_pat">Selected Pattern</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--muted);"></span><span data-i18n="leg_const">Constant Real</span></div>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="smileMwrCanvas" height="255" role="img" aria-label="Rolling historical 30-year MWR by spending pattern" data-i18n-aria-label="aria_sm_mwr_chart"></canvas><div class="tooltip" id="smileMwrTip"></div></div>
               </div>
             </div>
             <div class="panel-block">
-              <div class="card-title"><h3 class="sec-title" data-i18n="ttl_jpm">J.P. Morgan / Roy &amp; Carson (2015) Five Household Spending Profiles</h3></div>
-              <div class="table-container" style="max-height:none;"><table><thead id="jpmHead"></thead><tbody id="jpmBody"></tbody></table></div>
+              <div class="card-title"><h2 class="sec-title" data-i18n="ttl_jpm">J.P. Morgan / Roy &amp; Carson (2015) Five Household Spending Profiles</h2></div>
+              <div class="table-container no-sticky-col" tabindex="0" role="region" data-i18n-aria-label="aria_table_region" style="max-height:none;"><table><thead id="jpmHead"></thead><tbody id="jpmBody"></tbody></table></div>
             </div>
           </div>
 
@@ -166,16 +181,30 @@ def build_ch5b():
             </div>
             <div class="split-grid">
               <div class="grid-cell">
-                <div class="legend"><strong data-i18n="ttl_ex522">Ex. 5.22–5.24: SAFEMAX by Horizon (100/50/0% Eq) vs. IRS RMD %</strong></div>
-                <div class="chart-wrap"><canvas id="horCanvas" height="255"></canvas><div class="tooltip" id="horTip"></div></div>
+                <div class="legend">
+                  <strong data-i18n="ttl_ex522">Ex. 5.22–5.24: SAFEMAX by Horizon (100/50/0% Eq) vs. IRS RMD %</strong>
+                  <div class="legend-items">
+                    <div class="legend-item"><span class="swatch" style="background:var(--equity);"></span><span>100% Eq</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--port);"></span><span>50/50</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--bond);"></span><span>0% Eq</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--danger);"></span><span>RMD %</span></div>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="horCanvas" height="255" role="img" aria-label="SAFEMAX by planning horizon vs IRS RMD rates" data-i18n-aria-label="aria_hor_chart"></canvas><div class="tooltip" id="horTip"></div></div>
               </div>
               <div class="grid-cell">
-                <div class="legend"><strong data-i18n="ttl_comp">Fixed-Horizon Ruin vs. Mortality-Weighted Lifetime Ruin (MC)</strong></div>
-                <div class="chart-wrap"><canvas id="compCanvas" height="255"></canvas><div class="tooltip" id="compTip"></div></div>
+                <div class="legend">
+                  <strong data-i18n="ttl_comp">Fixed-Horizon Ruin vs. Mortality-Weighted Lifetime Ruin (MC)</strong>
+                  <div class="legend-items">
+                    <div class="legend-item"><span class="swatch" style="background:var(--muted);"></span><span data-i18n="leg_fixed_hor">Fixed Horizon</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--danger);"></span><span data-i18n="leg_life_ruin">Lifetime Ruin</span></div>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="compCanvas" height="255" role="img" aria-label="Fixed-horizon vs mortality-weighted lifetime ruin probability" data-i18n-aria-label="aria_comp_chart"></canvas><div class="tooltip" id="compTip"></div></div>
               </div>
             </div>
             <div class="panel-block">
-              <div class="card-title"><h3 class="sec-title" data-i18n="ttl_ex514">Ex. 5.14–5.15: Cohort MWR &amp; Remaining Wealth under 4% WR</h3></div>
+              <div class="card-title"><h2 class="sec-title" data-i18n="ttl_ex514">Ex. 5.14–5.15: Cohort MWR &amp; Remaining Wealth under 4% WR</h2></div>
               <div class="table-container" style="max-height:260px;"><table><thead id="legHead"></thead><tbody id="legBody"></tbody></table></div>
             </div>
           </div>
@@ -188,12 +217,18 @@ def build_ch5b():
               <div class="kpi"><div class="kpi-label" data-i18n="kt_best_pair">Best Heatmap Pair (Success %)</div><div class="kpi-val pos" id="ktBest">—</div><div class="kpi-sub" id="ktBestSub">—</div></div>
             </div>
             <div class="panel-block">
-              <div class="card-title"><h3 class="sec-title" data-i18n="ttl_ex529">Ex. 5.29: Start Equity % × End Equity % Monte Carlo Success Rate (%)</h3><span class="subhead" id="tentSub"></span></div>
+              <div class="card-title"><h2 class="sec-title" data-i18n="ttl_ex529">Ex. 5.29: Start Equity % × End Equity % Monte Carlo Success Rate (%)</h2><span class="subhead" id="tentSub"></span></div>
               <div class="table-container" style="max-height:none;"><table><thead id="tentHead"></thead><tbody id="tentBody"></tbody></table></div>
             </div>
             <div class="panel-block">
-              <div class="legend"><strong data-i18n="ttl_tent_curve">Selected Glidepath Weight Schedule &amp; 1966 Real Wealth Comparison</strong></div>
-              <div class="chart-wrap"><canvas id="tentCanvas" height="235"></canvas><div class="tooltip" id="tentTip"></div></div>
+              <div class="legend">
+                <strong data-i18n="ttl_tent_curve">Selected Glidepath Weight Schedule &amp; 1966 Real Wealth Comparison</strong>
+                <div class="legend-items">
+                  <div class="legend-item"><span class="swatch" style="background:var(--muted);"></span><span data-i18n="leg_static_eq">Static Start Eq</span></div>
+                  <div class="legend-item"><span class="swatch" style="background:var(--success);"></span><span data-i18n="leg_rising_gp">Rising Glidepath</span></div>
+                </div>
+              </div>
+              <div class="chart-wrap"><canvas id="tentCanvas" height="235" role="img" aria-label="1966 stagflation balance for static vs rising equity glidepath" data-i18n-aria-label="aria_tent_chart"></canvas><div class="tooltip" id="tentTip"></div></div>
             </div>
           </div>
         </div>
@@ -265,6 +300,21 @@ def build_ch5b():
         "kt_best_pair": {"en-UK": "Best Heatmap Pair (Success %)", "zh-CN": "热力图最优股比组合"},
         "ttl_ex529": {"en-UK": "Ex. 5.29: Start Equity % × End Equity % Monte Carlo Success Rate (%)", "zh-CN": "图 5.29：期初股票% × 期末股票% 蒙特卡洛成功率矩阵 (%)"},
         "ttl_tent_curve": {"en-UK": "Selected Glidepath Weight Schedule & 1966 Real Wealth Comparison", "zh-CN": "所选滑道股票权重变化与 1966 历史模拟对比"},
+        "aria_info_smile": {"en-UK": "Spending smile explanation", "zh-CN": "支出微笑曲线说明"},
+        "info_ch5b_smile": {
+            "en-UK": "Empirically, retiree real spending tends to decline through the mid-70s before health care and long-term care lift late-life spending (the 'smile'), allowing higher initial withdrawal rates than constant CPI indexing.",
+            "zh-CN": "实证研究表明退休真实消费在 70 多岁常呈温和下行，晚年随医疗护理上升呈 U 形“微笑曲线”，因此相比纯固定购买力，起步可多提取约 0.2%–0.6%。"
+        },
+        "leg_sel_pat": {"en-UK": "Selected Pattern", "zh-CN": "所选支出模式"},
+        "leg_fixed_hor": {"en-UK": "Fixed Horizon", "zh-CN": "固定期限耗尽率"},
+        "leg_life_ruin": {"en-UK": "Lifetime Ruin", "zh-CN": "存活期内破产率"},
+        "leg_static_eq": {"en-UK": "Static Start Eq", "zh-CN": "固定初始股比"},
+        "leg_rising_gp": {"en-UK": "Rising Glidepath", "zh-CN": "递增股票滑道"},
+        "aria_smile_chart": {"en-UK": "Real spending trajectory by age", "zh-CN": "按年龄变化的实际支出轨迹图"},
+        "aria_sm_mwr_chart": {"en-UK": "Rolling historical MWR for selected spending pattern vs constant real", "zh-CN": "滚动历史 MWR：所选支出模式 vs 固定实际支出"},
+        "aria_hor_chart": {"en-UK": "SAFEMAX by planning horizon vs IRS RMD percentages", "zh-CN": "各规划年限 SAFEMAX 与 IRS RMD 比例对比图"},
+        "aria_comp_chart": {"en-UK": "Fixed-horizon vs lifetime mortality-weighted ruin probability", "zh-CN": "固定期限破产率与考虑死亡率终生破产率对比图"},
+        "aria_tent_chart": {"en-UK": "1966 stagflation balance for static vs rising equity glidepath", "zh-CN": "1966 年样本下固定股比与递增滑道资产对比图"},
     }
 
     embedded = (
@@ -273,7 +323,7 @@ def build_ch5b():
         f"    const MORT = {dump_json_inline(mort)};\n"
     )
     page_js = SHARED_SIM_JS + r"""
-    const state = { tab: "smile", seed: 202605, lastExport: [] };
+    const state = { tab: "smile", seed: 202605, lastExport: [], smileData: null, smileMwrData: null, horData: null, compData: null, tentData: null };
     const CH3A_CAL = calibrateCh3AEngine(SHILLER);
 
     function blanchettMultipliers(horizon, budget65) {
@@ -386,6 +436,7 @@ def build_ch5b():
         });
         ctx.fillStyle = C.muted; ctx.textAlign = "center";
         for (let t = 0; t < H; t += 10) ctx.fillText("Age " + (65 + t), mapX(t), h - 8);
+        state.smileData = { padL: pad.l, cw, H, budget65, mSmile, mBasu, mConst };
       }
 
       const sc2 = setupCanvas(document.getElementById("smileMwrCanvas"));
@@ -397,13 +448,14 @@ def build_ch5b():
         const mapY = v => pad.t + ch - (v / maxM) * ch;
         ctx.strokeStyle = C.grid; ctx.font = CANVAS_FONT; ctx.textAlign = "right"; ctx.fillStyle = C.muted;
         computeNiceLinearTicks(0, maxM, 4).forEach(v => { const y = mapY(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke(); ctx.fillText(v + "%", pad.l - 5, y + 4); });
-        [[cMwr, C.muted, 1.7], [sMwr, C.success, 2.4]].forEach(([arr, col, lw]) => {
+        [[cMwr, C.muted, 1.7], [sMwr, C.port, 2.4]].forEach(([arr, col, lw]) => {
           ctx.beginPath(); ctx.strokeStyle = col; ctx.lineWidth = lw;
           arr.forEach((v, i) => { const x = mapX(i), y = mapY(v); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
           ctx.stroke();
         });
         ctx.fillStyle = C.muted; ctx.textAlign = "center";
-        yrs.forEach((y, i) => { if (y % 15 === 0) ctx.fillText(String(y), mapX(i), h - 8); });
+        drawSafeXLabels(ctx, yrs.map((y, i) => ({ label: String(y), x: mapX(i), y })).filter(p => p.y % 15 === 0), h - 8, 42);
+        state.smileMwrData = { padL: pad.l, cw, yrs, sMwr, cMwr };
       }
 
       const isZh = currentLang === "zh-CN";
@@ -414,7 +466,7 @@ def build_ch5b():
         ["Globetrotters", "环球旅行型", "5% (13% of $1M+)", "Heavy travel outlays at age 75+; spending stays high with inflation", "高净值人群占比达13%，75岁后仍大量旅行，不宜套用递减曲线"],
         ["Health-Care Spenders", "医疗支出型", "4%", "28% of income on health care; real spending rises earlier than peers", "医疗占比达28%，实际支出更早迎来上拐点"],
       ];
-      document.getElementById("jpmHead").innerHTML = `<tr><th>${isZh ? "家庭类型" : "Profile"}</th><th>${isZh ? "占比" : "Share"}</th><th>${isZh ? "支出特征与规划启示" : "Spending Behavior & Planning Implication"}</th></tr>`;
+      document.getElementById("jpmHead").innerHTML = `<tr><th>${isZh ? "家庭类型" : "Profile"}</th><th>${isZh ? "占比" : "Share"}</th><th class="text-left">${isZh ? "支出特征与规划启示" : "Spending Behavior & Planning Implication"}</th></tr>`;
       document.getElementById("jpmBody").innerHTML = jpm.map(r => `<tr><td><strong>${isZh ? r[1] : r[0]}</strong></td><td>${r[2]}</td><td style="text-align:left;white-space:normal;font-family:var(--font);">${isZh ? r[4] : r[3]}</td></tr>`).join("");
     }
 
@@ -494,7 +546,8 @@ def build_ch5b():
           ctx.stroke(); ctx.setLineDash([]);
         });
         ctx.fillStyle = C.muted; ctx.textAlign = "center";
-        hGrid.forEach((g, i) => { if (g.h % 5 === 0) ctx.fillText(g.h + "y", mapX(i), h - 8); });
+        drawSafeXLabels(ctx, hGrid.map((g, i) => ({ label: g.h + "y", x: mapX(i), h: g.h })).filter(p => p.h % 5 === 0), h - 8, 36);
+        state.horData = { padL: pad.l, cw, hGrid };
       }
 
       const sc2 = setupCanvas(document.getElementById("compCanvas"));
@@ -513,6 +566,7 @@ def build_ch5b():
         });
         ctx.fillStyle = C.muted; ctx.textAlign = "center";
         [0, 14, 29, 44].forEach(t => ctx.fillText("Age " + (66 + t), mapX(t), h - 8));
+        state.compData = { padL: pad.l, cw, fixedRuin, lifeRuin, Nmc };
       }
 
       const isZh = currentLang === "zh-CN";
@@ -601,8 +655,11 @@ def build_ch5b():
           ctx.stroke();
         });
         ctx.fillStyle = C.muted; ctx.textAlign = "center";
-        [0, 10, 20, 30].filter(t => t < p66Glide.length).forEach(t => ctx.fillText("Yr " + t, mapX(t), h - 8));
+        drawSafeXLabels(ctx, [0, 10, 20, 30].filter(t => t < p66Glide.length).map(t => ({ label: "Yr " + t, x: mapX(t) })), h - 8, 40);
+        state.tentData = { padL: pad.l, cw, p66Stat, p66Glide };
       }
+      const advEl = document.getElementById("ch5bAdvSummary");
+      if (advEl) advEl.textContent = `${document.getElementById("preserveMode").value} · ${document.getElementById("hhMortality").value} · ${Math.round(gpStart * 100)}→${Math.round(gpEnd * 100)}% Eq`;
     }
 
     function applyPreset(name) {
@@ -635,7 +692,21 @@ def build_ch5b():
       });
     });
     document.querySelectorAll(".preset-btn").forEach(b => b.addEventListener("click", () => applyPreset(b.dataset.preset)));
-    document.getElementById("btnReset").addEventListener("click", () => applyPreset("smile"));
+    document.getElementById("btnReset").addEventListener("click", () => {
+      clearLabPersistence("pfau_ch5b_v1");
+      document.getElementById("initBudget").value = "100,000";
+      document.getElementById("horizonYrs").value = "30";
+      document.getElementById("hcInfPct").value = "7.0";
+      document.getElementById("cpiBasePct").value = "3.0";
+      document.getElementById("preserveMode").value = "deplete";
+      document.getElementById("hhMortality").value = "couple";
+      document.getElementById("gpStartEq").value = "30";
+      document.getElementById("gpEndEq").value = "70";
+      document.getElementById("tentWrPct").value = "4.0";
+      document.getElementById("tentMcMode").value = "ch3a";
+      applyPreset("smile");
+      showToast(t("toast_reset"));
+    });
     document.getElementById("btnExportCsv").addEventListener("click", () => {
       downloadCsv("pfau_ch5b_smile_mwr.csv", ["Year", "Const_MWR_pct", "Selected_Pattern_MWR_pct"], state.lastExport);
     });
@@ -644,9 +715,58 @@ def build_ch5b():
       el.addEventListener("input", updateAll);
       el.addEventListener("change", updateAll);
     });
+    attachCanvasHover(document.getElementById("smileCanvas"), document.getElementById("smileTip"), (e, canvas, tip) => {
+      if (!e || !state.smileData) return;
+      const { padL, cw, H, budget65, mSmile, mBasu, mConst } = state.smileData;
+      const tIdx = Math.round(Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw))) * (H - 1));
+      tip.innerHTML = `<strong>Age ${65 + tIdx}</strong>` +
+        `<div class="tip-row"><span>${t("leg_smile")}</span><span>${fmtExactMoney(mSmile[tIdx] * budget65)}</span></div>` +
+        `<div class="tip-row"><span>${t("leg_basu")}</span><span>${fmtExactMoney(mBasu[tIdx] * budget65)}</span></div>` +
+        `<div class="tip-row"><span>${t("leg_const")}</span><span>${fmtExactMoney(mConst[tIdx] * budget65)}</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("smileMwrCanvas"), document.getElementById("smileMwrTip"), (e, canvas, tip) => {
+      if (!e || !state.smileMwrData) return;
+      const { padL, cw, yrs, sMwr, cMwr } = state.smileMwrData;
+      const i = Math.round(Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw))) * (yrs.length - 1));
+      tip.innerHTML = `<strong>${yrs[i]}</strong>` +
+        `<div class="tip-row"><span>${t("leg_sel_pat")}</span><span>${sMwr[i].toFixed(2)}%</span></div>` +
+        `<div class="tip-row"><span>${t("leg_const")}</span><span>${cMwr[i].toFixed(2)}%</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("horCanvas"), document.getElementById("horTip"), (e, canvas, tip) => {
+      if (!e || !state.horData) return;
+      const { padL, cw, hGrid } = state.horData;
+      const g = hGrid[Math.round(Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw))) * (hGrid.length - 1))];
+      tip.innerHTML = `<strong>${g.h} yrs</strong>` +
+        `<div class="tip-row"><span>100% Eq</span><span>${g.s100.toFixed(2)}%</span></div>` +
+        `<div class="tip-row"><span>50/50</span><span>${g.s50.toFixed(2)}%</span></div>` +
+        `<div class="tip-row"><span>0% Eq</span><span>${g.s0.toFixed(2)}%</span></div>` +
+        (g.rmdPct ? `<div class="tip-row"><span>RMD %</span><span>${g.rmdPct.toFixed(2)}%</span></div>` : "");
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("compCanvas"), document.getElementById("compTip"), (e, canvas, tip) => {
+      if (!e || !state.compData) return;
+      const { padL, cw, fixedRuin, lifeRuin, Nmc } = state.compData;
+      const tIdx = Math.round(Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw))) * 49);
+      tip.innerHTML = `<strong>Age ${66 + tIdx}</strong>` +
+        `<div class="tip-row"><span>${t("leg_fixed_hor")}</span><span>${((fixedRuin[tIdx] / Nmc) * 100).toFixed(1)}%</span></div>` +
+        `<div class="tip-row"><span>${t("leg_life_ruin")}</span><span>${((lifeRuin[tIdx] / Nmc) * 100).toFixed(1)}%</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("tentCanvas"), document.getElementById("tentTip"), (e, canvas, tip) => {
+      if (!e || !state.tentData) return;
+      const { padL, cw, p66Stat, p66Glide } = state.tentData;
+      const tIdx = Math.round(Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw))) * (p66Glide.length - 1));
+      tip.innerHTML = `<strong>1966 · Yr ${tIdx}</strong>` +
+        `<div class="tip-row"><span>${t("leg_rising_gp")}</span><span>$${p66Glide[tIdx].toFixed(1)}</span></div>` +
+        `<div class="tip-row"><span>${t("leg_static_eq")}</span><span>$${p66Stat[tIdx].toFixed(1)}</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
     window.addEventListener("resize", () => requestAnimationFrame(updateAll));
 
     initSharedControls();
+    initLabPersistence("pfau_ch5b_v1", ["spendModel", "initBudget", "horizonYrs", "hcInfPct", "cpiBasePct", "preserveMode", "hhMortality", "gpStartEq", "gpEndEq", "tentWrPct", "tentMcMode"]);
     applyStaticI18n();
     updateAll();
 """

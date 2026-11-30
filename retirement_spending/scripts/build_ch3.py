@@ -37,12 +37,15 @@ def build_ch3():
       </div>
 
       <div class="side-section">
-        <div class="sec-head-static"><h2 class="sec-title" data-i18n="sec_params">Simulation Parameters</h2></div>
+        <div class="sec-head-static">
+          <h2 class="sec-title" data-i18n="sec_params">Simulation Parameters</h2>
+          <button type="button" class="info-btn" data-info-key="info_ch3_sorr" aria-expanded="false" aria-label="Sequence-of-returns risk note" data-i18n-aria-label="aria_info_sorr">?</button>
+        </div>
         <div class="control-group">
           <label for="datasetSelect"><span data-i18n="lbl_dataset">Historical dataset</span></label>
           <select id="datasetSelect">
-            <option value="nyu" selected data-i18n="ds_nyu">NYU Stern US SBBI Proxy (1928–2025)</option>
-            <option value="shiller" data-i18n="ds_shiller">Robert Shiller Long-Run US (1871–2025)</option>
+            <option value="nyu" selected data-i18n="ds_nyu">NYU Stern US SBBI (1928–2025)</option>
+            <option value="shiller" data-i18n="ds_shiller">Shiller Long-Run US (1871–2025)</option>
           </select>
         </div>
         <div class="control-group">
@@ -64,16 +67,6 @@ def build_ch3():
         </div>
         <div class="control-group row-2">
           <div>
-            <label for="workYrs"><span data-i18n="lbl_work_yrs">Career yrs (Adam)</span></label>
-            <input type="number" id="workYrs" value="30" min="10" max="40" step="5" />
-          </div>
-          <div>
-            <label for="saveRatePct"><span data-i18n="lbl_save_rate">Savings rate (%)</span></label>
-            <input type="number" id="saveRatePct" value="15" min="5" max="40" step="1" />
-          </div>
-        </div>
-        <div class="control-group row-2">
-          <div>
             <label for="focusCohort"><span data-i18n="lbl_focus_yr">Highlight cohort</span></label>
             <select id="focusCohort"></select>
           </div>
@@ -85,6 +78,26 @@ def build_ch3():
             </select>
           </div>
         </div>
+      </div>
+
+      <details class="side-section" id="detailsCh3Adv">
+        <summary>
+          <div class="sec-text">
+            <span class="sec-title" data-i18n="sec_lifecycle_mc">Lifecycle &amp; Monte Carlo (Tabs 2–3)</span>
+            <span class="sec-summary" id="ch3AdvSummary">30y career · 15% save · Bootstrap</span>
+          </div>
+          <span class="chev">&#9656;</span>
+        </summary>
+        <div class="control-group row-2">
+          <div>
+            <label for="workYrs"><span data-i18n="lbl_work_yrs">Career yrs (Adam)</span></label>
+            <input type="number" id="workYrs" value="30" min="10" max="40" step="5" />
+          </div>
+          <div>
+            <label for="saveRatePct"><span data-i18n="lbl_save_rate">Savings rate (%)</span></label>
+            <input type="number" id="saveRatePct" value="15" min="5" max="40" step="1" />
+          </div>
+        </div>
         <div class="control-group">
           <label><span data-i18n="lbl_mc_mode">Monte Carlo engine (10,000 runs)</span></label>
           <div class="seg-ctl" id="mcModeCtl" role="group">
@@ -92,7 +105,7 @@ def build_ch3():
             <button type="button" data-v="ch3a" aria-pressed="false" data-i18n="mc_ch3a">Ch. 3A Low-Yield AR(1)</button>
           </div>
         </div>
-      </div>
+      </details>
     </aside>
 
     <section class="workspace" aria-label="Simulation outputs" data-i18n-aria-label="aria_workspace">
@@ -123,18 +136,21 @@ def build_ch3():
                   <div class="legend-items">
                     <div class="legend-item"><span class="swatch" style="background:var(--port);"></span><span data-i18n="leg_focus">Highlighted</span></div>
                     <div class="legend-item"><span class="swatch" style="background:var(--accent);"></span><span data-i18n="leg_fixed_avg">Fixed Mean CAGR</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--border-strong);"></span><span data-i18n="leg_other_coh">Other cohorts</span></div>
                   </div>
                 </div>
-                <div class="chart-wrap"><canvas id="glideCanvas" height="270"></canvas><div class="tooltip" id="glideTip"></div></div>
+                <div class="chart-wrap"><canvas id="glideCanvas" height="270" role="img" aria-label="Historical rolling real wealth paths" data-i18n-aria-label="aria_glide_chart"></canvas><div class="tooltip" id="glideTip"></div></div>
               </div>
               <div class="grid-cell">
                 <div class="legend">
                   <strong data-i18n="ttl_ex33">Ex. 3.3: Current Withdrawal Rate ($W_t / V_t$, capped 30%)</strong>
                   <div class="legend-items">
+                    <div class="legend-item"><span class="swatch" style="background:var(--port);"></span><span data-i18n="leg_focus">Highlighted</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--border-strong);"></span><span data-i18n="leg_other_coh">Other cohorts</span></div>
                     <div class="legend-item"><span class="swatch" style="background:var(--danger);"></span><span data-i18n="leg_10pct">10% Tipping Point</span></div>
                   </div>
                 </div>
-                <div class="chart-wrap"><canvas id="wrCanvas" height="270"></canvas><div class="tooltip" id="wrTip"></div></div>
+                <div class="chart-wrap"><canvas id="wrCanvas" height="270" role="img" aria-label="Current withdrawal rate spirals" data-i18n-aria-label="aria_wr_chart"></canvas><div class="tooltip" id="wrTip"></div></div>
               </div>
             </div>
           </div>
@@ -148,12 +164,24 @@ def build_ch3():
             </div>
             <div class="split-grid">
               <div class="grid-cell">
-                <div class="legend"><strong data-i18n="ttl_ex34">Ex. 3.4 &amp; 3.5: Career Wealth Multiple vs. Sustainable WR</strong></div>
-                <div class="chart-wrap"><canvas id="adamCanvas" height="250"></canvas><div class="tooltip" id="adamTip"></div></div>
+                <div class="legend">
+                  <strong data-i18n="ttl_ex34">Ex. 3.4 &amp; 3.5: Career Wealth Multiple vs. Sustainable WR</strong>
+                  <div class="legend-items">
+                    <div class="legend-item"><span class="swatch" style="background:var(--accent);"></span><span data-i18n="leg_career_mult">Career Multiple</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--port);"></span><span data-i18n="leg_ret_mwr">Retiree MWR</span></div>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="adamCanvas" height="250" role="img" aria-label="Career wealth multiple vs sustainable withdrawal rate" data-i18n-aria-label="aria_adam_chart"></canvas><div class="tooltip" id="adamTip"></div></div>
               </div>
               <div class="grid-cell">
-                <div class="legend"><strong data-i18n="ttl_ex36">Ex. 3.6: Lifetime Sequence-Risk R² Attribution (Years 1–60)</strong></div>
-                <div class="chart-wrap"><canvas id="r2Canvas" height="250"></canvas><div class="tooltip" id="r2Tip"></div></div>
+                <div class="legend">
+                  <strong data-i18n="ttl_ex36">Ex. 3.6: Lifetime Sequence-Risk R² Attribution (Years 1–60)</strong>
+                  <div class="legend-items">
+                    <div class="legend-item"><span class="swatch" style="background:var(--accent);height:8px;"></span><span data-i18n="leg_career_yrs">Career yrs</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--port);height:8px;"></span><span data-i18n="leg_ret_yrs">Retirement yrs</span></div>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="r2Canvas" height="250" role="img" aria-label="Lifetime sequence risk R-squared attribution" data-i18n-aria-label="aria_r2_chart"></canvas><div class="tooltip" id="r2Tip"></div></div>
               </div>
             </div>
           </div>
@@ -168,15 +196,22 @@ def build_ch3():
                     <div class="legend-item"><span class="swatch" style="background:var(--accent);"></span><span data-i18n="leg_cagr_mwr">Fixed-CAGR Implied MWR</span></div>
                   </div>
                 </div>
-                <div class="chart-wrap"><canvas id="seqGapCanvas" height="255"></canvas><div class="tooltip" id="seqGapTip"></div></div>
+                <div class="chart-wrap"><canvas id="seqGapCanvas" height="255" role="img" aria-label="Actual sequence MWR vs fixed CAGR implied MWR" data-i18n-aria-label="aria_seqgap_chart"></canvas><div class="tooltip" id="seqGapTip"></div></div>
               </div>
               <div class="grid-cell">
-                <div class="legend"><strong data-i18n="ttl_ex39_c">Ex. 3.9: 10,000-Run Compounded Real IRR Distributions</strong></div>
-                <div class="chart-wrap"><canvas id="irrCanvas" height="255"></canvas><div class="tooltip" id="irrTip"></div></div>
+                <div class="legend">
+                  <strong data-i18n="ttl_ex39_c">Ex. 3.9: 10,000-Run Compounded Real IRR Distributions</strong>
+                  <div class="legend-items">
+                    <div class="legend-item"><span class="swatch" style="background:var(--muted);"></span><span data-i18n="leg_lump">Lump-Sum</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--accent);"></span><span data-i18n="leg_accum">Accumulator</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--port);"></span><span data-i18n="leg_retiree">Retiree</span></div>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="irrCanvas" height="255" role="img" aria-label="Compounded real IRR distributions across percentiles" data-i18n-aria-label="aria_irr_chart"></canvas><div class="tooltip" id="irrTip"></div></div>
               </div>
             </div>
             <div class="panel-block">
-              <div class="card-title"><h3 class="sec-title" data-i18n="ttl_ex39_t">Ex. 3.9: Reverse-Engineered Fixed Real Return Assumptions (%/yr)</h3></div>
+              <div class="card-title"><h2 class="sec-title" data-i18n="ttl_ex39_t">Ex. 3.9: Reverse-Engineered Fixed Real Return Assumptions (%/yr)</h2></div>
               <div class="table-container" style="max-height:none;">
                 <table><thead id="irrHead"></thead><tbody id="irrBody"></tbody></table>
               </div>
@@ -201,8 +236,28 @@ def build_ch3():
         "pre_39_m": {"en-UK": "Lump / Accum / Retiree MC", "zh-CN": "整存/定投/退休分布"},
         "sec_params": {"en-UK": "Simulation Parameters", "zh-CN": "模拟参数"},
         "lbl_dataset": {"en-UK": "Historical dataset", "zh-CN": "历史数据集"},
-        "ds_nyu": {"en-UK": "NYU Stern US SBBI Proxy (1928–2025)", "zh-CN": "NYU Stern 美国数据 (1928–2025)"},
-        "ds_shiller": {"en-UK": "Robert Shiller Long-Run US (1871–2025)", "zh-CN": "Robert Shiller 长周期数据 (1871–2025)"},
+        "ds_nyu": {"en-UK": "NYU Stern US SBBI (1928–2025)", "zh-CN": "NYU Stern 美国数据 (1928–2025)"},
+        "ds_shiller": {"en-UK": "Shiller Long-Run US (1871–2025)", "zh-CN": "Shiller 长周期数据 (1871–2025)"},
+        "sec_lifecycle_mc": {"en-UK": "Lifecycle & Monte Carlo (Tabs 2–3)", "zh-CN": "全周期与蒙特卡洛（标签页 2–3）"},
+        "aria_info_sorr": {"en-UK": "Sequence-of-returns risk explanation", "zh-CN": "收益率顺序风险说明"},
+        "info_ch3_sorr": {
+            "en-UK": "When withdrawing fixed inflation-adjusted amounts, negative returns early in retirement sell more shares permanently, reducing sustainable MWR well below the period's compounded CAGR.",
+            "zh-CN": "在按通胀调整固定提取时，退休初期的市场下跌会不可逆地卖出更多份额，导致实际可承受提取率 (MWR) 显著低于同期的几何平均收益 (CAGR)。"
+        },
+        "leg_other_coh": {"en-UK": "Other cohorts", "zh-CN": "其他历史起点"},
+        "leg_career_mult": {"en-UK": "Career Multiple", "zh-CN": "工作期财富倍数"},
+        "leg_ret_mwr": {"en-UK": "Retiree MWR", "zh-CN": "退休期 MWR"},
+        "leg_career_yrs": {"en-UK": "Career yrs", "zh-CN": "工作储蓄年"},
+        "leg_ret_yrs": {"en-UK": "Retirement yrs", "zh-CN": "退休提取年"},
+        "leg_lump": {"en-UK": "Lump-Sum", "zh-CN": "整笔投资"},
+        "leg_accum": {"en-UK": "Accumulator", "zh-CN": "定投积累期"},
+        "leg_retiree": {"en-UK": "Retiree", "zh-CN": "退休提取期"},
+        "aria_glide_chart": {"en-UK": "Historical rolling real wealth trajectories", "zh-CN": "历史各起点实际资产轨迹图"},
+        "aria_wr_chart": {"en-UK": "Current withdrawal rate spiral chart", "zh-CN": "动态当前提取率螺旋图"},
+        "aria_adam_chart": {"en-UK": "Career wealth multiple vs sustainable retiree withdrawal rate", "zh-CN": "工作期积累倍数与退休期MWR对比图"},
+        "aria_r2_chart": {"en-UK": "Lifetime R-squared attribution bar chart", "zh-CN": "全生命周期收益率解释度柱状图"},
+        "aria_seqgap_chart": {"en-UK": "Actual sequence MWR vs fixed CAGR implied MWR chart", "zh-CN": "实际顺序MWR与固定CAGR反推MWR对比图"},
+        "aria_irr_chart": {"en-UK": "Real IRR quantile distributions chart", "zh-CN": "实际内部收益率分位分布图"},
         "lbl_eq": {"en-UK": "Stock / Bond mix", "zh-CN": "股票 / 债券比例"},
         "lbl_init_wr": {"en-UK": "Initial WR (%)", "zh-CN": "初始提取率 (%)"},
         "lbl_ret_yrs": {"en-UK": "Retirement (yrs)", "zh-CN": "退休年数"},
@@ -244,7 +299,7 @@ def build_ch3():
 
     embedded = f"    const SHILLER_DATA = {dump_json_inline(shiller)};\n    const NYU_DATA = {dump_json_inline(nyu)};\n"
     page_js = SHARED_SIM_JS + r"""
-    const state = { tab: "glide", mcMode: "bootstrap", seed: 202603, lastExport: [], cachedLife: null, cachedRev: null };
+    const state = { tab: "glide", mcMode: "bootstrap", seed: 202603, lastExport: [], cachedLife: null, cachedRev: null, glideData: null, wrData: null, adamData: null, r2Data: null, seqGapData: null, irrData: null };
     const CH3A_CAL = calibrateCh3AEngine(SHILLER_DATA);
 
     function getSeriesData() {
@@ -284,6 +339,13 @@ def build_ch3():
       const timing = document.getElementById("timingSel").value;
       syncCohortSelect(s.years, retYrs);
       const focusYr = parseInt(document.getElementById("focusCohort").value, 10) || 1966;
+      const isZhPre = currentLang === "zh-CN";
+      const sumEl = document.getElementById("ch3AdvSummary");
+      if (sumEl) {
+        sumEl.textContent = isZhPre
+          ? `工作 ${workYrs}年 · 储蓄 ${Math.round(saveRate * 100)}% · ${state.mcMode === "ch3a" ? "低利率 AR(1)" : "历史抽样"}`
+          : `${workYrs}y career · ${Math.round(saveRate * 100)}% save · ${state.mcMode === "ch3a" ? "AR(1)" : "Bootstrap"}`;
+      }
 
       // Mean real compounded return for fixed benchmark
       let prodR = 1;
@@ -387,6 +449,7 @@ def build_ch3():
       ctx.stroke();
       ctx.fillStyle = C.muted; ctx.textAlign = "center";
       [0, Math.round(retYrs / 2), retYrs].forEach(t => ctx.fillText("Yr " + t, mapX(t), h - 8));
+      state.glideData = { padL: pad.l, cw, retYrs, cohorts, focusC, fixedW };
     }
 
     function drawWrSpiral(cohorts, focusC, retYrs) {
@@ -409,6 +472,7 @@ def build_ch3():
       ctx.stroke();
       ctx.fillStyle = C.muted; ctx.textAlign = "center";
       [0, Math.round((retYrs - 1) / 2), retYrs - 1].forEach(t => ctx.fillText("Yr " + (t + 1), mapX(t), h - 8));
+      state.wrData = { padL: pad.l, cw, retYrs, cohorts, focusC };
     }
 
     function computeAndDrawLifetime(s, eqW, workYrs, retYrs, saveRate, timing, cohorts) {
@@ -500,7 +564,8 @@ def build_ch3():
         allY.forEach((y, i) => { if (mMap[y] !== undefined) { const px = mapX(i), py = mapY2(mMap[y]); if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py); } });
         ctx.stroke();
         ctx.fillStyle = C.muted; ctx.textAlign = "center";
-        allY.forEach((y, i) => { if (y % 20 === 0) ctx.fillText(String(y), mapX(i), h - 8); });
+        drawSafeXLabels(ctx, allY.filter(y => y % 20 === 0).map(y => ({ label: String(y), x: mapX(allY.indexOf(y)) })), h - 8, 42);
+        state.adamData = { padL: pad.l, cw, allY, aMap, mMap };
       }
 
       // Draw R2 chart (Ex. 3.6)
@@ -523,7 +588,8 @@ def build_ch3():
           ctx.fillRect(x - bw / 2, y, bw, pad.t + ch - y);
         });
         ctx.fillStyle = C.muted; ctx.textAlign = "center";
-        [0, workYrs - 1, workYrs, totYrs - 1].forEach(i => ctx.fillText("Yr " + (i + 1), mapX(i), h - 8));
+        drawSafeXLabels(ctx, [0, workYrs - 1, workYrs, totYrs - 1].map(i => ({ label: "Yr " + (i + 1), x: mapX(i) })), h - 8, 40);
+        state.r2Data = { padL: pad.l, cw, totYrs, workYrs, r2ByYr };
       }
     }
 
@@ -546,7 +612,8 @@ def build_ch3():
         cohorts.forEach((c, i) => { const x = mapX(i), y = mapY(c.mwr); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
         ctx.stroke();
         ctx.fillStyle = C.muted; ctx.textAlign = "center";
-        cohorts.forEach((c, i) => { if (c.yr % 15 === 0 || i === 0 || i === cohorts.length - 1) ctx.fillText(String(c.yr), mapX(i), h - 8); });
+        drawSafeXLabels(ctx, cohorts.map((c, i) => ({ label: String(c.yr), x: mapX(i), yr: c.yr })).filter((p, i, a) => p.yr % 15 === 0 || i === 0 || i === a.length - 1), h - 8, 42);
+        state.seqGapData = { padL: pad.l, cw, cohorts };
       }
 
       // Compute Ex. 3.9 Reverse-Engineered IRRs across 5,000 runs
@@ -604,6 +671,7 @@ def build_ch3():
         });
         ctx.fillStyle = C.muted; ctx.textAlign = "center";
         pcts.forEach((p, i) => ctx.fillText("P" + Math.round(p * 100), mapX(i), h - 8));
+        state.irrData = { padL: pad.l, cw, pcts, rows };
       }
     }
 
@@ -645,7 +713,16 @@ def build_ch3():
     });
     document.getElementById("btnRerun").addEventListener("click", () => { state.seed = (state.seed + 7919) >>> 0; computeAll(); });
     document.querySelectorAll(".preset-btn").forEach(b => b.addEventListener("click", () => applyPreset(b.dataset.preset)));
-    document.getElementById("btnReset").addEventListener("click", () => applyPreset("ex32"));
+    document.getElementById("btnReset").addEventListener("click", () => {
+      clearLabPersistence("pfau_ch3_v1");
+      document.getElementById("datasetSelect").value = "nyu";
+      document.getElementById("retYrs").value = "30";
+      document.getElementById("timingSel").value = "start";
+      state.mcMode = "bootstrap";
+      document.querySelectorAll("#mcModeCtl button").forEach(x => setBtnActive(x, x.dataset.v === "bootstrap"));
+      applyPreset("ex32");
+      showToast(t("toast_reset"));
+    });
     document.getElementById("btnExportCsv").addEventListener("click", () => {
       downloadCsv("pfau_ch3_cohorts.csv", ["Start_Year", "End_Real_Wealth_100", "MWR_pct", "Real_CAGR_pct", "Fixed_CAGR_MWR_pct", "Depleted_Yr"], state.lastExport);
     });
@@ -654,9 +731,73 @@ def build_ch3():
       el.addEventListener("input", computeAll);
       el.addEventListener("change", computeAll);
     });
+    attachCanvasHover(document.getElementById("glideCanvas"), document.getElementById("glideTip"), (e, canvas, tip) => {
+      if (!e || !state.glideData) return;
+      const { padL, cw, retYrs, focusC, fixedW } = state.glideData;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw)));
+      const yr = Math.round(ratio * retYrs);
+      const isZh = currentLang === "zh-CN";
+      tip.innerHTML = `<strong>${isZh ? "第 " + yr + " 年" : "Year " + yr}</strong>` +
+        `<div class="tip-row"><span>${focusC.yr}</span><span>$${(focusC.wPath[yr] ?? 0).toFixed(1)}</span></div>` +
+        `<div class="tip-row"><span>${t("leg_fixed_avg")}</span><span>$${(fixedW[yr] ?? 0).toFixed(1)}</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("wrCanvas"), document.getElementById("wrTip"), (e, canvas, tip) => {
+      if (!e || !state.wrData) return;
+      const { padL, cw, retYrs, focusC } = state.wrData;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw)));
+      const idx = Math.min(retYrs - 1, Math.max(0, Math.round(ratio * (retYrs - 1))));
+      const isZh = currentLang === "zh-CN";
+      tip.innerHTML = `<strong>${isZh ? "第 " + (idx + 1) + " 年" : "Year " + (idx + 1)} · ${focusC.yr}</strong>` +
+        `<div class="tip-row"><span>${t("leg_focus")} WR</span><span>${(focusC.wrPath[idx] ?? 0).toFixed(2)}%</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("adamCanvas"), document.getElementById("adamTip"), (e, canvas, tip) => {
+      if (!e || !state.adamData) return;
+      const { padL, cw, allY, aMap, mMap } = state.adamData;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw)));
+      const y = allY[Math.round(ratio * (allY.length - 1))];
+      tip.innerHTML = `<strong>${y}</strong>` +
+        (aMap[y] !== undefined ? `<div class="tip-row"><span>${t("leg_career_mult")}</span><span>${aMap[y].toFixed(1)}×</span></div>` : "") +
+        (mMap[y] !== undefined ? `<div class="tip-row"><span>${t("leg_ret_mwr")}</span><span>${mMap[y].toFixed(2)}%</span></div>` : "");
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("r2Canvas"), document.getElementById("r2Tip"), (e, canvas, tip) => {
+      if (!e || !state.r2Data) return;
+      const { padL, cw, totYrs, workYrs, r2ByYr } = state.r2Data;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw)));
+      const i = Math.min(totYrs - 1, Math.max(0, Math.round(ratio * (totYrs - 1))));
+      const phase = i < workYrs ? t("leg_career_yrs") : t("leg_ret_yrs");
+      tip.innerHTML = `<strong>Yr ${i + 1} (${phase})</strong><div class="tip-row"><span>R²</span><span>${r2ByYr[i].toFixed(2)}%</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("seqGapCanvas"), document.getElementById("seqGapTip"), (e, canvas, tip) => {
+      if (!e || !state.seqGapData) return;
+      const { padL, cw, cohorts } = state.seqGapData;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw)));
+      const c = cohorts[Math.round(ratio * (cohorts.length - 1))];
+      tip.innerHTML = `<strong>${c.yr}</strong>` +
+        `<div class="tip-row"><span>${t("leg_act_mwr")}</span><span>${c.mwr.toFixed(2)}%</span></div>` +
+        `<div class="tip-row"><span>${t("leg_cagr_mwr")}</span><span>${c.cagrMwr.toFixed(2)}%</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("irrCanvas"), document.getElementById("irrTip"), (e, canvas, tip) => {
+      if (!e || !state.irrData) return;
+      const { padL, cw, pcts, rows } = state.irrData;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw)));
+      const i = Math.round(ratio * (pcts.length - 1));
+      const p = pcts[i];
+      tip.innerHTML = `<strong>P${Math.round(p * 100)}</strong>` + rows.map(([lbl, arr]) => `<div class="tip-row"><span>${lbl}</span><span>${quantileSorted(arr, p).toFixed(2)}%</span></div>`).join("");
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
     window.addEventListener("resize", () => requestAnimationFrame(computeAll));
 
     initSharedControls();
+    {
+      const s0 = getSeriesData();
+      syncCohortSelect(s0.years, parseInt(document.getElementById("retYrs").value, 10) || 30);
+    }
+    initLabPersistence("pfau_ch3_v1", ["datasetSelect", "eqPctSlider", "initWrPct", "retYrs", "workYrs", "saveRatePct", "focusCohort", "timingSel"]);
     applyStaticI18n();
     computeAll();
 """

@@ -37,14 +37,17 @@ def build_ch4():
       </div>
 
       <div class="side-section">
-        <div class="sec-head-static"><h2 class="sec-title" data-i18n="sec_params">Simulation Parameters</h2></div>
+        <div class="sec-head-static">
+          <h2 class="sec-title" data-i18n="sec_params">Simulation Parameters</h2>
+          <button type="button" class="info-btn" data-info-key="info_ch4_safemax" aria-expanded="false" aria-label="SAFEMAX and MWR guide" data-i18n-aria-label="aria_info_safemax">?</button>
+        </div>
         <div class="control-group">
           <label for="datasetSel"><span data-i18n="lbl_dataset">Dataset &amp; Bond Proxy</span></label>
           <select id="datasetSel">
-            <option value="nyu_10y" selected data-i18n="ds_nyu_10y">NYU 1928–2025 · S&amp;P 500 + 10Y Treasury (Bengen)</option>
-            <option value="nyu_baa" data-i18n="ds_nyu_baa">NYU 1928–2025 · S&amp;P 500 + Baa Corp (Trinity)</option>
-            <option value="nyu_sc" data-i18n="ds_nyu_sc">NYU 1928–2025 · Small Cap + 10Y Treasury</option>
-            <option value="shiller" data-i18n="ds_shiller">Shiller 1871–2025 · S&amp;P + 10Y Treasury</option>
+            <option value="nyu_10y" selected data-i18n="ds_nyu_10y">NYU 1928–2025 · S&amp;P + 10Y (Bengen)</option>
+            <option value="nyu_baa" data-i18n="ds_nyu_baa">NYU 1928–2025 · S&amp;P + Baa (Trinity)</option>
+            <option value="nyu_sc" data-i18n="ds_nyu_sc">NYU 1928–2025 · Small Cap + 10Y</option>
+            <option value="shiller" data-i18n="ds_shiller">Shiller 1871–2025 · S&amp;P + 10Y</option>
           </select>
         </div>
         <div class="control-group">
@@ -64,14 +67,24 @@ def build_ch4():
             <input type="number" id="testWrPct" value="4.0" min="2" max="10" step="0.25" />
           </div>
         </div>
-        <div class="control-group row-2">
-          <div>
-            <label for="timingSel"><span data-i18n="lbl_timing">Withdrawal timing</span></label>
-            <select id="timingSel">
-              <option value="start" selected data-i18n="opt_start">Start of year</option>
-              <option value="end" data-i18n="opt_end">End of year</option>
-            </select>
+        <div class="control-group">
+          <label for="timingSel"><span data-i18n="lbl_timing">Withdrawal timing</span></label>
+          <select id="timingSel">
+            <option value="start" selected data-i18n="opt_start">Start of year</option>
+            <option value="end" data-i18n="opt_end">End of year</option>
+          </select>
+        </div>
+      </div>
+
+      <details class="side-section" id="detailsCh4Adv">
+        <summary>
+          <div class="sec-text">
+            <span class="sec-title" data-i18n="sec_risk_mc">Failure Limit, Fees &amp; MC Regime</span>
+            <span class="sec-summary" id="ch4AdvSummary">10% fail · 0 bps · Historical</span>
           </div>
+          <span class="chev">&#9656;</span>
+        </summary>
+        <div class="control-group row-2">
           <div>
             <label for="failTolPct"><span data-i18n="lbl_fail_tol">Allowed failure (%)</span></label>
             <select id="failTolPct">
@@ -82,21 +95,19 @@ def build_ch4():
               <option value="25">25%</option>
             </select>
           </div>
-        </div>
-        <div class="control-group row-2">
           <div>
             <label for="feeBps"><span data-i18n="lbl_fee">Annual fee (bps)</span></label>
             <input type="number" id="feeBps" value="0" min="0" max="200" step="10" />
           </div>
-          <div>
-            <label for="cmaHaircut"><span data-i18n="lbl_cma">MC Return Regime</span></label>
-            <select id="cmaHaircut">
-              <option value="hist" selected data-i18n="cma_hist">Historical Averages</option>
-              <option value="low" data-i18n="cma_low">Low-Yield AR(1) (2.45% Y10)</option>
-            </select>
-          </div>
         </div>
-      </div>
+        <div class="control-group">
+          <label for="cmaHaircut"><span data-i18n="lbl_cma">MC Return Regime</span></label>
+          <select id="cmaHaircut">
+            <option value="hist" selected data-i18n="cma_hist">Historical Averages</option>
+            <option value="low" data-i18n="cma_low">Low-Yield AR(1) (2.45% Y10)</option>
+          </select>
+        </div>
+      </details>
     </aside>
 
     <section class="workspace" aria-label="Simulation outputs" data-i18n-aria-label="aria_workspace">
@@ -115,23 +126,36 @@ def build_ch4():
         <div class="results-body">
           <div id="paneSafemax" class="tab-pane">
             <div class="kpis kpis-4 kpis-flush-top">
-              <div class="kpi"><div class="kpi-label" data-i18n="k4_safemax">Historical SAFEMAX</div><div class="kpi-val pos" id="k4Safemax">—</div><div class="kpi-sub" id="k4SafemaxSub">—</div></div>
+              <div class="kpi"><div class="kpi-label" data-i18n="k4_safemax">Historical SAFEMAX</div><div class="kpi-val" id="k4Safemax">—</div><div class="kpi-sub" id="k4SafemaxSub">—</div></div>
               <div class="kpi"><div class="kpi-label" data-i18n="k4_succ">Test WR Success Rate</div><div class="kpi-val" id="k4Succ">—</div><div class="kpi-sub" id="k4SuccSub">—</div></div>
               <div class="kpi"><div class="kpi-label" data-i18n="k4_med_mwr">Median Cohort MWR</div><div class="kpi-val" id="k4MedMwr">—</div><div class="kpi-sub" id="k4MedMwrSub">—</div></div>
               <div class="kpi"><div class="kpi-label" data-i18n="k4_med_end">Median End Wealth Mult.</div><div class="kpi-val" id="k4MedEnd">—</div><div class="kpi-sub" id="k4MedEndSub">—</div></div>
             </div>
             <div class="panel-block">
-              <div class="legend"><strong data-i18n="ttl_ex41">Ex. 4.1–4.2: Maximum Sustainable Withdrawal Rate by Retirement Year</strong><span class="subhead" id="ex41Sub"></span></div>
-              <div class="chart-wrap"><canvas id="mwrHistCanvas" height="240"></canvas><div class="tooltip" id="mwrHistTip"></div></div>
+              <div class="legend">
+                <strong data-i18n="ttl_ex41">Ex. 4.1–4.2: Maximum Sustainable Withdrawal Rate by Retirement Year</strong>
+                <div class="legend-items">
+                  <span class="subhead" id="ex41Sub"></span>
+                  <div class="legend-item"><span class="swatch" style="background:var(--port);"></span><span data-i18n="leg_coh_mwr">Cohort MWR</span></div>
+                  <div class="legend-item"><span class="swatch" style="background:var(--danger);"></span><span data-i18n="leg_4pct_ref">4% Rule</span></div>
+                </div>
+              </div>
+              <div class="chart-wrap"><canvas id="mwrHistCanvas" height="240" role="img" aria-label="Historical maximum sustainable withdrawal rates by retirement year" data-i18n-aria-label="aria_mwr_hist"></canvas><div class="tooltip" id="mwrHistTip"></div></div>
             </div>
             <div class="split-grid">
               <div class="grid-cell">
                 <div class="legend"><strong data-i18n="ttl_ex43">Ex. 4.3: SAFEMAX vs. Stock Allocation</strong></div>
-                <div class="chart-wrap"><canvas id="safemaxAllocCanvas" height="225"></canvas><div class="tooltip" id="safemaxAllocTip"></div></div>
+                <div class="chart-wrap"><canvas id="safemaxAllocCanvas" height="225" role="img" aria-label="Historical SAFEMAX across stock allocations" data-i18n-aria-label="aria_sm_alloc"></canvas><div class="tooltip" id="safemaxAllocTip"></div></div>
               </div>
               <div class="grid-cell">
-                <div class="legend"><strong data-i18n="ttl_ex44">Ex. 4.4: Median &amp; P10 Real End Wealth vs. Stock %</strong></div>
-                <div class="chart-wrap"><canvas id="wealthAllocCanvas" height="225"></canvas><div class="tooltip" id="wealthAllocTip"></div></div>
+                <div class="legend">
+                  <strong data-i18n="ttl_ex44">Ex. 4.4: Median &amp; P10 Real End Wealth vs. Stock %</strong>
+                  <div class="legend-items">
+                    <div class="legend-item"><span class="swatch" style="background:var(--success);"></span><span data-i18n="leg_med_wealth">Median End</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--danger);"></span><span data-i18n="leg_p10_wealth">P10 End</span></div>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="wealthAllocCanvas" height="225" role="img" aria-label="Median and 10th percentile ending wealth by stock allocation" data-i18n-aria-label="aria_w_alloc"></canvas><div class="tooltip" id="wealthAllocTip"></div></div>
               </div>
             </div>
           </div>
@@ -139,7 +163,7 @@ def build_ch4():
           <div id="paneTrinity" class="tab-pane" style="display:none;">
             <div class="panel-block">
               <div class="card-title">
-                <h3 class="sec-title" data-i18n="ttl_ex45">Ex. 4.5: Portfolio Success Rates (%) &amp; Median Terminal Wealth</h3>
+                <h2 class="sec-title" data-i18n="ttl_ex45">Ex. 4.5: Portfolio Success Rates (%) &amp; Median Terminal Wealth</h2>
                 <div class="seg-group" id="trinitySourceCtl" role="group">
                   <button type="button" class="scale-btn active" data-src="hist" aria-pressed="true" data-i18n="src_hist">Historical Rolling</button>
                   <button type="button" class="scale-btn" data-src="mc" aria-pressed="false" data-i18n="src_mc">Monte Carlo (5,000 runs)</button>
@@ -162,11 +186,11 @@ def build_ch4():
                     <div class="legend-item"><span class="swatch" style="background:var(--danger);"></span><span data-i18n="leg_ar1">Low-Yield AR(1) MC</span></div>
                   </div>
                 </div>
-                <div class="chart-wrap"><canvas id="overlapCompCanvas" height="260"></canvas><div class="tooltip" id="overlapCompTip"></div></div>
+                <div class="chart-wrap"><canvas id="overlapCompCanvas" height="260" role="img" aria-label="Rolling historical vs Monte Carlo success rates" data-i18n-aria-label="aria_ov_comp"></canvas><div class="tooltip" id="overlapCompTip"></div></div>
               </div>
               <div class="grid-cell">
                 <div class="legend"><strong data-i18n="ttl_ov_weights">Overlapping Cohort Bias: Appearances per Historical Year</strong></div>
-                <div class="chart-wrap"><canvas id="ovWeightsCanvas" height="260"></canvas><div class="tooltip" id="ovWeightsTip"></div></div>
+                <div class="chart-wrap"><canvas id="ovWeightsCanvas" height="260" role="img" aria-label="Sample frequency per historical calendar year" data-i18n-aria-label="aria_ov_weights"></canvas><div class="tooltip" id="ovWeightsTip"></div></div>
               </div>
             </div>
           </div>
@@ -179,11 +203,18 @@ def build_ch4():
             </div>
             <div class="split-grid">
               <div class="grid-cell">
-                <div class="legend"><strong data-i18n="ttl_ex47">Ex. 4.7: SWR Isoquants &amp; Efficient Frontier (Std Dev vs Real Return)</strong></div>
-                <div class="chart-wrap"><canvas id="isoCanvas" height="265"></canvas><div class="tooltip" id="isoTip"></div></div>
+                <div class="legend">
+                  <strong data-i18n="ttl_ex47">Ex. 4.7: SWR Isoquants &amp; Efficient Frontier (Std Dev vs Real Return)</strong>
+                  <div class="legend-items">
+                    <div class="legend-item"><span class="swatch" style="background:var(--muted);"></span><span data-i18n="leg_iso">3–6% Isoquants</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--accent);"></span><span data-i18n="leg_frontier">Frontier</span></div>
+                    <div class="legend-item"><span class="swatch" style="background:var(--success);"></span><span data-i18n="leg_opt">Optimal Mix</span></div>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="isoCanvas" height="265" role="img" aria-label="SWR isoquants and mean-variance frontier" data-i18n-aria-label="aria_iso"></canvas><div class="tooltip" id="isoTip"></div></div>
               </div>
               <div class="grid-cell">
-                <div class="card-title"><h3 class="sec-title" data-i18n="ttl_ex48">Ex. 4.8: Optimal WR &amp; Stock Range by Horizon &amp; Failure %</h3></div>
+                <div class="card-title"><h2 class="sec-title" data-i18n="ttl_ex48">Ex. 4.8: Optimal WR &amp; Stock Range by Horizon &amp; Failure %</h2></div>
                 <div class="table-container" style="max-height:265px;">
                   <table><thead id="ex48Head"></thead><tbody id="ex48Body"></tbody></table>
                 </div>
@@ -209,10 +240,29 @@ def build_ch4():
         "pre_fr_m": {"en-UK": "10% failure isoquants", "zh-CN": "10% 失败率等提取率线"},
         "sec_params": {"en-UK": "Simulation Parameters", "zh-CN": "模拟参数"},
         "lbl_dataset": {"en-UK": "Dataset & Bond Proxy", "zh-CN": "数据集与债券基准"},
-        "ds_nyu_10y": {"en-UK": "NYU 1928–2025 · S&P 500 + 10Y Treasury (Bengen)", "zh-CN": "NYU 1928–2025 · 标普500 + 10年美债 (Bengen)"},
-        "ds_nyu_baa": {"en-UK": "NYU 1928–2025 · S&P 500 + Baa Corp (Trinity)", "zh-CN": "NYU 1928–2025 · 标普500 + Baa企业债 (Trinity)"},
-        "ds_nyu_sc": {"en-UK": "NYU 1928–2025 · Small Cap + 10Y Treasury", "zh-CN": "NYU 1928–2025 · 美国小盘股 + 10年美债"},
-        "ds_shiller": {"en-UK": "Shiller 1871–2025 · S&P + 10Y Treasury", "zh-CN": "Shiller 1871–2025 · 标普 + 10年美债"},
+        "ds_nyu_10y": {"en-UK": "NYU 1928–2025 · S&P + 10Y (Bengen)", "zh-CN": "NYU 1928–2025 · 标普 + 10年美债 (Bengen)"},
+        "ds_nyu_baa": {"en-UK": "NYU 1928–2025 · S&P + Baa (Trinity)", "zh-CN": "NYU 1928–2025 · 标普 + Baa企业债 (Trinity)"},
+        "ds_nyu_sc": {"en-UK": "NYU 1928–2025 · Small Cap + 10Y", "zh-CN": "NYU 1928–2025 · 美股小盘 + 10年美债"},
+        "ds_shiller": {"en-UK": "Shiller 1871–2025 · S&P + 10Y", "zh-CN": "Shiller 1871–2025 · 标普 + 10年美债"},
+        "sec_risk_mc": {"en-UK": "Failure Limit, Fees & MC Regime", "zh-CN": "容许失败率、费率与抽样模型"},
+        "aria_info_safemax": {"en-UK": "SAFEMAX and MWR definitions", "zh-CN": "SAFEMAX 与 MWR 说明"},
+        "info_ch4_safemax": {
+            "en-UK": "MWR is the maximum constant inflation-adjusted withdrawal rate a specific historical cohort sustained without running out of money. SAFEMAX is the lowest cohort MWR across the selected horizon.",
+            "zh-CN": "MWR 是某一特定历史起点在退休期内刚好耗尽资金时能维持的最高初始实际提取率；SAFEMAX 则是所选周期内最差起点的 MWR 下限。"
+        },
+        "leg_coh_mwr": {"en-UK": "Cohort MWR", "zh-CN": "历史起点 MWR"},
+        "leg_4pct_ref": {"en-UK": "4% Rule", "zh-CN": "4% 基准线"},
+        "leg_med_wealth": {"en-UK": "Median End", "zh-CN": "中位期末财富"},
+        "leg_p10_wealth": {"en-UK": "P10 End", "zh-CN": "P10 期末财富"},
+        "leg_iso": {"en-UK": "3–6% Isoquants", "zh-CN": "3–6% 等提取率线"},
+        "leg_frontier": {"en-UK": "Frontier", "zh-CN": "有效前沿"},
+        "leg_opt": {"en-UK": "Optimal Mix", "zh-CN": "最优股债配比"},
+        "aria_mwr_hist": {"en-UK": "Historical MWR by retirement year", "zh-CN": "各退休起点最大可持续提取率走势图"},
+        "aria_sm_alloc": {"en-UK": "SAFEMAX by stock allocation", "zh-CN": "SAFEMAX 随股票配比变化图"},
+        "aria_w_alloc": {"en-UK": "Median and P10 terminal wealth by stock allocation", "zh-CN": "不同股票配比下的期末实际财富倍数"},
+        "aria_ov_comp": {"en-UK": "Historical rolling vs Monte Carlo success rates", "zh-CN": "滚动历史回测与蒙特卡洛成功率对比图"},
+        "aria_ov_weights": {"en-UK": "Historical year weighting in rolling cohorts", "zh-CN": "各自然年在滚动窗口中的权重图"},
+        "aria_iso": {"en-UK": "SWR isoquants and mean-variance frontier", "zh-CN": "有效前沿与等安全提取率曲线图"},
         "lbl_eq": {"en-UK": "Stock / Bond mix", "zh-CN": "股票 / 债券比例"},
         "lbl_horizon": {"en-UK": "Horizon (yrs)", "zh-CN": "退休年数"},
         "lbl_test_wr": {"en-UK": "Test WR (%)", "zh-CN": "测试提取率 (%)"},
@@ -310,8 +360,14 @@ def build_ch4():
       const sortedM = cohMwrs.map(c => c.mwr).sort((a, b) => a - b);
       const sortedE = cohEnds.slice().sort((a, b) => a - b);
 
-      document.getElementById("k4Safemax").textContent = worstC.mwr.toFixed(2) + "%";
+      const smEl = document.getElementById("k4Safemax");
+      smEl.textContent = worstC.mwr.toFixed(2) + "%";
+      smEl.className = "kpi-val " + (worstC.mwr >= wr * 100 ? "pos" : "exp-col");
       document.getElementById("k4SafemaxSub").textContent = `${isZh ? "最差起点" : "Worst cohort"}: ${worstC.yr}`;
+      const sumEl = document.getElementById("ch4AdvSummary");
+      if (sumEl) sumEl.textContent = isZh
+        ? `${failTol}% 容许 · ${Math.round(feeDec * 10000)} bps · ${isLowYield ? "低利率 AR(1)" : "历史分布"}`
+        : `${failTol}% fail · ${Math.round(feeDec * 10000)} bps · ${isLowYield ? "Low-Yield AR(1)" : "Historical"}`;
       document.getElementById("k4Succ").textContent = `${((succCnt / cohMwrs.length) * 100).toFixed(1)}%`;
       document.getElementById("k4SuccSub").textContent = `${succCnt}/${cohMwrs.length} @ ${(wr * 100).toFixed(2)}% WR`;
       document.getElementById("k4MedMwr").textContent = quantileSorted(sortedM, 0.5).toFixed(2) + "%";
@@ -352,7 +408,8 @@ def build_ch4():
         const wIdx = cohMwrs.indexOf(worstC);
         ctx.beginPath(); ctx.arc(mapX(wIdx), mapY(worstC.mwr), 5, 0, Math.PI * 2); ctx.fillStyle = C.danger; ctx.fill();
         ctx.fillStyle = C.muted; ctx.textAlign = "center";
-        cohMwrs.forEach((c, i) => { if (c.yr % 15 === 0 || i === 0 || i === cohMwrs.length - 1) ctx.fillText(String(c.yr), mapX(i), h - 8); });
+        drawSafeXLabels(ctx, cohMwrs.map((c, i) => ({ label: String(c.yr), x: mapX(i), yr: c.yr })).filter((p, i, a) => p.yr % 15 === 0 || i === 0 || i === a.length - 1), h - 8, 42);
+        state.mwrHistData = { padL: pad.l, cw, cohMwrs };
       }
 
       const allocs = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
@@ -387,6 +444,7 @@ def build_ch4():
           ctx.beginPath(); ctx.arc(mapX(i), mapY(safemaxes[i]), 3.5, 0, Math.PI * 2); ctx.fillStyle = C.accent; ctx.fill();
           if (i % 2 === 0) { ctx.fillStyle = C.muted; ctx.textAlign = "center"; ctx.fillText(a + "%", mapX(i), h - 8); }
         });
+        state.smAllocData = { padL: pad.l, cw, allocs, safemaxes };
       }
 
       const sc3 = setupCanvas(document.getElementById("wealthAllocCanvas"));
@@ -406,6 +464,7 @@ def build_ch4():
         p10Ends.forEach((v, i) => { const x = mapX(i), y = mapY(v); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
         ctx.stroke(); ctx.setLineDash([]);
         allocs.forEach((a, i) => { if (i % 2 === 0) { ctx.fillStyle = C.muted; ctx.textAlign = "center"; ctx.fillText(a + "%", mapX(i), h - 8); } });
+        state.wAllocData = { padL: pad.l, cw, allocs, medEnds, p10Ends };
       }
     }
 
@@ -415,7 +474,7 @@ def build_ch4():
       const wrs = [3, 4, 5, 6, 7, 8];
       const isZh = currentLang === "zh-CN";
       document.getElementById("triHead").innerHTML = `<tr><th>${isZh ? "股票/债券 · 初始WR" : "Allocation · WR"}</th>${horizons.map(h => `<th>${h} ${isZh ? "年" : "Yrs"}</th>`).join("")}</tr>`;
-      const Nmc = 3000;
+      const Nmc = 5000;
       const rng = mulberry32(state.seed);
       let mcPaths = null;
       if (state.triSource === "mc") {
@@ -494,6 +553,7 @@ def build_ch4():
           ctx.stroke();
         });
         allocs.forEach((a, i) => { if (i % 2 === 0) { ctx.fillStyle = C.muted; ctx.textAlign = "center"; ctx.fillText(a + "%", mapX(i), h - 8); } });
+        state.ovCompData = { padL: pad.l, cw, allocs, rollSucc, bootSucc, ar1Succ };
       }
 
       // Appearance counts per year in rolling H-year cohorts
@@ -514,7 +574,8 @@ def build_ch4():
           ctx.fillRect(x - bw / 2, y, bw, pad.t + ch - y);
         });
         ctx.fillStyle = C.muted; ctx.textAlign = "center";
-        d.years.forEach((y, i) => { if (y % 20 === 0 || i === 0 || i === d.years.length - 1) ctx.fillText(String(y), mapX(i), h - 8); });
+        drawSafeXLabels(ctx, d.years.map((y, i) => ({ label: String(y), x: mapX(i), y })).filter((p, i, a) => p.y % 20 === 0 || i === 0 || i === a.length - 1), h - 8, 42);
+        state.ovWtData = { padL: pad.l, cw, years: d.years, counts };
       }
     }
 
@@ -603,6 +664,7 @@ def build_ch4():
         ctx.beginPath(); ctx.arc(mapX(best.sd), mapY(best.mu), 6, 0, Math.PI * 2); ctx.fillStyle = C.success; ctx.fill();
         ctx.fillStyle = C.muted; ctx.textAlign = "center";
         [0, 5, 10, 15, 20].filter(v => v <= maxSd).forEach(s => ctx.fillText("σ=" + s + "%", mapX(s), h - 8));
+        state.isoData = { padL: pad.l, cw, maxSd, pts, mapX };
       }
 
       // Ex. 4.8 summary table across horizons x fail tolerances
@@ -663,7 +725,15 @@ def build_ch4():
     });
     document.getElementById("btnRerun").addEventListener("click", () => { state.seed = (state.seed + 7919) >>> 0; updateAll(); });
     document.querySelectorAll(".preset-btn").forEach(b => b.addEventListener("click", () => applyPreset(b.dataset.preset)));
-    document.getElementById("btnReset").addEventListener("click", () => applyPreset("bengen"));
+    document.getElementById("btnReset").addEventListener("click", () => {
+      clearLabPersistence("pfau_ch4_v1");
+      document.getElementById("horizonYrs").value = "30";
+      document.getElementById("timingSel").value = "start";
+      document.getElementById("feeBps").value = "0";
+      document.getElementById("cmaHaircut").value = "hist";
+      applyPreset("bengen");
+      showToast(t("toast_reset"));
+    });
     document.getElementById("btnExportCsv").addEventListener("click", () => {
       downloadCsv("pfau_ch4_safemax.csv", ["Start_Year", "MWR_pct", "End_Wealth_Multiple"], state.lastExport);
     });
@@ -672,9 +742,67 @@ def build_ch4():
       el.addEventListener("input", updateAll);
       el.addEventListener("change", updateAll);
     });
+    attachCanvasHover(document.getElementById("mwrHistCanvas"), document.getElementById("mwrHistTip"), (e, canvas, tip) => {
+      if (!e || !state.mwrHistData) return;
+      const { padL, cw, cohMwrs } = state.mwrHistData;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw)));
+      const c = cohMwrs[Math.round(ratio * (cohMwrs.length - 1))];
+      tip.innerHTML = `<strong>${c.yr}</strong>` +
+        `<div class="tip-row"><span>${t("leg_coh_mwr")}</span><span>${c.mwr.toFixed(2)}%</span></div>` +
+        `<div class="tip-row"><span>${t("k4_med_end")}</span><span>${c.end.toFixed(2)}×</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("safemaxAllocCanvas"), document.getElementById("safemaxAllocTip"), (e, canvas, tip) => {
+      if (!e || !state.smAllocData) return;
+      const { padL, cw, allocs, safemaxes } = state.smAllocData;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw)));
+      const i = Math.round(ratio * (allocs.length - 1));
+      tip.innerHTML = `<strong>${allocs[i]}% / ${100 - allocs[i]}%</strong><div class="tip-row"><span>SAFEMAX</span><span>${safemaxes[i].toFixed(2)}%</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("wealthAllocCanvas"), document.getElementById("wealthAllocTip"), (e, canvas, tip) => {
+      if (!e || !state.wAllocData) return;
+      const { padL, cw, allocs, medEnds, p10Ends } = state.wAllocData;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw)));
+      const i = Math.round(ratio * (allocs.length - 1));
+      tip.innerHTML = `<strong>${allocs[i]}% / ${100 - allocs[i]}%</strong>` +
+        `<div class="tip-row"><span>${t("leg_med_wealth")}</span><span>${medEnds[i].toFixed(2)}×</span></div>` +
+        `<div class="tip-row"><span>${t("leg_p10_wealth")}</span><span>${p10Ends[i].toFixed(2)}×</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("overlapCompCanvas"), document.getElementById("overlapCompTip"), (e, canvas, tip) => {
+      if (!e || !state.ovCompData) return;
+      const { padL, cw, allocs, rollSucc, bootSucc, ar1Succ } = state.ovCompData;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw)));
+      const i = Math.round(ratio * (allocs.length - 1));
+      tip.innerHTML = `<strong>${allocs[i]}% Stocks</strong>` +
+        `<div class="tip-row"><span>${t("leg_roll")}</span><span>${rollSucc[i].toFixed(1)}%</span></div>` +
+        `<div class="tip-row"><span>${t("leg_boot")}</span><span>${bootSucc[i].toFixed(1)}%</span></div>` +
+        `<div class="tip-row"><span>${t("leg_ar1")}</span><span>${ar1Succ[i].toFixed(1)}%</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("ovWeightsCanvas"), document.getElementById("ovWeightsTip"), (e, canvas, tip) => {
+      if (!e || !state.ovWtData) return;
+      const { padL, cw, years, counts } = state.ovWtData;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / Math.max(1, cw)));
+      const i = Math.round(ratio * (years.length - 1));
+      tip.innerHTML = `<strong>${years[i]}</strong><div class="tip-row"><span>Weight</span><span>${counts[i]}×</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
+    attachCanvasHover(document.getElementById("isoCanvas"), document.getElementById("isoTip"), (e, canvas, tip) => {
+      if (!e || !state.isoData) return;
+      const { pts, mapX } = state.isoData;
+      const mx = e.clientX - canvas.getBoundingClientRect().left;
+      const bestPt = pts.reduce((a, b) => Math.abs(mapX(b.sd) - mx) < Math.abs(mapX(a.sd) - mx) ? b : a, pts[0]);
+      tip.innerHTML = `<strong>${bestPt.eqPct}% / ${100 - bestPt.eqPct}%</strong>` +
+        `<div class="tip-row"><span>μ / σ</span><span>${bestPt.mu.toFixed(1)}% / ${bestPt.sd.toFixed(1)}%</span></div>` +
+        `<div class="tip-row"><span>Safe WR</span><span>${bestPt.wr.toFixed(2)}%</span></div>`;
+      placeTooltip(tip, canvas, e.clientX, e.clientY);
+    });
     window.addEventListener("resize", () => requestAnimationFrame(updateAll));
 
     initSharedControls();
+    initLabPersistence("pfau_ch4_v1", ["datasetSel", "eqPctSlider", "horizonYrs", "testWrPct", "timingSel", "failTolPct", "feeBps", "cmaHaircut"]);
     applyStaticI18n();
     updateAll();
 """
@@ -682,7 +810,7 @@ def build_ch4():
     render_page(
         slug="safe-withdrawal-rates",
         title_en="Safe Withdrawal Rates & Trinity Study",
-        extra_css=".hm-grid { font-size: 11.5px; }",
+        extra_css=".hm-grid { font-size: 12px; }",
         body_html=body_html,
         embedded_data_js=embedded,
         page_i18n=page_i18n,

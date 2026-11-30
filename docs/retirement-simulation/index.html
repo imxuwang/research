@@ -23,6 +23,17 @@
     })();
   </script>
   <style>
+    @property --fade-start {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+    @property --fade-end {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+
     :root {
       --bg: #f7f7f5;
       --bg-subtle: #fafaf8;
@@ -214,6 +225,7 @@
       min-height: 28px;
       display: inline-flex;
       align-items: center;
+      gap: 4px;
       transition: color 0.12s;
     }
     .hdr-home-link:hover { color: var(--text); }
@@ -278,6 +290,41 @@
     @media (max-width: 1099px) {
       .layout { grid-template-columns: 1fr; }
       .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+      .sidebar:not(.is-mobile-open) { display: none; }
+      .workspace { padding: 14px 14px 28px; }
+    }
+    .mobile-plan-bar {
+      display: none;
+    }
+    @media (max-width: 1099px) {
+      .mobile-plan-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 14px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+      }
+      .mobile-plan-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+      .mobile-plan-text strong {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .mobile-plan-summary {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
     }
 
     /* FLAT ARCHITECTURAL SECTIONS (NO BOX-IN-BOX CHROME) */
@@ -502,10 +549,10 @@
     }
     .scenario-chip .sc-meta {
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 500;
       color: var(--muted);
-      line-height: 1.15;
+      line-height: 1.2;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
@@ -544,8 +591,8 @@
       border: 1px solid var(--border-strong);
       border-radius: 5px;
       padding: 4px 6px;
-      min-height: 26px;
-      font-size: 11.5px;
+      min-height: 28px;
+      font-size: 12px;
       font-weight: 500;
       font-family: var(--font);
       color: var(--muted);
@@ -657,32 +704,67 @@
     }
     .tab-strip {
       display: flex;
-      gap: 14px;
-      flex-wrap: wrap;
+      gap: 16px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      scroll-snap-type: inline proximity;
+      scroll-padding-inline: 24px;
+      max-width: 100%;
+      min-width: 0;
       margin-bottom: -1px;
+      --fade-size: 20px;
+      mask:
+        linear-gradient(black, black) no-clip subtract,
+        linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+        linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
     }
+    .tab-strip::-webkit-scrollbar { display: none; }
+    @supports (animation-timeline: scroll()) {
+      .tab-strip {
+        animation: reveal-fade-start linear both, hide-fade-end linear both;
+        animation-timeline: scroll(self inline);
+        animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+      }
+    }
+    @keyframes reveal-fade-start {
+      to { --fade-start: var(--fade-size); }
+    }
+    @keyframes hide-fade-end {
+      from { --fade-end: var(--fade-size); }
+    }
+    .tab-strip.more-start { --fade-start: var(--fade-size); }
+    .tab-strip.more-end { --fade-end: var(--fade-size); }
     .tab-btn {
+      position: relative;
+      flex: none;
+      scroll-snap-align: start;
       background: transparent;
       border: none;
-      border-bottom: 2px solid transparent;
       color: var(--muted);
-      padding: 11px 0 9px;
+      padding: 11px 0 11px;
       border-radius: 0;
       font-size: 12.5px;
       font-weight: 500;
       font-family: var(--font);
       cursor: pointer;
-      transition: color 0.12s, border-color 0.12s;
+      transition: color 0.12s;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       white-space: nowrap;
     }
     .tab-btn:hover { color: var(--text); }
+    .tab-btn[aria-selected="true"],
     .tab-btn.active {
-      border-bottom-color: var(--text);
       color: var(--text);
       font-weight: 600;
+    }
+    .tab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 2px solid var(--accent);
     }
     @keyframes tab-spin {
       to { transform: rotate(360deg); }
@@ -1075,13 +1157,14 @@
     }
     table {
       width: 100%;
-      border-collapse: collapse;
+      border-collapse: separate;
+      border-spacing: 0;
       font-size: 12px;
       font-family: var(--mono);
       font-variant-numeric: tabular-nums;
     }
     th, td {
-      padding: 7px 10px;
+      padding: 7px 9px;
       text-align: right;
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
@@ -1097,6 +1180,18 @@
       font-weight: 600;
       z-index: 2;
     }
+    .table-container th:first-child,
+    .table-container td:first-child {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+    }
+    .table-container thead th:first-child {
+      z-index: 3;
+      background: var(--thead-bg);
+    }
     th[data-col-tip] {
       cursor: help;
       text-decoration: underline dotted var(--border-strong);
@@ -1108,9 +1203,10 @@
       color: var(--text);
       text-decoration-color: var(--text-soft);
     }
-    tbody tr:nth-child(even) td { background: var(--row-alt); }
-    tbody tr:hover td { background: var(--row-hover); }
-    tr.depleted-row td { opacity: 0.6; }
+    tbody tr:nth-child(even) td { background: var(--bg-subtle); }
+    tbody tr:hover td { background: var(--panel-alt); }
+    tr.depleted-row td { background: var(--bg-subtle); }
+    tr.depleted-row:hover td { background: var(--panel-alt); }
     .pos { color: var(--success); }
     .neg { color: var(--danger); }
     .muted { color: var(--muted); }
@@ -1123,7 +1219,7 @@
       border-radius: 4px;
       background: var(--pill-bg);
       color: var(--pill-text);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 500;
     }
     .cut-badge {
@@ -1134,7 +1230,7 @@
       background: var(--cut-bg);
       border: 1px solid var(--cut-border);
       color: var(--expense);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
       vertical-align: middle;
     }
@@ -1145,7 +1241,13 @@
     .sub-details:last-child { margin-bottom: 0; }
     .sub-details:not([open]) > summary { margin-bottom: 0; }
 
-    .sec-head-static { margin-bottom: 12px; }
+    .sec-head-static {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
     .sec-title {
       margin: 0;
       font-size: 13px;
@@ -1368,7 +1470,7 @@
       background: var(--accent-soft);
       border: 1px solid var(--accent-border);
       color: var(--accent);
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 600;
       line-height: 1.25;
       letter-spacing: 0;
@@ -1443,12 +1545,76 @@
     .exp-mix-seg.is-insurance { background: var(--danger); }
     .exp-mix-seg.is-general { background: var(--expense); }
 
-    .exp-cat-list {
+    .exp-cat-details {
       margin-top: 8px;
       border: 1px solid var(--border);
       border-radius: 6px;
       background: var(--bg-subtle);
       overflow: hidden;
+    }
+    .exp-cat-summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      min-height: 32px;
+      font-size: 12px;
+      color: var(--text-soft);
+      user-select: none;
+    }
+    .exp-cat-summary::-webkit-details-marker { display: none; }
+    .exp-sum-lead {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .exp-sum-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    #expCatsSummaryText {
+      font-size: 12px;
+      color: var(--text-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .exp-sum-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    details.exp-cat-details[open] > summary .chev { transform: rotate(90deg); }
+    @media (prefers-reduced-motion: no-preference) {
+      details.exp-cat-details::details-content {
+        interpolate-size: allow-keywords;
+        overflow: clip;
+        contain: layout;
+        transition: block-size 0.22s ease, content-visibility 0.22s ease, display 0.22s ease;
+        transition-behavior: allow-discrete;
+      }
+      details.exp-cat-details:not([open])::details-content {
+        block-size: 0;
+      }
+      .tab-strip {
+        transition: --fade-start 0.2s, --fade-end 0.2s;
+      }
+    }
+
+    .exp-cat-list {
+      margin-top: 0;
+      border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
     }
     .exp-cat-row {
       padding: 8px 9px;
@@ -1483,22 +1649,22 @@
     .exp-dot.is-general { background: var(--expense); }
     .exp-share {
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 500;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
     .exp-cat-tag {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
       white-space: nowrap;
     }
     .exp-growth-select {
       width: auto;
       max-width: 175px;
-      min-height: 24px;
-      padding: 2px 6px;
-      font-size: 11.5px;
+      min-height: 28px;
+      padding: 3px 6px;
+      font-size: 12px;
       border-radius: 5px;
       border-color: var(--border);
       background: var(--panel);
@@ -1558,25 +1724,25 @@
       font-family: var(--font);
     }
     .exp-mini-unit {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
       white-space: nowrap;
       user-select: none;
     }
     .exp-cat-sub {
-      margin-top: 5px;
-      font-size: 11px;
+      margin-top: 6px;
+      font-size: 12px;
       color: var(--muted);
-      line-height: 1.4;
+      line-height: 1.45;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 2px 5px;
+      gap: 2px 6px;
     }
     .exp-cat-sub .link-btn {
-      font-size: 11px;
-      min-height: 20px;
-      padding: 1px 2px;
+      font-size: 12px;
+      min-height: 24px;
+      padding: 2px 4px;
     }
     .control-group.is-swept .exp-cat-list .currency-field {
       background: var(--panel-alt);
@@ -1656,7 +1822,7 @@
       margin-left: 6px;
       padding: 1px 6px;
       border-radius: 4px;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
       background: var(--panel-alt);
       border: 1px solid var(--border-strong);
@@ -1666,16 +1832,40 @@
     .cmp-current-row td {
       background: var(--accent-soft);
     }
+    .cmp-current-row td:first-child {
+      background: var(--accent-soft);
+    }
     .cmp-best {
       text-decoration: underline;
       text-decoration-color: var(--border-strong);
       text-underline-offset: 3px;
     }
+    .site-toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 80;
+      background: var(--text);
+      color: var(--panel);
+      padding: 8px 13px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: var(--tip-shadow);
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    .site-toast.is-shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
 
     @media (pointer: coarse) {
       .hdr-home-link { min-height: 40px; }
       .btn { min-height: 40px; padding: 8px 12px; font-size: 13px; }
-      .tab-btn { min-height: 44px; padding: 12px 2px 10px; font-size: 13px; }
+      .tab-btn { min-height: 44px; padding: 11px 4px 11px; font-size: 13px; }
       .scale-btn, .filter-pill, .seg-ctl button, .chips .chip {
         min-height: 38px;
         padding: 7px 10px;
@@ -1683,9 +1873,12 @@
       }
       .scenario-chip { min-height: 48px; padding: 8px 4px; }
       .scenario-var-btn { min-height: 34px; padding: 6px 8px; font-size: 12px; }
-      .basis-help-btn, .info-btn { width: 32px; height: 32px; font-size: 13px; }
+      .basis-help-btn, .info-btn { position: relative; width: 32px; height: 32px; font-size: 13px; }
+      .basis-help-btn::after, .info-btn::after { content: ""; position: absolute; inset: -6px; }
       .link-btn { min-height: 36px; padding: 6px 6px; font-size: 12.5px; }
-      details.side-section > summary, .sub-details > summary { min-height: 40px; }
+      .exp-cat-sub .link-btn { min-height: 36px; padding: 6px 6px; font-size: 12.5px; }
+      .exp-growth-select { min-height: 40px; font-size: 14px; }
+      details.side-section > summary, .sub-details > summary, .exp-cat-summary { min-height: 40px; }
       .ratio-slider { height: 40px; }
       .ratio-slider::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -9px; }
       .ratio-slider::-moz-range-thumb { width: 22px; height: 22px; }
@@ -1700,7 +1893,7 @@
       .scenario-var-btn, .tab-btn, .scale-btn, .basis-help-btn, .info-btn, .btn, .chev,
       .seg-ctl button, .switch, .switch::after, .run-progress-fill, #tabSingle #simKpis,
       #tabSingle > .panel-block, #tabCompare #cmpKpis, #tabCompare .compare-grid,
-      #tabCompare .compare-table-block, th[data-col-tip] {
+      #tabCompare .compare-table-block, th[data-col-tip], .site-toast {
         transition: none;
       }
       .tab-spinner {
@@ -1717,7 +1910,10 @@
   <header>
     <div class="hdr-left">
       <div class="hdr-title-row">
-        <a href="../" id="linkHome" class="hdr-home-link" data-i18n="nav_home" data-i18n-title="nav_home_title" title="Back to Home">&larr; Home</a>
+        <a href="../" id="linkHome" class="hdr-home-link" data-i18n-title="nav_home_title" title="Back to Home">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>
+          <span data-i18n="nav_home">Home</span>
+        </a>
         <span class="hdr-sep" aria-hidden="true">/</span>
         <h1 data-i18n="app_title">Retirement Simulation</h1>
       </div>
@@ -1727,17 +1923,32 @@
         <button type="button" class="scale-btn active" data-lang="en-UK" aria-pressed="true">EN</button>
         <button type="button" class="scale-btn" data-lang="zh-CN" aria-pressed="false">中文</button>
       </div>
-      <button type="button" class="btn" id="btnThemeToggle" aria-pressed="false" data-i18n-title="theme_toggle_title" title="Toggle Dark / Light Theme">&#9790; Dark</button>
+      <button type="button" class="btn" id="btnThemeToggle" aria-pressed="false" data-i18n-title="theme_toggle_title" title="Toggle Dark / Light Theme">
+        <svg class="icon-moon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M13.5 9.8A5.8 5.8 0 016.2 2.5a5.8 5.8 0 107.3 7.3z"/></svg>
+        <svg class="icon-sun" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="display:none;" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg>
+        <span class="theme-lbl" data-i18n="theme_dark_mode">Dark</span>
+      </button>
       <button type="button" class="btn" id="btnExportCsv" data-i18n="btn_export_csv" data-i18n-title="export_csv_title" title="Export simulated year-by-year ledger to CSV">Export CSV</button>
     </div>
   </header>
 
+  <div class="mobile-plan-bar" id="mobilePlanBar">
+    <div class="mobile-plan-text">
+      <strong data-i18n="sec_your_plan">Your Plan</strong>
+      <span class="mobile-plan-summary tabular" id="mobilePlanSummary">$1M · $40k/yr (4.00%) · 60/40 · 30 yrs</span>
+    </div>
+    <button type="button" class="btn" id="btnMobilePlanToggle" aria-expanded="false" aria-controls="simSidebar" data-i18n="btn_edit_plan">Edit plan</button>
+  </div>
+
   <main class="layout">
     <!-- LEFT SIDEBAR CONTROLS -->
-    <aside class="sidebar" aria-label="Simulation settings" data-i18n-aria-label="aria_sidebar">
+    <aside class="sidebar" id="simSidebar" aria-label="Simulation settings" data-i18n-aria-label="aria_sidebar">
       <!-- ============ 1. YOUR PLAN (always open) ============ -->
       <div class="side-section plan-section">
-        <div class="sec-head-static"><h2 class="sec-title" data-i18n="sec_your_plan">Your Plan</h2></div>
+        <div class="sec-head-static">
+          <h2 class="sec-title" data-i18n="sec_your_plan">Your Plan</h2>
+          <button type="button" class="link-btn" id="btnResetPlan" data-i18n="btn_reset_plan" data-i18n-title="tip_reset_plan" title="Restore default plan parameters">Reset</button>
+        </div>
 
         <div class="control-group">
           <label for="initialAsset"><span data-i18n="lbl_starting_portfolio">Starting portfolio</span></label>
@@ -1779,6 +1990,21 @@
             <div class="exp-mix-seg is-general" id="expMixGeneral" style="width:50%"></div>
           </div>
 
+          <details class="exp-cat-details" id="detailsExpCats">
+            <summary class="exp-cat-summary">
+              <span class="exp-sum-lead">
+                <span class="exp-sum-dots" aria-hidden="true">
+                  <span class="exp-dot is-housing"></span>
+                  <span class="exp-dot is-insurance"></span>
+                  <span class="exp-dot is-general"></span>
+                </span>
+                <span id="expCatsSummaryText">Housing 30% · Health 20% · General 50%</span>
+              </span>
+              <span class="exp-sum-action">
+                <span data-i18n="btn_customize_cats">Customize</span>
+                <span class="chev" aria-hidden="true">&#9656;</span>
+              </span>
+            </summary>
           <div class="exp-cat-list" id="expCatList">
             <!-- Housing -->
             <div class="exp-cat-row" id="expRowHousing">
@@ -1860,6 +2086,7 @@
               </div>
             </div>
           </div>
+          </details>
         </div>
 
         <div class="control-group" id="ctrlRatioGroup">
@@ -1993,7 +2220,7 @@
         <summary>
           <div class="sec-text">
             <div class="sec-title-row">
-              <h2 class="sec-title" data-i18n="sec_spending_rules">Spending Rules</h2>
+              <span class="sec-title" data-i18n="sec_spending_rules">Spending Rules</span>
               <span class="swept-badge" id="spendingSweptBadge" data-i18n="badge_varied_compare" data-i18n-title="tip_swept_compare">Varied in Compare</span>
             </div>
             <span class="sec-summary" id="sumSpending"></span>
@@ -2267,10 +2494,11 @@
                 <button type="button" class="filter-pill" data-filter="dd10" aria-pressed="false" data-i18n="flt_dd10">Drawdown &gt; 10%</button>
                 <button type="button" class="filter-pill" id="filterCutBtn" data-filter="cut" aria-pressed="false" data-i18n="flt_cut" style="display:none;">Reduced Expense</button>
               </div>
+              <button type="button" class="btn" id="btnLedgerSplit" aria-pressed="false" data-i18n="btn_ledger_split" data-i18n-title="tip_ledger_split" title="Show Housing, Health Insurance, and General expense columns" style="display:none; min-height:28px; padding:4px 9px;">Expense Split</button>
               <span id="ledgerCount" style="font-family:var(--mono); font-weight:500;"></span>
             </div>
           </div>
-          <div class="table-container">
+          <div class="table-container" tabindex="0" role="region" aria-label="Simulated year-by-year ledger" data-i18n-aria-label="aria_tbl_ledger">
             <table id="ledgerTable">
               <thead id="ledgerHead"></thead>
               <tbody></tbody>
@@ -2406,7 +2634,7 @@
             <h2 class="card-title" style="margin:0;" data-i18n="cmp_table_title">Key Metrics Comparison (10,000 Paired Random Runs)</h2>
             <span id="compareCount" style="font-family:var(--mono); font-weight:500;"></span>
           </div>
-          <div class="table-container">
+          <div class="table-container" tabindex="0" role="region" aria-label="Configuration comparison table" data-i18n-aria-label="aria_tbl_compare">
             <table id="compareTable">
               <thead id="compareHead"></thead>
               <tbody></tbody>
@@ -2476,7 +2704,7 @@
             <h2 class="card-title" style="margin:0;" data-i18n="hist_table_title">Year-by-Year Historical US CPI Inflation &amp; Index Total Returns (% in USD)</h2>
             <span id="histRowCount" style="font-family:var(--mono); font-weight:500;"></span>
           </div>
-          <div class="table-container">
+          <div class="table-container" tabindex="0" role="region" aria-label="Historical CPI and market returns table" data-i18n-aria-label="aria_tbl_hist">
             <table id="histDataTable">
               <thead id="histDataHead"></thead>
               <tbody></tbody>
@@ -2505,6 +2733,7 @@
     <div class="col-tip-title" id="colTooltipTitle"></div>
     <div class="col-tip-body" id="colTooltipBody"></div>
   </div>
+  <div id="siteToast" class="site-toast" role="status" aria-live="polite"></div>
 
   <script>
     // Embedded Historical Annual Return & US CPI Data (1928–2025, % in USD)
@@ -2519,12 +2748,12 @@
     // Translation dictionary: key -> { languageCode: text }
     const I18N = {
       // Header & Navigation
-      nav_home: { "en-UK": "← Home", "zh-CN": "← 首页" },
+      nav_home: { "en-UK": "Home", "zh-CN": "首页" },
       nav_home_title: { "en-UK": "Back to Home", "zh-CN": "返回首页" },
       app_title: { "en-UK": "Retirement Simulation", "zh-CN": "退休资产模拟" },
       theme_toggle_title: { "en-UK": "Toggle Dark / Light Theme", "zh-CN": "切换深色 / 浅色主题" },
-      theme_dark_mode: { "en-UK": "☾ Dark", "zh-CN": "☾ 深色" },
-      theme_light_mode: { "en-UK": "☀ Light", "zh-CN": "☀ 浅色" },
+      theme_dark_mode: { "en-UK": "Dark", "zh-CN": "深色" },
+      theme_light_mode: { "en-UK": "Light", "zh-CN": "浅色" },
       btn_export_csv: { "en-UK": "Export CSV", "zh-CN": "导出 CSV" },
       export_csv_title: { "en-UK": "Export simulated year-by-year ledger to CSV", "zh-CN": "导出逐年模拟明细为 CSV" },
 
@@ -3435,7 +3664,30 @@
       },
       tip_aca_private: { "en-UK": "Private Ins. (ACA):", "zh-CN": "私人医保 (ACA)：" },
       tip_kff_health: { "en-UK": "Employer Ins. (KFF):", "zh-CN": "雇主医保 (KFF)：" },
-      tip_bls_med: { "en-UK": "Medical CPI (BLS):", "zh-CN": "医疗 CPI (BLS)：" }
+      tip_bls_med: { "en-UK": "Medical CPI (BLS):", "zh-CN": "医疗 CPI (BLS)：" },
+      btn_reset_plan: { "en-UK": "Reset", "zh-CN": "重置" },
+      tip_reset_plan: { "en-UK": "Restore default plan parameters", "zh-CN": "恢复默认模拟参数" },
+      btn_edit_plan: { "en-UK": "Edit plan", "zh-CN": "调整参数" },
+      btn_hide_plan: { "en-UK": "Hide plan", "zh-CN": "收起参数" },
+      btn_customize_cats: { "en-UK": "Customize", "zh-CN": "分项设置" },
+      sum_exp_cats: {
+        "en-UK": "Housing {h}% · Health {ins}% · General {g}%",
+        "zh-CN": "住房 {h}% · 医保 {ins}% · 一般 {g}%"
+      },
+      mobile_plan_sum: {
+        "en-UK": "{asset} · {exp}/yr ({wr}%) · {eq}/{bd} · {yrs} yrs",
+        "zh-CN": "{asset} · 年支 {exp} ({wr}%) · {eq}/{bd} · {yrs} 年"
+      },
+      btn_ledger_split: { "en-UK": "Expense Split", "zh-CN": "支出分项" },
+      tip_ledger_split: {
+        "en-UK": "Show Housing, Health Insurance, and General expense columns",
+        "zh-CN": "展开或收起住房、医保与一般支出明细列"
+      },
+      toast_csv_exported: { "en-UK": "CSV exported", "zh-CN": "已导出 CSV" },
+      toast_plan_reset: { "en-UK": "Plan reset to defaults", "zh-CN": "已恢复默认参数" },
+      aria_tbl_ledger: { "en-UK": "Simulated year-by-year ledger", "zh-CN": "逐年模拟明细表" },
+      aria_tbl_compare: { "en-UK": "Configuration comparison table", "zh-CN": "参数对比明细表" },
+      aria_tbl_hist: { "en-UK": "Historical CPI and market returns table", "zh-CN": "历史通胀与资产回报数据表" }
     };
 
     const NUM_RANDOM_RUNS = 10000;
@@ -3516,6 +3768,7 @@
       tab: "sequential",
       centerStat: "median",
       ledgerFilter: "all",
+      showExpenseSplitCols: false,
       seed: 20261123,
       eqReturnShiftPct: 0,
       bdReturnShiftPct: 0,
@@ -3604,8 +3857,23 @@
 
     function syncThemeButtonLabel() {
       const isDark = document.documentElement.dataset.theme === "dark";
-      elBtnTheme.textContent = isDark ? t("theme_light_mode") : t("theme_dark_mode");
+      const lbl = elBtnTheme.querySelector(".theme-lbl");
+      const sun = elBtnTheme.querySelector(".icon-sun");
+      const moon = elBtnTheme.querySelector(".icon-moon");
+      if (lbl) lbl.textContent = isDark ? t("theme_light_mode") : t("theme_dark_mode");
+      if (sun) sun.style.display = isDark ? "inline" : "none";
+      if (moon) moon.style.display = isDark ? "none" : "inline";
       elBtnTheme.setAttribute("aria-pressed", isDark ? "true" : "false");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("siteToast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("is-shown");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.classList.remove("is-shown"); }, 2200);
     }
 
     function applyStaticI18n() {
@@ -4602,7 +4870,15 @@
       document.getElementById("ledgerFilters").style.display = "inline-flex";
       document.getElementById("rollingViewWrap").style.display = "none";
       document.getElementById("rollingFilters").style.display = "none";
-      const showSplitCols = Boolean(sim.hasCategoryBreakdown);
+      const hasSplit = Boolean(sim.hasCategoryBreakdown);
+      const splitBtn = document.getElementById("btnLedgerSplit");
+      if (splitBtn) {
+        splitBtn.style.display = hasSplit ? "inline-flex" : "none";
+        splitBtn.classList.toggle("active", Boolean(state.showExpenseSplitCols));
+        splitBtn.classList.toggle("btn-accent", Boolean(state.showExpenseSplitCols));
+        splitBtn.setAttribute("aria-pressed", state.showExpenseSplitCols ? "true" : "false");
+      }
+      const showSplitCols = Boolean(hasSplit && state.showExpenseSplitCols);
       document.getElementById("ledgerHead").innerHTML = `
         <tr>
           ${thCol(t("th_sim_yr"), t("ctip_sim_yr"))}
@@ -5802,6 +6078,8 @@
         ? t("ledger_title_roll_years", { runs: runsStr })
         : t("ledger_title_rand", { runs: runsStr });
       document.getElementById("ledgerFilters").style.display = "none";
+      const splitBtnRand = document.getElementById("btnLedgerSplit");
+      if (splitBtnRand) splitBtnRand.style.display = "none";
       document.getElementById("rollingFilters").style.display = "none";
       document.getElementById("rollingViewWrap").style.display = isRolling ? "inline-flex" : "none";
       const hasCut = batch.expenseFloorPct < 100;
@@ -5862,6 +6140,8 @@
         f0: first.startYear, f1: first.endYear, l0: last.startYear, l1: last.endYear
       });
       document.getElementById("ledgerFilters").style.display = "none";
+      const splitBtnRoll = document.getElementById("btnLedgerSplit");
+      if (splitBtnRoll) splitBtnRoll.style.display = "none";
       document.getElementById("rollingViewWrap").style.display = "inline-flex";
       document.getElementById("rollingFilters").style.display = "inline-flex";
 
@@ -7050,6 +7330,14 @@
       if (shH) shH.textContent = tot > 0 ? `${Math.round(pH)}%` : "0%";
       if (shI) shI.textContent = tot > 0 ? `${Math.round(pIns)}%` : "0%";
       if (shG) shG.textContent = tot > 0 ? `${Math.round(pG)}%` : "0%";
+      const sumCatEl = document.getElementById("expCatsSummaryText");
+      if (sumCatEl) {
+        sumCatEl.textContent = t("sum_exp_cats", {
+          h: tot > 0 ? Math.round(pH) : 0,
+          ins: tot > 0 ? Math.round(pIns) : 0,
+          g: tot > 0 ? Math.round(pG) : 0
+        });
+      }
       if (elHousingCustomWrap) elHousingCustomWrap.style.display = elHousingGrowthMode.value === "custom" ? "inline-flex" : "none";
       if (elInsuranceCustomWrap) elInsuranceCustomWrap.style.display = elInsuranceGrowthMode.value === "custom" ? "inline-flex" : "none";
     }
@@ -8253,6 +8541,10 @@
       clearAllChartTooltips();
       const isSimTab = tabName === "sequential" || tabName === "random" || tabName === "rolling";
       syncTabAria(tabName);
+      const actTabBtn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+      if (actTabBtn && typeof actTabBtn.scrollIntoView === "function") {
+        actTabBtn.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
       document.getElementById("tabSingle").style.display = isSimTab ? "block" : "none";
       document.getElementById("tabCompare").style.display = tabName === "compare" ? "block" : "none";
       document.getElementById("tabData").style.display = tabName === "data" ? "block" : "none";
@@ -8421,7 +8713,7 @@
           ? t("tip_w_seq_init")
           : t("tip_w_seq_yr", { step: p.step, yr: p.histYear });
         const splitLine = (p.step > 0 && m.sim && m.sim.hasCategoryBreakdown && p.expense > 0)
-          ? `<div class="tip-row" style="font-size:11px; color:var(--muted);"><span></span><span>${t("tip_exp_split", { h: fmtCompactMoney(p.housingExp), ins: fmtCompactMoney(p.insuranceExp), g: fmtCompactMoney(p.generalExp) })}</span></div>`
+          ? `<div class="tip-row" style="font-size:12px; color:var(--muted);"><span></span><span>${t("tip_exp_split", { h: fmtCompactMoney(p.housingExp), ins: fmtCompactMoney(p.insuranceExp), g: fmtCompactMoney(p.generalExp) })}</span></div>`
           : "";
         const insRateLine = (p.step > 0 && m.sim && m.sim.hasCategoryBreakdown && p.insuranceExp > 0 && p.healthInsPct !== null)
           ? `<div class="tip-row"><span style="color:var(--danger);">${t("tip_health_ins_pct")}</span><span>${fmtPct(p.healthInsPct, 2, false)}</span></div>`
@@ -8519,7 +8811,7 @@
       } else {
         const r = m.rows[idx];
         const splitLine = (m.sim && m.sim.hasCategoryBreakdown && r.expDisp > 0)
-          ? `<div class="tip-row" style="font-size:11px; color:var(--muted);"><span></span><span>${t("tip_exp_split", { h: fmtCompactMoney(r.housingExpDisp), ins: fmtCompactMoney(r.insuranceExpDisp), g: fmtCompactMoney(r.generalExpDisp) })}</span></div>`
+          ? `<div class="tip-row" style="font-size:12px; color:var(--muted);"><span></span><span>${t("tip_exp_split", { h: fmtCompactMoney(r.housingExpDisp), ins: fmtCompactMoney(r.insuranceExpDisp), g: fmtCompactMoney(r.generalExpDisp) })}</span></div>`
           : "";
         ddTip.innerHTML = `
           <div style="font-weight:700; margin-bottom:5px; border-bottom:1px solid var(--border); padding-bottom:4px;">${t("tip_w_seq_yr", { step: r.step, yr: r.histYear })}</div>
@@ -8708,6 +9000,7 @@
         a.download = `retirement_compare_${sw.varKey}_${sw.simYears}yrs_${sw.numRuns}runs.csv`;
         a.click();
         URL.revokeObjectURL(url);
+        showToast(t("toast_csv_exported"));
         return;
       }
       if (state.tab === "data") {
@@ -8732,6 +9025,7 @@
         a.download = `historical_data_us_cpi_${rows[0].Year}_${rows[rows.length - 1].Year}.csv`;
         a.click();
         URL.revokeObjectURL(url);
+        showToast(t("toast_csv_exported"));
         return;
       }
       if (!state.lastRun) return;
@@ -8857,6 +9151,7 @@
       a.download = filename;
       a.click();
       URL.revokeObjectURL(url);
+      showToast(t("toast_csv_exported"));
     });
 
     // ---- Sidebar UX layer ----
@@ -8985,6 +9280,30 @@
       const scopeBtn = document.getElementById("btnScopeWindow");
       if (scopeBtn) scopeBtn.textContent = t("btn_scope_win", { range: winRange });
 
+      // Sync mobile plan summary bar
+      const mobSumEl = document.getElementById("mobilePlanSummary");
+      if (mobSumEl) {
+        const assetVal = Math.max(1, parseMoneyInput(elInitial));
+        const expVal = Math.max(0, parseMoneyInput(elExpense));
+        const wrStr = ((expVal / assetVal) * 100).toFixed(2);
+        const yrsVal = Math.max(1, parseInt(elSimYears.value, 10) || 30);
+        mobSumEl.textContent = t("mobile_plan_sum", {
+          asset: fmtCompactMoney(assetVal),
+          exp: fmtCompactMoney(expVal),
+          wr: wrStr,
+          eq: eqPct,
+          bd: 100 - eqPct,
+          yrs: yrsVal
+        });
+      }
+      const mobToggleBtn = document.getElementById("btnMobilePlanToggle");
+      const sidebarEl = document.getElementById("simSidebar");
+      if (mobToggleBtn && sidebarEl) {
+        const isOpen = sidebarEl.classList.contains("is-mobile-open");
+        mobToggleBtn.textContent = isOpen ? t("btn_hide_plan") : t("btn_edit_plan");
+        mobToggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      }
+
       syncScenarioUI();
       syncCompareSidebarLock();
       saveSettingsToStorage();
@@ -9076,7 +9395,9 @@
           compareValuesMap: state.compareValuesMap,
           theme,
           openIndices: detInd ? detInd.open : false,
-          openSpending: detSpd ? detSpd.open : false
+          openSpending: detSpd ? detSpd.open : false,
+          openExpCats: document.getElementById("detailsExpCats") ? document.getElementById("detailsExpCats").open : false,
+          showExpenseSplitCols: Boolean(state.showExpenseSplitCols)
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
         localStorage.setItem(LANG_STORAGE_KEY, state.lang);
@@ -9245,8 +9566,11 @@
         syncCompareControlsUI();
         const detInd = document.getElementById("detailsIndices");
         const detSpd = document.getElementById("detailsSpending");
+        const detExpCats = document.getElementById("detailsExpCats");
         if (detInd && typeof saved.openIndices === "boolean") detInd.open = saved.openIndices;
         if (detSpd && typeof saved.openSpending === "boolean") detSpd.open = saved.openSpending;
+        if (detExpCats && typeof saved.openExpCats === "boolean") detExpCats.open = saved.openExpCats;
+        if (typeof saved.showExpenseSplitCols === "boolean") state.showExpenseSplitCols = saved.showExpenseSplitCols;
 
         syncSimYrChips();
 
@@ -9489,10 +9813,93 @@
       });
     });
 
-    ["detailsIndices", "detailsSpending"].forEach(id => {
+    ["detailsIndices", "detailsSpending", "detailsExpCats"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.addEventListener("toggle", saveSettingsToStorage);
     });
+
+    const elBtnLedgerSplit = document.getElementById("btnLedgerSplit");
+    if (elBtnLedgerSplit) {
+      elBtnLedgerSplit.addEventListener("click", () => {
+        state.showExpenseSplitCols = !state.showExpenseSplitCols;
+        saveSettingsToStorage();
+        if (state.tab === "sequential" && state.lastRun && state.lastRun.sim) {
+          renderLedger(state.lastRun.sim);
+        }
+      });
+    }
+
+    const elBtnMobilePlanToggle = document.getElementById("btnMobilePlanToggle");
+    const elSimSidebar = document.getElementById("simSidebar");
+    if (elBtnMobilePlanToggle && elSimSidebar) {
+      elBtnMobilePlanToggle.addEventListener("click", () => {
+        const nextOpen = !elSimSidebar.classList.contains("is-mobile-open");
+        elSimSidebar.classList.toggle("is-mobile-open", nextOpen);
+        elBtnMobilePlanToggle.textContent = nextOpen ? t("btn_hide_plan") : t("btn_edit_plan");
+        elBtnMobilePlanToggle.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+      });
+    }
+
+    const elBtnResetPlan = document.getElementById("btnResetPlan");
+    if (elBtnResetPlan) {
+      elBtnResetPlan.addEventListener("click", () => {
+        formatMoneyInput(elInitial, 1000000);
+        formatMoneyInput(elExpHousing, 12000);
+        elHousingGrowthMode.value = "cpi";
+        elHousingCustomPct.value = "3.0";
+        elHousingYears.value = "";
+        formatMoneyInput(elExpInsurance, 8000);
+        elInsuranceGrowthMode.value = "hist_private";
+        elInsuranceCustomPct.value = "6.5";
+        formatMoneyInput(elExpGeneral, 20000);
+        formatMoneyInput(elExpense, 40000);
+        elRatioSelect.value = "60";
+        elRebalance.value = "annual";
+        elSimYears.value = "30";
+        syncSimYrChips();
+        elPreset.value = "all_country";
+        elEquity.value = PRESETS.all_country.eq;
+        elBond.value = PRESETS.all_country.bd;
+        populateYearSelects(PRESETS.all_country.start, PRESETS.all_country.end);
+        state.eqReturnShiftPct = 0;
+        state.bdReturnShiftPct = 0;
+        state.earlyCrashVariant = "2000";
+        state.preScenarioBaseline = null;
+        elExpFloorPct.value = "100";
+        lastFloorPct = "80";
+        elBadYearTrigger.value = "neg_return";
+        elInfSource.value = "historical";
+        elFixedInfPct.value = "3.0";
+        elWithdrawTiming.value = "start";
+        elDisplayBasis.value = "nominal";
+        state.showExpenseSplitCols = false;
+        const detExpCats = document.getElementById("detailsExpCats");
+        const detInd = document.getElementById("detailsIndices");
+        const detSpd = document.getElementById("detailsSpending");
+        if (detExpCats) detExpCats.open = false;
+        if (detInd) detInd.open = false;
+        if (detSpd) detSpd.open = false;
+        updateAll({ forceResample: true });
+        showToast(t("toast_plan_reset"));
+      });
+    }
+
+    // Tab-strip scroll fade fallback for browsers without scroll-driven animation-timeline
+    (function initTabStripFadeFallback() {
+      if (typeof CSS !== "undefined" && CSS.supports && CSS.supports("animation-timeline", "scroll()")) return;
+      const strip = document.querySelector(".tab-strip");
+      if (!strip || typeof IntersectionObserver === "undefined" || !strip.firstElementChild || !strip.lastElementChild) return;
+      const first = strip.firstElementChild;
+      const last = strip.lastElementChild;
+      const obs = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.target === first) strip.classList.toggle("more-start", entry.intersectionRatio < 1);
+          if (entry.target === last) strip.classList.toggle("more-end", entry.intersectionRatio < 1);
+        });
+      }, { root: strip, threshold: 1, rootMargin: "1px" });
+      obs.observe(first);
+      obs.observe(last);
+    })();
 
     // Throttled resize handler: redraws visible canvases only (zero simulation or table rebuild)
     let resizeRaf = null;
