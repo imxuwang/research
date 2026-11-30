@@ -56,3 +56,15 @@ Because Bloomberg's Global Aggregate Bond Index begins on **January 1, 1990**, r
 | `pfau_2017_strips_tips_quotes.csv` | **2017–2046** (30 rungs) | **WSJ Jan 3, 2017 Bond Ladder Quotes (Exhibits 7.11 & 7.12)**: Exact 30-year Treasury STRIPS ask prices & YTMs and TIPS real coupons, real ask prices, accrued principals, nominal ask prices, real YTMs, and maturity gaps (`2030–2031`, `2033–2039` have `TIPS_Available=0`). |
 | `mortality_and_rmd_tables.csv` | **Ages 50–120** (71 rows) | **Mortality & Statutory RMD Divisors**: Official SSA Period Life Table (`table4c6`), SOA 2012 Individual Annuity Mortality Basic (`2581`/`2582`) & Period (`2585`/`2586`) tables, SOA Projection Scale G2 (`2583`/`2584`), Pre-2022 IRS Uniform Lifetime Table (extended to ages 60–69 per Ch. 6), and 2022+ SECURE Act RMD divisors. |
 | `dms_global_swr_benchmarks.csv` | **1900–2015** (22 series) | **International 4% Rule Benchmarks (Exhibits 5.2–5.3)**: Dimson-Marsh-Staunton / Morningstar 20-country + World + World Ex-US 30-year 50/50 Stocks/Bills SAFEMAX, SAFEMAX year, 10th-percentile MWR, and 4%/5% failure statistics as published in Ch. 5. |
+
+---
+
+## 5. Historical US Health Insurance & Medical Care Inflation Dataset (`us_health_insurance_and_medical_cpi_1935_2025.csv`)
+
+Embedded in `docs/retirement-simulation/index.html` (`RAW_DATA`) to model health insurance expense growth separately from general US CPI inflation:
+
+* **`KFF_Family_Premium_USD`** & **`KFF_Health_Ins_Family_pct`** *(levels 1999–2025; YoY % 2000–2025; blank pre-2000)*: Average annual employer-sponsored family health insurance premiums and year-over-year percentage increases from the **KFF Employer Health Benefits Survey** (2026 EHBS Figure 1.12; Kaiser/HRET 1999–2017). 2000–2025 CAGR: **+6.09%/yr** (`$5,809` in 1999 to `$26,993` in 2025).
+* **`KFF_Single_Premium_USD`** & **`KFF_Health_Ins_Single_pct`** *(levels 1999–2025; YoY % 2000–2025; blank pre-2000)*: Average annual single-coverage employer health insurance premiums and YoY % increases from the same KFF EHBS Figure 1.12 table. 2000–2025 CAGR: **+5.72%/yr** (`$2,195` in 1999 to `$9,325` in 2025).
+* **`BLS_Medical_Care_CPI_Index`** & **`BLS_Medical_Care_CPI_pct`** *(index 1935–2025; YoY % 1936–2025; blank pre-1936)*: U.S. Bureau of Labor Statistics Consumer Price Index for All Urban Consumers: Medical Care (`CUUR0000SAM`, annual average, 1982–84=100) and YoY % inflation. 1936–2025 CAGR: **+4.59%/yr**.
+* **Handling pre-inception years:** Pre-2000 KFF cells and pre-1936 BLS Medical Care cells remain intentionally blank (`""` / `null`) rather than fabricated. When the retirement simulator runs in *Historical Health Ins. (KFF + BLS)* mode, it applies `KFF_Health_Ins_Family_pct` for 2000–2025, falls back transparently to `BLS_Medical_Care_CPI_pct` for 1936–1999, and falls back to `NYU_US_CPI_Inflation_pct` for 1928–1935.
+
